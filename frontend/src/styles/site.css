@@ -190,6 +190,17 @@
   color: rgb(236 232 243 / 0.86);
 }
 
+.hero-lead strong {
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.hero-lead-next {
+  display: block;
+}
+
 @media (max-width: 640px) {
   .hero-lead {
     margin-top: 14px;

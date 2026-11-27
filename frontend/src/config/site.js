@@ -30,11 +30,11 @@ export const site = {
 
   // Shown in the "Before you come" section
   houseRules: [
-    'Arrive 10 minutes early so you can set up on time. Your slot ends on the hour.',
-    'You can bring your own instruments, cables, sticks and picks.',
-    'Food stays outside. Water in sealed bottles is fine.',
-    'Damage to studio gear is charged at repair cost.',
-    'No smoking or vaping inside the building.',
+    'Please arrive 10 minutes before your scheduled session to allow sufficient time for setup. Your booking ends at the scheduled time.',
+    'You are welcome to bring your own instruments, cables, drumsticks, and picks.',
+    'Eating is strictly prohibited inside the studio. Non-alcoholic beverages are permitted in resealable plastic PET bottles or personal reusable tumblers.',
+    'Any damage to studio equipment or property will be charged to the customer at the cost of repair or replacement.',
+    'Smoking and vaping are strictly prohibited inside the building.',
   ],
 
   faqs: [

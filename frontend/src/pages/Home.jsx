@@ -87,7 +87,10 @@ export default function Home() {
             <h1 id="hero-title" className="hero-title">
               Book a Session
             </h1>
-            <p className="hero-lead">Pick a day and a start time. Your details come on the next page.</p>
+            <p className="hero-lead">
+              Select your preferred <strong>rehearsal date &amp; time</strong>.
+              <span className="hero-lead-next">Then, enter your booking details on the next page.</span>
+            </p>
           </div>
 
           {settings && rooms.length > 0 && today && <BookingCard rooms={rooms} settings={settings} today={today} />}
@@ -222,15 +225,15 @@ export default function Home() {
       <section className="section" aria-labelledby="rules-title">
         <div className="wrap two-col">
           <div>
-            <p className="label section-kicker">House rules</p>
-            <h2 id="rules-title" className="section-title">Before you come</h2>
+            <p className="label section-kicker">Before you come</p>
+            <h2 id="rules-title" className="section-title">House rules</h2>
             <ul className="rules">
               {site.houseRules.map((r) => (
                 <li key={r}>{r}</li>
               ))}
               {settings && (
                 <li>
-                  Cancel online up to {settings.cancel_cutoff_hours} hours before your slot, using your booking code and mobile number.
+                  You may cancel your booking online up to {settings.cancel_cutoff_hours} hours before your scheduled session using your booking code and registered mobile number.
                 </li>
               )}
             </ul>
