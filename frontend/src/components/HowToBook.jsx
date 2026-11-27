@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Dialog } from './ui.jsx';
 import { tourKey } from '../config/copy.js';
+import { SHOW_HOW_TO_GUIDE } from '../config/site.js';
 import { useCopy } from '../lib/site-data.jsx';
 
 function Cursor() {
@@ -158,6 +159,7 @@ const shownThisLoad = new Set();
  * and never after the visitor ticked "Never show this again".
  */
 export function claimTour(key) {
+  if (!SHOW_HOW_TO_GUIDE) return false;
   if (shownThisLoad.has(key)) return false;
   try {
     if (localStorage.getItem(hideStorageKey(key))) return false;
@@ -181,6 +183,8 @@ export function HowToBook({ open, onOpenChange, variant = 'home', hideKey }) {
   const [never, setNever] = useState(false);
   const last = i === STEPS.length - 1;
   const step = STEPS[i];
+
+  if (!SHOW_HOW_TO_GUIDE) return null;
 
   const handleOpenChange = (next) => {
     if (!next) {

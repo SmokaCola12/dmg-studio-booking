@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CalendarClock, CalendarDays, MessageCircle, Navigation, Phone } from 'lucide-react';
-import { site } from '../config/site.js';
+import { site, SHOW_HOW_TO_GUIDE } from '../config/site.js';
 import { useSite, useStudioInfo, useGallery, useCopy } from '../lib/site-data.jsx';
 import { useAvailability } from '../lib/useAvailability.js';
 import { Calendar } from '../components/Calendar.jsx';
@@ -171,7 +171,7 @@ export default function Home() {
             ) : (
               <DayView
                 isPublic
-                onHelp={() => setTourOpen(true)}
+                onHelp={SHOW_HOW_TO_GUIDE ? () => setTourOpen(true) : undefined}
                 rooms={rooms}
                 openHour={settings.open_hour}
                 closeHour={settings.close_hour}

@@ -4,7 +4,7 @@ import NumberFlow from '@number-flow/react';
 import { toast } from 'sonner';
 import clsx from 'clsx';
 import { AlertCircle, Check, Gift, Info } from 'lucide-react';
-import { site } from '../config/site.js';
+import { site, SHOW_HOW_TO_GUIDE } from '../config/site.js';
 import { useCopy, useSite } from '../lib/site-data.jsx';
 import { useAvailability } from '../lib/useAvailability.js';
 import { api } from '../lib/api.js';
@@ -255,9 +255,11 @@ function BookingFlow({ siteData }) {
         <HowToBook variant="book" open={tourOpen} onOpenChange={onTourChange} hideKey="book" />
         <div className="book-title-row">
           <h1 className="page-title">{t['book.title']}</h1>
-          <button type="button" className="day-view-help" onClick={() => setTourOpen(true)}>
-            How to book
-          </button>
+          {SHOW_HOW_TO_GUIDE && (
+            <button type="button" className="day-view-help" onClick={() => setTourOpen(true)}>
+              How to book
+            </button>
+          )}
         </div>
         <ol className="steps" aria-label="Booking steps">
           {STEPS.map((label, i) => (

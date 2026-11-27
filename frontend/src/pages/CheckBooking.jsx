@@ -11,6 +11,7 @@ import { downloadIcs } from '../lib/ics.js';
 import { bookingEnd, bookingStart, dateLabel, rangeLabel } from '../lib/format.js';
 import { useCopy, useSite, useStudioInfo } from '../lib/site-data.jsx';
 import { HowToBook, claimTour } from '../components/HowToBook.jsx';
+import { SHOW_HOW_TO_GUIDE } from '../config/site.js';
 
 export default function CheckBooking() {
   const [params] = useSearchParams();
@@ -92,7 +93,7 @@ export default function CheckBooking() {
     } catch {
       /* skip the tour if storage is blocked */
     }
-    if (seen) setReschedOpen(true);
+    if (seen || !SHOW_HOW_TO_GUIDE) setReschedOpen(true);
     else setMoveTourOpen(true);
   };
   const onMoveTourChange = (open) => {
@@ -119,9 +120,11 @@ export default function CheckBooking() {
       <HowToBook variant="find" open={tourOpen} onOpenChange={onTourChange} hideKey="find" />
       <div className="book-title-row">
         <h1 className="page-title">{t['check.title']}</h1>
-        <button type="button" className="day-view-help" onClick={() => setTourOpen(true)}>
-          How to find it
-        </button>
+        {SHOW_HOW_TO_GUIDE && (
+          <button type="button" className="day-view-help" onClick={() => setTourOpen(true)}>
+            How to find it
+          </button>
+        )}
       </div>
       <p className="page-lead">Use the code you got when you booked, plus the mobile number you booked with.</p>
 

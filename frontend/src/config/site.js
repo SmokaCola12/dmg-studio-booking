@@ -6,6 +6,10 @@
 // (The server still accepts pay-at-the-studio bookings, and staff can still enter them in the admin.)
 const PAY_AT_STUDIO = false;
 
+// The animated "How to book" walkthrough (auto-opening pop-up and the "How to book" buttons). Hidden for now.
+// Set to true to bring it back.
+export const SHOW_HOW_TO_GUIDE = false;
+
 export const site = {
   payAtStudio: PAY_AT_STUDIO,
   name: 'DMG Studio',
