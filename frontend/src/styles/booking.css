@@ -1,4 +1,4 @@
-/* ---------------------------------------------------------------
+﻿/* ---------------------------------------------------------------
    Booking flow
 ---------------------------------------------------------------- */
 .steps {
@@ -132,11 +132,13 @@ button.step-btn {
 
 /* Room choice: one joined strip, name and price on a line, selection marked by a bar in the room colour */
 .room-options {
-  gap: 0;
+  /* The container shows through a 1.5px gap as the divider, so it is right
+     whether the rooms sit side by side or stack on a phone. */
+  gap: 1.5px;
   border: 1.5px solid var(--line-strong);
   border-radius: var(--radius-m);
   overflow: hidden;
-  background: var(--surface);
+  background: var(--line-strong);
 }
 
 .room-option {
@@ -148,12 +150,8 @@ button.step-btn {
   padding: 14px 16px 16px;
   border: 0;
   border-radius: 0;
-  background: transparent;
+  background: var(--surface);
   position: relative;
-}
-
-.room-option + .room-option {
-  border-left: 1.5px solid var(--line-strong);
 }
 
 .room-option::after {
@@ -200,7 +198,13 @@ button.step-btn {
 }
 
 .room-option[aria-checked='true'] {
-  background: color-mix(in srgb, var(--room) 14%, var(--surface));
+  background: var(--surface-2);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .room-option[aria-checked='true'] {
+    background: color-mix(in srgb, var(--room) 14%, var(--surface));
+  }
 }
 
 .room-option[aria-checked='true']::after {
@@ -245,6 +249,7 @@ button.step-btn {
   scrollbar-width: none;
   padding: 2px 2px 6px;
   margin-inline: -2px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
   mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
 }
 
@@ -592,6 +597,13 @@ button.step-btn {
   }
 }
 
+/* Keyboard open (class set while a field has focus): get the fixed bar out of the way. */
+@media (max-width: 900px) {
+  .book-page.is-typing .book-bar {
+    display: none;
+  }
+}
+
 /* Details */
 .form-grid {
   display: grid;
@@ -685,7 +697,13 @@ button.step-btn {
 .pay-plan[aria-checked='true'] {
   border-color: var(--ink);
   box-shadow: 0 0 0 1px var(--ink);
-  background: color-mix(in srgb, var(--marigold) 14%, var(--surface));
+  background: var(--surface-2);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .pay-plan[aria-checked='true'] {
+    background: color-mix(in srgb, var(--marigold) 14%, var(--surface));
+  }
 }
 
 .pay-plan[aria-checked='true']::before {

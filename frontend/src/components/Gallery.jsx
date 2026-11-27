@@ -12,8 +12,12 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 const DEFAULT_RATIO = 3 / 2;
 
 function target(ratio) {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  // visualViewport is the part of the page actually on screen (it shrinks with the phone keyboard or browser bars).
+  const vv = window.visualViewport;
+  const vw = vv ? vv.width : window.innerWidth;
+  const vh = vv ? vv.height : window.innerHeight;
+  const ox = vv ? vv.offsetLeft : 0;
+  const oy = vv ? vv.offsetTop : 0;
   const maxW = Math.min(vw - 24, 1100);
   const maxH = vh - (vw < 640 ? 190 : 170);
   let w = maxW;
@@ -22,7 +26,7 @@ function target(ratio) {
     h = maxH;
     w = h * ratio;
   }
-  return { left: (vw - w) / 2, top: (vh - h) / 2 - 10, width: w, height: h };
+  return { left: ox + (vw - w) / 2, top: oy + (vh - h) / 2 - 10, width: w, height: h };
 }
 
 export function Gallery({ items }) {
@@ -34,6 +38,8 @@ export function Gallery({ items }) {
   const opener = useRef(null);
   const touchX = useRef(null);
   const closeBtn = useRef(null);
+  const lbRef = useRef(null);
+  const returnFocus = useRef(false);
 
   const count = items.length;
 
@@ -70,11 +76,19 @@ export function Gallery({ items }) {
 
   const finish = () => {
     if (phase === 'to') {
+      returnFocus.current = true;
       setPhase('closed');
       setOpen(null);
-      opener.current?.focus({ preventScroll: true });
     }
   };
+
+  // The tile is hidden until the phase is 'closed', so give focus back after that render, not before.
+  useEffect(() => {
+    if (phase === 'closed' && returnFocus.current) {
+      returnFocus.current = false;
+      opener.current?.focus({ preventScroll: true });
+    }
+  }, [phase]);
 
   const step = useCallback(
     (d) => {
@@ -92,7 +106,11 @@ export function Gallery({ items }) {
     const fit = () => setBox(target(ratios[open] || DEFAULT_RATIO));
     fit();
     window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    window.visualViewport?.addEventListener('resize', fit);
+    return () => {
+      window.removeEventListener('resize', fit);
+      window.visualViewport?.removeEventListener('resize', fit);
+    };
   }, [phase, open, ratios]);
 
   useEffect(() => {
@@ -101,6 +119,22 @@ export function Gallery({ items }) {
       if (e.key === 'Escape') close();
       else if (e.key === 'ArrowLeft') step(-1);
       else if (e.key === 'ArrowRight') step(1);
+      else if (e.key === 'Tab') {
+        // Keep Tab inside the lightbox: cycle through its buttons.
+        const btns = Array.from(lbRef.current?.querySelectorAll('button') || []).filter((b) => !b.disabled);
+        if (!btns.length) return;
+        const i = btns.indexOf(document.activeElement);
+        if (i === -1) {
+          e.preventDefault();
+          btns[e.shiftKey ? btns.length - 1 : 0].focus({ preventScroll: true });
+        } else if (e.shiftKey && i === 0) {
+          e.preventDefault();
+          btns[btns.length - 1].focus({ preventScroll: true });
+        } else if (!e.shiftKey && i === btns.length - 1) {
+          e.preventDefault();
+          btns[0].focus({ preventScroll: true });
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
@@ -134,7 +168,7 @@ export function Gallery({ items }) {
               style={{ visibility: open === i && phase !== 'closed' ? 'hidden' : undefined }}
             >
               {g.src ? (
-                <img src={g.src} alt="" loading="lazy" />
+                <img src={g.src} alt="" loading="lazy" decoding="async" width="600" height="400" />
               ) : (
                 <>
                   <span className="label">Photo to come</span>
@@ -148,6 +182,7 @@ export function Gallery({ items }) {
 
       {current && (
         <div
+          ref={lbRef}
           className={`lb${landed ? ' is-open' : ''}${phase === 'to' ? ' is-closing' : ''}`}
           role="dialog"
           aria-modal="true"
@@ -189,7 +224,7 @@ export function Gallery({ items }) {
             )}
           </div>
 
-          <div className="lb-ui" aria-hidden={!landed}>
+          <div className="lb-ui" inert={!landed}>
             <button ref={closeBtn} type="button" className="lb-btn lb-close" onClick={close} aria-label="Close">
               <X aria-hidden="true" />
             </button>

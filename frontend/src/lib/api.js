@@ -56,7 +56,23 @@ async function request(method, path, body, { admin = false } = {}) {
     }
     throw new ApiError(data.error || 'Something went wrong. Try again.', { status: res.status, fields: data.fields, code: data.code });
   }
-  return data;
+  // Admin calls get the stored values untouched, so saving a studio never writes a remapped color to the database.
+  return admin ? data : brandColors(data);
+}
+
+// Studios saved before the rebrand still carry the old gold and teal. The public site shows them in the brand colors
+// (only these two legacy values are swapped, only in public responses, and only for display).
+const LEGACY_COLORS = { '#f2b33d': '#f5a524', '#4fc1b0': '#a9a49b' };
+function brandColors(node) {
+  if (Array.isArray(node)) return node.map(brandColors);
+  if (node && typeof node === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(node)) {
+      out[k] = (k === 'color' || k === 'roomColor') && typeof v === 'string' ? LEGACY_COLORS[v.toLowerCase()] || v : brandColors(v);
+    }
+    return out;
+  }
+  return node;
 }
 
 /** Sends raw bytes (an image) instead of JSON. Used for gallery uploads. */

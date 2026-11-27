@@ -2,7 +2,12 @@
 // Rooms, rates, opening hours, the promo, GCash details, contact details and gallery photos are edited in the admin (/admin),
 // so the studio owner can change them without touching code. Everything else lives here.
 
+// "Pay at the studio" on the booking page. Hidden for now: customers pay by GCash. Set to true to bring it back.
+// (The server still accepts pay-at-the-studio bookings, and staff can still enter them in the admin.)
+const PAY_AT_STUDIO = false;
+
 export const site = {
+  payAtStudio: PAY_AT_STUDIO,
   name: 'DMG Studio',
   shortName: 'DMG Studio',
   tagline: 'Rehearsal studios for bands. Amps warm, kit tuned, you just plug in.',
@@ -10,13 +15,15 @@ export const site = {
     'Backlined studios with a drum kit, amps and PA already up. Bring guitars, sticks and cables, and play. Pick an open hour on the board below and book it from your phone.',
 
   // Where people find you. The owner can override the contact details below in /admin/content; these are the defaults.
-  address: ['10-U-A Baltazar St', 'Grace Park West, Caloocan, 1405 Metro Manila'],
+  address: ['JXWH+J4J, Baltazar St', 'Grace Park West, Caloocan, Metro Manila'],
   landmark: 'Near 5th Avenue LRT Station',
   // Used for the embedded map and the "Get directions" link. A plain address or place name works.
-  mapsQuery: '10-U-A Baltazar St, Grace Park West, Caloocan, 1405 Metro Manila',
+  mapsQuery: '14.6465996,120.9777696',
+  // Where "Open in Maps" and "Get directions" go: the studio's own Google Maps link.
+  mapsLink: 'https://maps.app.goo.gl/s4b9nN47RTX6WbNa9',
 
   // How people reach you
-  phone: '0917 483 5387',
+  phone: '0955 950 0088',
   email: 'dmgperformance@gmail.com',
   messenger: 'https://m.me/61592423610143',
   socials: [{ label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61592423610143' }],
@@ -37,7 +44,9 @@ export const site = {
     },
     {
       q: 'How do I pay?',
-      a: 'Pay at the studio when you arrive, or pay 50% or 100% by GCash when you book: scan the QR on the booking page, upload a screenshot of your receipt, and the studio confirms it. Your slot is held while you pay, and if you pay 50% the rest is due at the studio.',
+      a: PAY_AT_STUDIO
+        ? 'Pay at the studio when you arrive, or pay 50% or 100% by GCash when you book: scan the QR on the booking page, upload a screenshot of your receipt, and the studio confirms it. Your slot is held while you pay, and if you pay 50% the rest is due at the studio.'
+        : 'Pay 50% or 100% by GCash when you book: scan the QR on the booking page, upload a screenshot of your receipt, and the studio confirms it. Your slot is held while you pay, and if you pay 50% the rest is due at the studio.',
     },
     {
       q: 'What if we run late?',
@@ -50,5 +59,5 @@ export const site = {
   ],
 
   // Gallery photos are uploaded in /admin/content. These labels show on the placeholders until the first photo is added.
-  galleryPlaceholders: ['Studio A, full band setup', 'Drum kit and cymbals', 'Amp wall', 'Mixer and PA', 'Waiting area'],
+  galleryPlaceholders: ['Drum kit and cymbals', 'Amp wall', 'Mixer and PA'],
 };

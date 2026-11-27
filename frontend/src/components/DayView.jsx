@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { Info } from 'lucide-react';
 import { ScheduleBoard } from './ScheduleBoard.jsx';
@@ -165,7 +165,7 @@ export function Legend({ isPublic }) {
               <span className="pop-now" />
             </div>
             <svg className="tc pop-cursor" viewBox="0 0 24 24">
-              <path d="M5 3l14 7-6 2-2 6z" fill="#fff" stroke="#1e1729" strokeWidth="1.4" strokeLinejoin="round" />
+              <path d="M5 3l14 7-6 2-2 6z" fill="#fff" stroke="#111214" strokeWidth="1.4" strokeLinejoin="round" />
             </svg>
           </div>
           <p className="pop-tip">{isPublic ? 'Tap an open hour to book' : 'Tap an open hour to add a booking'}</p>

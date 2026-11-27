@@ -23,7 +23,8 @@ export function SiteProvider({ children }) {
 
 export const useSite = () => useContext(SiteContext);
 
-const CONTACT_KEYS = ['address', 'landmark', 'mapsQuery', 'phone', 'email', 'messenger', 'socials'];
+// mapsQuery is not listed: the map pin comes from config/site.js (an old saved value pointed at the street, not the door).
+const CONTACT_KEYS = ['address', 'landmark', 'phone', 'email', 'messenger', 'socials'];
 
 /** Merges owner-edited contact details over the defaults in config/site.js, field by field. */
 export function mergeContact(contact) {

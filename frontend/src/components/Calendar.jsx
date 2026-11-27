@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { weekdayOf } from '../lib/format.js';
@@ -15,11 +15,39 @@ export function Calendar({ value, min, max, closedWeekdays = [], onPick, onClose
   const [ym, setYm] = useState([Number(start.slice(0, 4)), Number(start.slice(5, 7))]);
   const [y, m] = ym;
 
+  const sheet = useRef(null);
+
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose();
+    // The sheet sits inside #main, so #main can't be made inert; cycle Tab inside the dialog instead.
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      } else if (e.key === 'Tab') {
+        const btns = Array.from(sheet.current?.querySelectorAll('button:not(:disabled)') || []);
+        if (!btns.length) return;
+        const i = btns.indexOf(document.activeElement);
+        if (i === -1 || (e.shiftKey && i === 0) || (!e.shiftKey && i === btns.length - 1)) {
+          e.preventDefault();
+          btns[e.shiftKey ? btns.length - 1 : 0].focus({ preventScroll: true });
+        }
+      }
+    };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
+
+  // On open: lock page scroll and move focus to the chosen day (or today); on close give focus back to the opener.
+  useEffect(() => {
+    const opener = document.activeElement;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const target = sheet.current?.querySelector('.cal-day--on:not(:disabled)') || sheet.current?.querySelector('.cal-day--today:not(:disabled)') || sheet.current?.querySelector('.cal-day:not(:disabled)');
+    target?.focus({ preventScroll: true });
+    return () => {
+      document.body.style.overflow = prev;
+      if (opener instanceof HTMLElement && document.contains(opener)) opener.focus({ preventScroll: true });
+    };
+  }, []);
 
   const first = `${y}-${pad(m)}-01`;
   const blanks = weekdayOf(first);
@@ -34,7 +62,7 @@ export function Calendar({ value, min, max, closedWeekdays = [], onPick, onClose
 
   return (
     <div className="cal-backdrop" onClick={onClose}>
-      <div className="cal" role="dialog" aria-label="Pick a date" onClick={(e) => e.stopPropagation()}>
+      <div className="cal" ref={sheet} role="dialog" aria-modal="true" aria-label="Pick a date" onClick={(e) => e.stopPropagation()}>
         <div className="cal-head">
           <button type="button" className="cal-nav" aria-label="Previous month" disabled={!canPrev} onClick={() => go(-1)}>
             <ChevronLeft aria-hidden="true" />
@@ -65,6 +93,7 @@ export function Calendar({ value, min, max, closedWeekdays = [], onPick, onClose
                 type="button"
                 className={clsx('cal-day', d === value && 'cal-day--on', d === min && 'cal-day--today')}
                 disabled={off}
+                aria-label={new Date(Date.UTC(y, m - 1, i + 1)).toLocaleDateString('en-PH', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' })}
                 aria-pressed={d === value}
                 onClick={() => onPick(d)}
               >

@@ -4,6 +4,7 @@ import NumberFlow from '@number-flow/react';
 import { toast } from 'sonner';
 import clsx from 'clsx';
 import { AlertCircle, Check, Gift, Info } from 'lucide-react';
+import { site } from '../config/site.js';
 import { useSite } from '../lib/site-data.jsx';
 import { useAvailability } from '../lib/useAvailability.js';
 import { api } from '../lib/api.js';
@@ -94,13 +95,38 @@ function BookingFlow({ siteData }) {
     notes: '',
     ...readDraft(),
   }));
-  // method: 'pay_at_studio' | 'gcash'. plan (GCash only): 'half' pays 50% now, 'full' pays 100% now.
-  const [payment, setPayment] = useState({ method: 'pay_at_studio', plan: 'half' });
+  // method: null until the customer picks one, then 'pay_at_studio' | 'gcash'. plan (GCash only): 'half' pays 50% now, 'full' pays 100% now.
+  // "Pay at the studio" is hidden while site.payAtStudio is false (unless GCash is off, so there is always one way to pay).
+  // Nothing is preselected: the customer picks the method and, for GCash, how much to pay now (plan) before continuing.
+  const showStudioPay = site.payAtStudio || !settings.gcash_enabled;
+  const [payment, setPayment] = useState({ method: null, plan: null });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [slotNotice, setSlotNotice] = useState('');
   const checkedParamStart = useRef(false);
   const topRef = useRef(null);
+
+  // .is-typing = a field is focused AND the on-screen keyboard is really open (the viewport is much shorter than the window).
+  // Android can leave a field focused after Back closes the keyboard, so focus alone is not enough. No visualViewport: never set.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return undefined;
+    const update = () => {
+      const a = document.activeElement;
+      const field = a instanceof Element && a.matches('input, select, textarea') && topRef.current?.contains(a);
+      const keyboard = window.innerHeight - vv.height > 150;
+      topRef.current?.classList.toggle('is-typing', Boolean(field && keyboard));
+    };
+    document.addEventListener('focusin', update);
+    document.addEventListener('focusout', update);
+    vv.addEventListener('resize', update);
+    return () => {
+      document.removeEventListener('focusin', update);
+      document.removeEventListener('focusout', update);
+      vv.removeEventListener('resize', update);
+      topRef.current?.classList.remove('is-typing');
+    };
+  }, []);
 
   const room = rooms.find((r) => r.id === roomId);
   const { data: avail, loading: availLoading, reload } = useAvailability(date);
@@ -110,16 +136,6 @@ function BookingFlow({ siteData }) {
     [avail, busy, settings, paidHours, date]
   );
   const selected = options.find((o) => o.hour === startHour && o.ok) || null;
-  // How many rooms can take each start hour, shown as "N left" like the home card.
-  const lefts = useMemo(() => {
-    if (!avail || avail.date !== date) return {};
-    const count = {};
-    for (const r of rooms) {
-      const opts = startOptions({ busy: avail.rooms.find((x) => x.id === r.id)?.busy || [], settings, window: avail.window, paidHours });
-      for (const o of opts) if (o.ok) count[o.hour] = (count[o.hour] || 0) + 1;
-    }
-    return count;
-  }, [avail, rooms, settings, paidHours, date]);
 
   // Drop a start time that no longer fits (room, date or length changed, or someone booked it).
   useEffect(() => {
@@ -153,7 +169,9 @@ function BookingFlow({ siteData }) {
   const promoEligible = promoFreeHours(paidHours, settings) > 0;
   // GCash: what is paid now, rounded up to a whole peso. The rest is paid at the studio.
   const gcash = payment.method === 'gcash' && settings.gcash_enabled;
-  const amountDue = gcash ? depositAmount(total, payment.plan) : total;
+  const amountDue = gcash ? depositAmount(total, payment.plan || 'half') : total;
+  // Chosen = a method, and for GCash also the 50% / 100% plan.
+  const paymentChosen = Boolean(payment.method) && (payment.method !== 'gcash' || Boolean(payment.plan));
 
   const goTo = (n) => {
     setStep(n);
@@ -175,6 +193,7 @@ function BookingFlow({ siteData }) {
       if (!selected) return;
       goTo(1);
     } else if (step === 1) {
+      if (!paymentChosen) return;
       if (validateDetails()) goTo(selected ? 2 : 0);
     } else {
       submit();
@@ -223,7 +242,9 @@ function BookingFlow({ siteData }) {
   // On the last step the button says what is paid now: the deposit for GCash, the total otherwise.
   const ctaLabel =
     step === 0 ? 'Continue' : step === 1 ? 'Review booking' : submitting ? 'Booking…' : `Book for ${peso(amountDue)}`;
-  const ctaDisabled = (step === 0 && !selected) || submitting;
+  // The details step cannot be passed until a payment option is chosen (none is preselected).
+  const needsPayment = step === 1 && !paymentChosen;
+  const ctaDisabled = (step === 0 && !selected) || needsPayment || submitting;
 
   return (
     <div className="page book-page" ref={topRef}>
@@ -329,7 +350,6 @@ function BookingFlow({ siteData }) {
                       <h3 className="bk-day" aria-live="polite">{dateLabel(date, { long: true })}</h3>
                       <TimePicker
                         options={options}
-                        lefts={lefts}
                         loading={availLoading && !avail}
                         window={avail?.window}
                         value={startHour}
@@ -395,6 +415,7 @@ function BookingFlow({ siteData }) {
                 room={room}
                 payment={payment}
                 setPayment={setPayment}
+                showStudioPay={showStudioPay}
                 settings={settings}
                 total={total}
               />
@@ -481,6 +502,13 @@ function BookingFlow({ siteData }) {
               <button type="button" className="btn btn-primary btn-lg btn-block summary-cta" onClick={next} disabled={ctaDisabled}>
                 {ctaLabel}
               </button>
+              {needsPayment && (
+                <p className="summary-fine" role="status">
+                  {payment.method === 'gcash'
+                    ? 'Choose how much to pay now, 50% or 100% (see Payment below), to continue.'
+                    : 'Choose how you’ll pay (see Payment below) to continue.'}
+                </p>
+              )}
               {step === 2 && (
                 <p className="summary-fine">
                   {gcash
@@ -550,7 +578,7 @@ function DatePicker({ value, onChange, today, settings }) {
   );
 }
 
-function TimePicker({ options, lefts, loading, window: win, value, onChange, paidHours }) {
+function TimePicker({ options, loading, window: win, value, onChange, paidHours }) {
   if (loading) {
     return (
       <div className="bk-slots">
@@ -576,7 +604,6 @@ function TimePicker({ options, lefts, loading, window: win, value, onChange, pai
       {options
         .filter((o) => o.ok)
         .map((o) => {
-          const left = lefts[o.hour] || 1;
           return (
             <button
               key={o.hour}
@@ -587,7 +614,6 @@ function TimePicker({ options, lefts, loading, window: win, value, onChange, pai
               onClick={() => onChange(o.hour)}
             >
               <span className="tnum">{rangeLabel(o.hour, o.hour + paidHours + o.freeHours)}</span>
-              <span className={clsx('bk-left', left === 1 && 'is-last')}>{left} left</span>
             </button>
           );
         })}
@@ -595,7 +621,7 @@ function TimePicker({ options, lefts, loading, window: win, value, onChange, pai
   );
 }
 
-function DetailsStep({ details, setDetails, errors, setErrors, room, payment, setPayment, settings, total }) {
+function DetailsStep({ details, setDetails, errors, setErrors, room, payment, setPayment, showStudioPay, settings, total }) {
   const set = (k) => (e) => {
     const value = e.target.value;
     setDetails((d) => ({ ...d, [k]: value }));
@@ -678,16 +704,18 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
       <section className="book-block" aria-labelledby="pay">
         <h2 id="pay" className="block-title">Payment</h2>
         <div className="pay-options" role="radiogroup" aria-labelledby="pay">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={payment.method === 'pay_at_studio'}
-            className="pay-option"
-            onClick={() => setPayment((p) => ({ ...p, method: 'pay_at_studio' }))}
-          >
-            <span className="pay-option-title">Pay at the studio</span>
-            <span className="pay-option-desc">Cash or GCash when you arrive.</span>
-          </button>
+          {showStudioPay && (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={payment.method === 'pay_at_studio'}
+              className="pay-option"
+              onClick={() => setPayment((p) => ({ ...p, method: 'pay_at_studio' }))}
+            >
+              <span className="pay-option-title">Pay at the studio</span>
+              <span className="pay-option-desc">Cash or GCash when you arrive.</span>
+            </button>
+          )}
           {settings.gcash_enabled && (
             <button
               type="button"
@@ -701,6 +729,10 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
             </button>
           )}
         </div>
+        {!payment.method && <p className="bk-note">Choose how you’ll pay to continue.</p>}
+        {payment.method === 'gcash' && !payment.plan && (
+          <p className="bk-note">Choose how much to pay now, 50% or 100%, to continue.</p>
+        )}
         {payment.method === 'gcash' && settings.gcash_enabled && (
           <div className="pay-plans-wrap">
             <div className="pay-plans" role="radiogroup" aria-label="How much to pay now">

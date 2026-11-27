@@ -84,7 +84,7 @@ export function BookingCard({ rooms, settings, today }) {
           <dt className="sr-only">Location</dt>
           <dd>
             <MapPin aria-hidden="true" />{' '}
-            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info.mapsQuery)}`} target="_blank" rel="noreferrer">
+            <a href={site.mapsLink} target="_blank" rel="noreferrer">
               {info.address[info.address.length - 1]}
             </a>
           </dd>
@@ -179,7 +179,6 @@ export function BookingCard({ rooms, settings, today }) {
                   onClick={() => setStart(c.hour)}
                 >
                   <span className="tnum">{rangeLabel(c.hour, c.hour + hours)}</span>
-                  <span className={clsx('bk-left', c.left === 1 && 'is-last')}>{c.left} left</span>
                 </button>
               ))}
             </div>

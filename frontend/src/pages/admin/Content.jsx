@@ -152,14 +152,6 @@ export default function Content() {
             <Field label="Landmark" hint="How to find the door." error={err('landmark')} className="span-2">
               {(p) => <input {...p} className="input" maxLength={200} value={form.landmark} onChange={text('landmark')} placeholder={site.landmark} />}
             </Field>
-            <Field
-              label="Map search"
-              hint="An address or place name, as you would type it in Google Maps."
-              error={err('mapsQuery')}
-              className="span-2"
-            >
-              {(p) => <input {...p} className="input" maxLength={200} value={form.mapsQuery} onChange={text('mapsQuery')} placeholder={site.mapsQuery} />}
-            </Field>
             <Field label="Phone" error={err('phone')}>
               {(p) => (
                 <input {...p} className="input tnum" type="tel" inputMode="tel" maxLength={20} value={form.phone} onChange={text('phone')} placeholder={site.phone} />

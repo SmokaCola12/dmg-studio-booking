@@ -1,20 +1,62 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="color-scheme" content="light dark" />
     <!-- The top of every page is the dark header, in both color schemes -->
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#1E1729" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1E1729" />
-    <meta name="description" content="Band rehearsal studios at DMG Studio. See open hours and book online." />
-    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
-    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#111214" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111214" />
+    <meta name="description" content="Band rehearsal studios at DMG Studio in Grace Park West, Caloocan. See open hours and book online." />
+    <link rel="canonical" href="https://dmgstudio.net/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DMG Studio" />
+    <meta property="og:title" content="DMG Studio | Band Rehearsal Studio" />
+    <meta property="og:description" content="Band rehearsal studios at DMG Studio in Grace Park West, Caloocan. See open hours and book online." />
+    <meta property="og:url" content="https://dmgstudio.net/" />
+    <!-- ?v= changes whenever the logo changes, so browsers and Google fetch the new icon instead of an old cached one -->
+    <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico?v=4" sizes="any" />
+    <link rel="icon" href="/favicon-32.png?v=4" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-192.png?v=4" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
     <title>DMG Studio | Band Rehearsal Studio</title>
+    <!-- Paint Studio Black straight away and show the fader mark until React mounts, so there is no white flash -->
+    <style>
+      html, body { background: #111214; margin: 0; }
+      /* React clears #root's contents when it mounts, which removes this mark (":empty" can't match once it has a child) */
+      #boot-mark { position: fixed; left: 50%; top: 50%; width: min(46vw, 180px); height: auto; transform: translate(-50%, -50%); }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "MusicVenue",
+        "name": "DMG Studio",
+        "url": "https://dmgstudio.net/",
+        "description": "Band rehearsal studios with a drum kit, amps and PA already set up. Book online.",
+        "image": "https://dmgstudio.net/favicon-192.png",
+        "telephone": "+639559500088",
+        "email": "dmgperformance@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Baltazar St, Grace Park West",
+          "addressLocality": "Caloocan",
+          "addressRegion": "Metro Manila",
+          "addressCountry": "PH"
+        },
+        "geo": { "@type": "GeoCoordinates", "latitude": 14.6465996, "longitude": 120.9777696 },
+        "hasMap": "https://maps.app.goo.gl/s4b9nN47RTX6WbNa9",
+        "openingHoursSpecification": {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          "opens": "10:00",
+          "closes": "22:00"
+        }
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><svg id="boot-mark" viewBox="0 0 260 220" aria-hidden="true" focusable="false"><rect x="42" y="4" width="8" height="212" rx="4" fill="#f2efe9"/><rect x="126" y="4" width="8" height="212" rx="4" fill="#f2efe9"/><rect x="210" y="4" width="8" height="212" rx="4" fill="#f2efe9"/><rect x="12" y="128" width="68" height="40" rx="8" fill="#f2efe9"/><rect x="22" y="146" width="48" height="4" rx="2" fill="#111214"/><rect x="96" y="36" width="68" height="40" rx="8" fill="#e0322b"/><rect x="106" y="54" width="48" height="4" rx="2" fill="#111214"/><rect x="180" y="88" width="68" height="40" rx="8" fill="#f2efe9"/><rect x="190" y="106" width="48" height="4" rx="2" fill="#111214"/></svg></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

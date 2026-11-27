@@ -171,6 +171,12 @@ Add `-Time 05:00` for another time. Running it again replaces the existing job i
 
 **Keep copies off this machine.** Copy the backups to another disk or place regularly, and keep `.env` and `BACKUP_PASSPHRASE` somewhere else too (not beside the backups). Backups hold receipts and customer names and phone numbers, which are personal data: set `BACKUP_PASSPHRASE` so they are encrypted, and keep every copy private.
 
+## Supported browsers and devices
+
+The public site is built for phones (320px and up), tablets and desktops, and targets iOS and iPadOS 15 or newer, Chrome, Edge and Samsung Internet from 2021 (version 90 or newer) and Firefox 90 or newer (the build targets are in `frontend/vite.config.js`). Newer CSS such as `color-mix` and `dvh` has plain fallbacks for the older ones in that list. Touch screens get 44px tap targets and wider timeline cells.
+
+A 3 second loading screen with the faders logo plays when the site first opens and on every change of page. A tap, Enter or Escape skips it after 0.6 seconds, and visitors who prefer reduced motion see it for about 1 second. It never shows in `/admin`.
+
 ## Changing content
 
 | What | Where |

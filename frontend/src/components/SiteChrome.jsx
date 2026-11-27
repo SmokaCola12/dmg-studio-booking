@@ -7,8 +7,21 @@ import { useStudioInfo } from '../lib/site-data.jsx';
 export function BrandMark() {
   return (
     <>
-      <i className="logo-mark" role="img" aria-label="DMG" />
-      <span className="brand-word">Studio</span>
+      <svg className="logo-fader" viewBox="0 0 260 220" aria-hidden="true" focusable="false">
+        <rect x="42" y="4" width="8" height="212" rx="4" fill="currentColor" />
+        <rect x="126" y="4" width="8" height="212" rx="4" fill="currentColor" />
+        <rect x="210" y="4" width="8" height="212" rx="4" fill="currentColor" />
+        <rect x="12" y="128" width="68" height="40" rx="8" fill="currentColor" />
+        <rect x="22" y="146" width="48" height="4" rx="2" className="logo-slot" />
+        <rect x="96" y="36" width="68" height="40" rx="8" fill="#e0322b" />
+        <rect x="106" y="54" width="48" height="4" rx="2" className="logo-slot" />
+        <rect x="180" y="88" width="68" height="40" rx="8" fill="currentColor" />
+        <rect x="190" y="106" width="48" height="4" rx="2" className="logo-slot" />
+      </svg>
+      <span className="logo-text">
+        <span className="logo-mark">DMG</span>
+        <span className="brand-word">Studio</span>
+      </span>
     </>
   );
 }
@@ -29,8 +42,7 @@ export function SiteHeader() {
       <div className="wrap site-header-inner">
         <Wordmark />
         <nav className="site-nav" aria-label="Main">
-          <a href="/#rooms" className="nav-link nav-hide-sm">Studios</a>
-          <a href="/#visit" className="nav-link nav-hide-sm">Visit</a>
+          <Link to="/#visit" className="nav-link nav-hide-sm">Visit</Link>
           <NavLink to="/check" className="nav-link">My booking</NavLink>
           {!onBooking && (
             <Link to="/book" className="btn btn-primary btn-sm nav-cta">
@@ -99,7 +111,10 @@ export function SiteFooter() {
         <span>
           © {new Date().getFullYear()} {site.name}
         </span>
-        <Link to="/admin">Staff login</Link>
+        <span className="footer-links">
+          <Link to="/check">My booking</Link>
+          <Link to="/admin">Staff login</Link>
+        </span>
       </div>
     </footer>
   );

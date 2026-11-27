@@ -4,7 +4,7 @@ import { Dialog } from './ui.jsx';
 function Cursor() {
   return (
     <svg className="tc" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 3l14 7-6 2-2 6z" fill="#fff" stroke="#1e1729" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M5 3l14 7-6 2-2 6z" fill="#fff" stroke="#111214" strokeWidth="1.4" strokeLinejoin="round" />
     </svg>
   );
 }

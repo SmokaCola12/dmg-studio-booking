@@ -1,4 +1,4 @@
-import Database from 'better-sqlite3';
+﻿import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -325,7 +325,7 @@ if (roomCount === 0) {
     400,
     8,
     JSON.stringify(['5-piece drum kit with cymbals', '2 guitar amps', 'Bass amp', 'Keyboard stand', '4 vocal mics', 'PA with 8-channel mixer']),
-    '#F2B33D',
+    '#E0322B',
     1
   );
   insertRoom.run(
@@ -334,7 +334,7 @@ if (roomCount === 0) {
     300,
     4,
     JSON.stringify(['Compact drum kit', 'Guitar amp', 'Bass amp', '2 vocal mics', 'PA with 4-channel mixer']),
-    '#4FC1B0',
+    '#A9A49B',
     2
   );
 }

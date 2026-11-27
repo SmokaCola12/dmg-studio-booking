@@ -6,7 +6,28 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 
 ## [Unreleased]
 
+### Removed
+- "Pay at the studio" is hidden on the booking page for now, so customers pay by GCash. Nothing is preselected: they must tap Pay with GCash and then Pay 50% or Pay 100% before "Review booking" unlocks. The "How do I pay?" answer follows. Switch `PAY_AT_STUDIO` in `frontend/src/config/site.js` to bring it back; it also shows again on its own if GCash is turned off in the admin. The server and the admin still handle pay-at-the-studio bookings.
+- "and a studio" from the home page intro line, and the "Studio A, full band setup" and "Waiting area" gallery placeholder captions.
+- The "N left" badge on the start-time buttons in the booking card and the booking page.
+- The "Pick your studio" section on the home page and its "Studios" link in the top menu. Booking still lets people choose a studio.
+
+### Added
+- Mobile and tablet pass: the footer no longer scrolls sideways on phones (one column at 480px and below), "My booking" stays in the header down to 320px (the small "STUDIO" word hides under 360px instead), touch screens (phones and tablets) get 44px tap targets, and timeline cells are at least 44px wide on touch screens so a tablet can tap a half hour. Tutorial cursor positions now scale with the stage so they stay on target on phones.
+- Cross-browser pass: fallbacks for browsers without `color-mix` (Safari before 16.2, Chrome before 111, Firefox before 113) and without `dvh`, so Cleaning bars stay different from Booked bars and dialogs fit; hover colors no longer stick after a tap; vendor prefixes and explicit build targets (`es2020`; Safari 15, Chrome 90, Firefox 90, Edge 90) in `vite.config.js`.
+- Loading screen: still 3 seconds on every public page change, now skippable (tap, Enter or Escape after 0.6 s, with a "Tap to skip" hint), the first load counts from when the page started loading, the page behind it cannot be tabbed into, and reduced-motion users wait about 1 second. The page is Studio Black from the first paint, so there is no white flash.
+- Accessibility on phones: the date picker and photo viewer keep keyboard focus inside and return it on close; day buttons read their full date; the "Visit" link scrolls without reloading the site and lands below the header; the booking bar hides only while the on-screen keyboard is really open; the Pay page loads on demand.
+- Search engine basics: `robots.txt` (keeps `/admin`, `/api` and booking pages out of search), `sitemap.xml`, a canonical link, social preview tags and schema.org `MusicVenue` details (name, address, phone, hours, map pin) in `index.html`, plus a `favicon.ico`. The icon links carry `?v=4`, so browsers and Google fetch the current logo instead of an old cached one; bump that number whenever the logo changes.
+- A 3 second loading screen on the public site: the three faders of the logo slide into place, then "DMG Studio" appears. It plays on the first load and again on every change of page on the public site (never in the admin, and not for a #link on the same page), and people who prefer reduced motion see the final logo without the sliding.
+
 ### Changed
+- Booking page: no payment option is preselected any more. "Review booking" stays disabled, with a "Choose how you’ll pay" message next to the Payment options and the button, until the customer picks a payment option (and, for GCash, 50% or 100%).
+- "Open in Maps" (on the map card), "Get directions" and the address link in the booking card now open the studio's Google Maps link (https://maps.app.goo.gl/s4b9nN47RTX6WbNa9). The map pin is fixed in `config/site.js`; the "Map search" field was removed from Admin → Studio because an old saved value kept the pin on the street.
+- Booked bars on the schedule are white with dark text, not the studio's color. Studios still saved with the old gold or teal show in amber (`#F5A524`) or Mute Grey where their color is still used (display only, the database is unchanged). The rest of the site stays on the brand red.
+- The default studio phone number is now 0955 950 0088.
+- The default address is now "JXWH+J4J, Baltazar St, Grace Park West, Caloocan, Metro Manila" and the default map search is the exact coordinates of that plus code (14.6465996,120.9777696, the pin from the studio's Google Maps link), so the map pin lands on the studio door instead of the street.
+- The site now follows the DMG Studio brand sheet ("Faders" concept): Studio Black `#111214`, Paper `#F2EFE9`, Mute Grey `#A9A49B` and and a single Rec Red `#E0322B` accent replace the plum and gold theme, in light and dark mode. Labels use JetBrains Mono (new `@fontsource/jetbrains-mono` dependency) next to Archivo.
+- The DMG logo is the Faders mark (three mixer faders, the middle one red) with "DMG" over "STUDIO", in the site header, footer and admin. The browser tab and phone home-screen icons use the Faders mark on black. The old logo image was removed.
 - The footer's "Talk to us" now also shows the studio email address (a mailto link, hidden when no email is set).
 - The default studio contact details on the site are now 0917 483 5387 and dmgperformance@gmail.com.
 - Site header, footer and staff area show the DMG logo with "Studio" next to it.

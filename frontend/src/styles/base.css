@@ -1,35 +1,50 @@
-@import '@fontsource-variable/archivo/wdth.css';
+﻿@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/700.css';
+
+/* ---------------------------------------------------------------
+   Breakpoint system (CSS cannot use variables in @media, so this is the key)
+     480        small phone      (max-width: 480px)
+     640        phone            (max-width: 640px)
+     641-1023   tablet           (min-width: 641px) and (max-width: 1023px)
+     1024+      desktop          (min-width: 1024px)
+   Touch rules use (pointer: coarse) as well as width, so tablets get
+   44px targets too. Hover styles live in (hover: hover) and (pointer: fine).
+   Older one-off breakpoints (369, 520, 600, 680, 720, 760, 860, 900)
+   are component-specific and stay where a layout truly breaks there.
+---------------------------------------------------------------- */
 
 /* ---------------------------------------------------------------
    Tokens
-   The palette comes from a rehearsal room after dark: plum walls,
-   marigold and teal "clips" for each room, a red record light.
+   The palette is the DMG Studio brand sheet: Studio Black, Paper,
+   Mute Grey and one Rec Red accent (token names keep their old plum/marigold names).
 ---------------------------------------------------------------- */
 :root {
-  --plum-950: #1e1729;
-  --plum-900: #2a2138;
-  --plum-850: #31273f;
-  --plum-800: #3d3150;
-  --plum-600: #5e4f75;
-  --plum-300: #b3a8c8;
-  --plum-100: #ece8f3;
+  --plum-950: #111214;
+  --plum-900: #1a1b1e;
+  --plum-850: #202125;
+  --plum-800: #2b2c31;
+  --plum-700: #3d3e44;
+  --plum-600: #5e5a53;
+  --plum-300: #a9a49b;
+  --plum-100: #f2efe9;
 
-  --marigold: #f2b33d;
-  --marigold-strong: #e09b17;
-  --marigold-ink: #2f2100;
-  --teal: #4fc1b0;
-  --rec: #ff5a5f;
+  --marigold: #e0322b;
+  --marigold-strong: #c42a24;
+  --marigold-ink: #ffffff;
+  --teal: #a9a49b;
+  --rec: #e0322b;
 
   /* Light surfaces */
-  --page: #f5f4f7;
-  --surface: #ffffff;
-  --surface-2: #efedf3;
-  --ink: #1c1724;
-  --ink-2: #4c4459;
-  --ink-3: #736b80;
-  --line: #e2dee9;
-  --line-strong: #cbc5d5;
-  --focus: #9a5f00;
+  --page: #f2efe9;
+  --surface: #f7f4ee;
+  --surface-2: #e6e2da;
+  --ink: #111214;
+  --ink-2: #3a3a3e;
+  --ink-3: #5e5a53;
+  --line: #d6d1c7;
+  --line-strong: #bdb7ab;
+  --focus: #c42a24;
 
   --ok: #1f7a4d;
   --ok-bg: #e3f4ea;
@@ -37,11 +52,11 @@
   --warn-bg: #fdf0d3;
   --bad: #b3261e;
   --bad-bg: #fbe5e3;
-  --muted-bg: #ecebef;
+  --muted-bg: #e9e5dd;
 
   --font: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  /* Console-label face: system mono, no extra download. For times, prices, codes, labels. */
-  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, 'Liberation Mono', monospace;
+  /* Console-label face: JetBrains Mono (brand). For times, prices, codes, labels. */
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, 'Liberation Mono', monospace;
 
   /* Type scale (perfect fourth, 17px base) */
   --t-xs: 0.8125rem;   /* 13 */
@@ -62,21 +77,21 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --shadow-pop: 0 0 0 1px var(--line-strong), 0 3px 0 rgb(30 23 41 / 0.28);
+  --shadow-pop: 0 0 0 1px var(--line-strong), 0 3px 0 rgb(17 18 20 / 0.28);
   --gutter: clamp(16px, 4vw, 40px);
   --max: 1180px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #17121f;
-    --surface: #211a2c;
-    --surface-2: #2a2237;
-    --ink: #f1eef6;
-    --ink-2: #cfc7dc;
-    --ink-3: #a59cb5;
-    --line: #362c45;
-    --line-strong: #4a3e5c;
+    --page: #111214;
+    --surface: #1a1b1e;
+    --surface-2: #232428;
+    --ink: #f2efe9;
+    --ink-2: #cfcbc3;
+    --ink-3: #a9a49b;
+    --line: #2b2c31;
+    --line-strong: #3d3e44;
     --focus: var(--marigold);
 
     --ok: #6fd3a0;
@@ -85,7 +100,7 @@
     --warn-bg: #3a2c10;
     --bad: #ff8a80;
     --bad-bg: #3d1c1c;
-    --muted-bg: #2c2538;
+    --muted-bg: #26272b;
     --shadow-pop: 0 0 0 1px var(--line-strong), 0 3px 0 rgb(0 0 0 / 0.5);
   }
 }
@@ -214,6 +229,11 @@ button,
   font-variant-numeric: tabular-nums;
 }
 
+/* Anchor jumps (#visit etc.) clear the sticky header */
+section[id] {
+  scroll-margin-top: calc(72px + env(safe-area-inset-top, 0px));
+}
+
 .wrap {
   width: 100%;
   max-width: var(--max);
@@ -307,6 +327,12 @@ button,
 
 .btn-block {
   width: 100%;
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .btn-sm {
+    min-height: 44px;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -612,6 +638,7 @@ button,
   top: 50%;
   left: 50%;
   width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
   max-height: calc(100dvh - 48px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -669,6 +696,13 @@ button,
   cursor: pointer;
 }
 
+@media (max-width: 640px), (pointer: coarse) {
+  .dialog-close {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 .dialog-close:active {
   background: var(--surface-2);
 }
@@ -698,6 +732,7 @@ button,
     bottom: 0;
     left: 0;
     width: 100%;
+    max-height: calc(100vh - 24px);
     max-height: calc(100dvh - 24px);
     translate: none;
     border-radius: var(--radius-l) var(--radius-l) 0 0;

@@ -5,6 +5,10 @@ const apiPort = process.env.PORT || 4000;
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    target: 'es2020',
+    cssTarget: ['safari15', 'chrome90', 'firefox90', 'edge90'],
+  },
   server: {
     port: 5173,
     // Listen on your LAN too, so you can open the dev site on your phone at http://<your-computer-ip>:5173

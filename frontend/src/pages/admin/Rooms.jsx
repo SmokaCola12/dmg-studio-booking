@@ -7,7 +7,7 @@ import { peso } from '../../lib/format.js';
 import { ConfirmDialog, Dialog, Field, Switch } from '../../components/ui.jsx';
 import { LoadError, PageHead, useAdmin, useLoader } from './admin-shared.jsx';
 
-const COLORS = ['#F2B33D', '#4FC1B0', '#F0708A', '#8C7CF0', '#6FB3F2', '#A8D46F'];
+const COLORS = ['#E0322B', '#A9A49B', '#F2EFE9', '#8C7CF0', '#6FB3F2', '#A8D46F'];
 
 export default function Rooms() {
   const { version, changed } = useAdmin();

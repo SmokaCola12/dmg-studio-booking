@@ -9,7 +9,7 @@ import { DayView } from '../components/DayView.jsx';
 import { BookingCard } from '../components/BookingCard.jsx';
 import { Gallery } from '../components/Gallery.jsx';
 import { HowToBook } from '../components/HowToBook.jsx';
-import { addDays, dateLabel, hourLabel, hoursSentence, peso, relativeDay, rangeLabel } from '../lib/format.js';
+import { addDays, dateLabel, hourLabel, hoursSentence, relativeDay, rangeLabel } from '../lib/format.js';
 import { bufferMinutes, promoText, withBufferClips } from '../lib/schedule.js';
 
 /** "Room A is open until 6 PM" style summary of the current hour, for today only. */
@@ -87,7 +87,7 @@ export default function Home() {
             <h1 id="hero-title" className="hero-title">
               Book
             </h1>
-            <p className="hero-lead">Pick a day, a start time and a studio. Your details come on the next page.</p>
+            <p className="hero-lead">Pick a day and a start time. Your details come on the next page.</p>
           </div>
 
           {settings && rooms.length > 0 && today && <BookingCard rooms={rooms} settings={settings} today={today} />}
@@ -203,47 +203,6 @@ export default function Home() {
         </section>
       )}
 
-      <section className="section" id="rooms" aria-labelledby="rooms-title">
-        <div className="wrap">
-          <div className="section-head">
-            <p className="label section-kicker">Studios / rates</p>
-            <h2 id="rooms-title" className="section-title">Pick your studio</h2>
-            <p className="section-lead">Backline is set up and checked before you walk in. The rate is per hour for the whole band, not per head.</p>
-          </div>
-
-          <div className="room-list">
-            {rooms.map((room) => (
-              <article key={room.id} className="room" style={{ '--room': room.color }}>
-                <div className="room-main">
-                  <h3 className="room-name">{room.name}</h3>
-                  <p className="room-desc">{room.description}</p>
-                  <p className="room-cap label">Fits up to {room.capacity} people</p>
-                </div>
-                {room.gear.length > 0 && (
-                  <ul className="room-gear" aria-label={`Gear in ${room.name}`}>
-                    {room.gear.map((g) => (
-                      <li key={g}>{g}</li>
-                    ))}
-                  </ul>
-                )}
-                <div className="room-book">
-                  <p className="room-price">
-                    <span className="tnum">{peso(room.hourlyRate)}</span>
-                    <span className="room-per">per hour</span>
-                  </p>
-                  <Link className="btn btn-dark" to={`/book?room=${room.id}`}>
-                    Book {room.name}
-                  </Link>
-                </div>
-              </article>
-            ))}
-            {status === 'ready' && rooms.length === 0 && (
-              <p className="section-lead">Studios will show up here once they are added.</p>
-            )}
-          </div>
-        </div>
-      </section>
-
       <section className="section section-alt" aria-labelledby="gallery-title">
         <div className="wrap">
           <div className="section-head">
@@ -306,7 +265,7 @@ export default function Home() {
             {info.landmark && <p className="visit-landmark">{info.landmark}</p>}
             {settings && <p className="visit-hours">{hoursSentence(settings)}.</p>}
             <div className="visit-actions">
-              <a className="btn btn-dark" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(info.mapsQuery)}`} target="_blank" rel="noreferrer">
+              <a className="btn btn-dark" href={site.mapsLink} target="_blank" rel="noreferrer">
                 <Navigation /> Get directions
               </a>
               <a className="btn btn-outline" href={`tel:${info.phone.replace(/\s/g, '')}`}>
@@ -324,6 +283,12 @@ export default function Home() {
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
             />
+            {/* Covers Google's own info card so "Open in Maps" always goes to the studio's saved Google Maps link. */}
+            <a className="map-card" href={site.mapsLink} target="_blank" rel="noreferrer">
+              <strong>{site.name}</strong>
+              <span>{info.address[info.address.length - 1]}</span>
+              <span className="map-card-btn">Open in Maps</span>
+            </a>
           </div>
         </div>
       </section>
