@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2, X } from 'lucide-react';
 import { adminApi } from '../../lib/api.js';
 import { site } from '../../config/site.js';
 import { ConfirmDialog, Field } from '../../components/ui.jsx';
+import { FaqEditor, RulesEditor, TextEditor } from './CopyEditors.jsx';
 import { LoadError, PageHead, useLoader } from './admin-shared.jsx';
 
 const MAX_PHOTOS = 24;
@@ -70,6 +71,7 @@ export default function Content() {
   const [form, setForm] = useState(null);
   const [saved, setSaved] = useState(null);
   const [gallery, setGallery] = useState(null);
+  const [copy, setCopy] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
@@ -80,6 +82,7 @@ export default function Content() {
       setForm(f);
       setSaved(f);
       setGallery(loaded.data.gallery || []);
+      setCopy(loaded.data.copy || {});
     }
   }, [loaded.data]);
 
@@ -123,7 +126,7 @@ export default function Content() {
     <div className="a-page settings">
       <PageHead
         title="Studio page"
-        sub="The contact details and photos on the website. Leave a field blank to use the standard text."
+        sub="The contact details, photos, questions, rules and text on the website. Leave a field blank to use the standard text."
       />
 
       <form onSubmit={save} noValidate>
@@ -239,6 +242,10 @@ export default function Content() {
       </form>
 
       <GalleryEditor gallery={gallery} setGallery={setGallery} />
+
+      <FaqEditor saved={copy.faqs} onSaved={setCopy} />
+      <RulesEditor saved={copy.rules} onSaved={setCopy} />
+      <TextEditor saved={copy.text} onSaved={setCopy} />
     </div>
   );
 }

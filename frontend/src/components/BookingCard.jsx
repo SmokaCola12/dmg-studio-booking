@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { Clock, MapPin } from 'lucide-react';
 import { site } from '../config/site.js';
-import { useStudioInfo } from '../lib/site-data.jsx';
+import { useCopy, useStudioInfo } from '../lib/site-data.jsx';
 import { useAvailability } from '../lib/useAvailability.js';
 import { useMonthAvailability } from '../lib/useMonthAvailability.js';
 import { startOptions } from '../lib/schedule.js';
@@ -18,6 +18,7 @@ import { SlotGrid, glideTo } from './SlotGrid.jsx';
 export function BookingCard({ rooms, settings, today }) {
   const navigate = useNavigate();
   const info = useStudioInfo();
+  const { text: t } = useCopy();
   const [roomId, setRoomId] = useState(rooms[0]?.id);
   const [hours, setHours] = useState(
     Math.min(Math.max(settings.promo_enabled ? settings.promo_buy_hours : settings.min_hours, settings.min_hours), settings.max_hours),
@@ -75,7 +76,7 @@ export function BookingCard({ rooms, settings, today }) {
     <section className="bk" aria-labelledby="bk-title">
       <header className="bk-head">
         <h2 id="bk-title" className="bk-title">{site.name}</h2>
-        <p className="bk-desc">{site.intro}</p>
+        <p className="bk-desc">{t['home.intro']}</p>
       </header>
 
       <dl className="bk-facts">

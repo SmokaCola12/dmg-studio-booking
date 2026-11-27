@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CalendarClock, CalendarDays, MessageCircle, Navigation, Phone } from 'lucide-react';
 import { site } from '../config/site.js';
-import { useSite, useStudioInfo, useGallery } from '../lib/site-data.jsx';
+import { useSite, useStudioInfo, useGallery, useCopy } from '../lib/site-data.jsx';
 import { useAvailability } from '../lib/useAvailability.js';
 import { Calendar } from '../components/Calendar.jsx';
 import { DayView } from '../components/DayView.jsx';
@@ -34,6 +34,7 @@ function nowSummary(rooms, avail, settings) {
 export default function Home() {
   const { data: siteData, status } = useSite();
   const info = useStudioInfo();
+  const { text: t, faqs, rules } = useCopy();
   const photos = useGallery();
   const navigate = useNavigate();
   const today = siteData?.now.date;
@@ -82,14 +83,14 @@ export default function Home() {
         <div className="wrap">
           <div className="hero-intro">
             <p className="hero-kicker label">
-              <i className="rec-dot" aria-hidden="true" /> {site.name}
+              <i className="rec-dot" aria-hidden="true" /> {t['home.heroKicker']}
             </p>
             <h1 id="hero-title" className="hero-title">
-              Book a Session
+              {t['home.heroTitle']}
             </h1>
             <p className="hero-lead">
-              Select your preferred <strong>rehearsal date &amp; time</strong>.
-              <span className="hero-lead-next">Then, enter your booking details on the next page.</span>
+              {t['home.heroLead']} <strong>{t['home.heroLeadStrong']}</strong>.
+              <span className="hero-lead-next">{t['home.heroLeadNext']}</span>
             </p>
           </div>
 
@@ -103,7 +104,7 @@ export default function Home() {
                 </h2>
                 <p className="board-status" aria-live="polite">
                   {(avail && settings && nowSummary(rooms, avail, settings)) ||
-                    (avail && !avail.window.open ? avail.window.reason : 'The live board. Tap an open hour to start booking it.')}
+                    (avail && !avail.window.open ? avail.window.reason : t['home.boardHint'])}
                 </p>
               </div>
               {today && (
@@ -183,7 +184,7 @@ export default function Home() {
               />
             )}
             <Link className="resched-nudge" to="/check">
-              <CalendarClock aria-hidden="true" /> Need to reschedule? Move your booking
+              <CalendarClock aria-hidden="true" /> {t['home.rescheduleNudge']}
             </Link>
           </div>
         </div>
@@ -201,7 +202,7 @@ export default function Home() {
               ))}
             </div>
             <p className="promo-text">{promo}</p>
-            <p className="promo-note">Added to your booking automatically whenever the next hour is open.</p>
+            <p className="promo-note">{t['home.promoNote']}</p>
           </div>
         </section>
       )}
@@ -209,8 +210,8 @@ export default function Home() {
       <section className="section section-alt" aria-labelledby="gallery-title">
         <div className="wrap">
           <div className="section-head">
-            <p className="label section-kicker">The studios, as they are</p>
-            <h2 id="gallery-title" className="section-title">Inside the studio</h2>
+            <p className="label section-kicker">{t['home.galleryKicker']}</p>
+            <h2 id="gallery-title" className="section-title">{t['home.galleryTitle']}</h2>
           </div>
           <Gallery
             items={
@@ -225,11 +226,11 @@ export default function Home() {
       <section className="section" aria-labelledby="rules-title">
         <div className="wrap two-col">
           <div>
-            <p className="label section-kicker">Before you come</p>
-            <h2 id="rules-title" className="section-title">House rules</h2>
+            <p className="label section-kicker">{t['home.rulesKicker']}</p>
+            <h2 id="rules-title" className="section-title">{t['home.rulesTitle']}</h2>
             <ul className="rules">
-              {site.houseRules.map((r) => (
-                <li key={r}>{r}</li>
+              {rules.map((r, i) => (
+                <li key={i}>{r}</li>
               ))}
               {settings && (
                 <li>
@@ -239,11 +240,11 @@ export default function Home() {
             </ul>
           </div>
           <div>
-            <p className="label section-kicker">FAQ</p>
-            <h2 className="section-title">Questions</h2>
+            <p className="label section-kicker">{t['home.faqKicker']}</p>
+            <h2 className="section-title">{t['home.faqTitle']}</h2>
             <div className="faq">
-              {site.faqs.map((f) => (
-                <details key={f.q}>
+              {faqs.map((f, i) => (
+                <details key={i}>
                   <summary>{f.q}</summary>
                   <p>{f.a}</p>
                 </details>
@@ -256,8 +257,8 @@ export default function Home() {
       <section className="section section-alt" id="visit" aria-labelledby="visit-title">
         <div className="wrap visit">
           <div className="visit-info">
-            <p className="label section-kicker">Find the door</p>
-            <h2 id="visit-title" className="section-title">Visit</h2>
+            <p className="label section-kicker">{t['home.visitKicker']}</p>
+            <h2 id="visit-title" className="section-title">{t['home.visitTitle']}</h2>
             <address className="visit-address">
               {info.address
                 .filter((l) => !/^https?:\/\//i.test(l.trim()))
@@ -271,13 +272,13 @@ export default function Home() {
             {settings && <p className="visit-hours">{hoursSentence(settings)}.</p>}
             <div className="visit-actions">
               <a className="btn btn-dark" href={site.mapsLink} target="_blank" rel="noreferrer">
-                <Navigation /> Get directions
+                <Navigation /> {t['home.directionsBtn']}
               </a>
               <a className="btn btn-outline" href={`tel:${info.phone.replace(/\s/g, '')}`}>
-                <Phone /> Call
+                <Phone /> {t['home.callBtn']}
               </a>
               <a className="btn btn-outline" href={info.messenger} target="_blank" rel="noreferrer">
-                <MessageCircle /> Messenger
+                <MessageCircle /> {t['home.messengerBtn']}
               </a>
             </div>
           </div>

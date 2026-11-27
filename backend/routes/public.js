@@ -1,6 +1,6 @@
 import express, { Router } from 'express';
 import QRCode from 'qrcode';
-import { db, getSettings, parseRoom, getContent, listGallery, getGcashQr } from '../db.js';
+import { db, getSettings, parseRoom, getContent, getCopy, listGallery, getGcashQr } from '../db.js';
 import { studioNow, isValidDate, STUDIO_TZ } from '../lib/time.js';
 import {
   dateWindow, planBooking, planErrorBody, roomBusyHours, canCustomerCancel, canCustomerChange,
@@ -72,7 +72,7 @@ router.get('/site', (req, res) => {
     }));
   const settings = { ...Object.fromEntries(PUBLIC_SETTING_KEYS.map((k) => [k, s[k]])), gcash_enabled: gcashAvailable(s) };
   const gallery = listGallery().map(({ id, src, alt }) => ({ id, src, alt }));
-  res.json({ rooms, settings, content: { contact: getContent(), gallery }, now: studioNow(), timeZone: STUDIO_TZ });
+  res.json({ rooms, settings, content: { contact: getContent(), gallery, copy: getCopy() }, now: studioNow(), timeZone: STUDIO_TZ });
 });
 
 router.get('/availability', (req, res) => {

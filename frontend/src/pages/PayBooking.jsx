@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import { AlertCircle, Download, ImagePlus, Info, MessageCircle } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useCountdown } from '../lib/countdown.js';
-import { useSite, useStudioInfo } from '../lib/site-data.jsx';
+import { useCopy, useSite, useStudioInfo } from '../lib/site-data.jsx';
 import { bookingEnd, bookingStart, clockText, dateLabel, peso, rangeLabel, sizeText } from '../lib/format.js';
 import { ConfirmDialog, Field } from '../components/ui.jsx';
 import { PaymentNote, paymentStage } from '../components/PaymentNote.jsx';
@@ -61,6 +61,7 @@ export default function PayBooking() {
   const { state } = useLocation();
   const { data: siteData } = useSite();
   const info = useStudioInfo();
+  const { text: t } = useCopy();
   const initial = state?.booking?.code === code ? state : fromSession(code);
 
   const [phone, setPhone] = useState(initial?.phone || '');
@@ -105,7 +106,7 @@ export default function PayBooking() {
   if (!booking) {
     return (
       <div className="page wrap narrow">
-        <h1 className="page-title">Pay with GCash</h1>
+        <h1 className="page-title">{t['pay.title']}</h1>
         <p className="page-lead">Enter the mobile number you booked with to see the payment for {code}.</p>
         <form className="lookup-form" onSubmit={lookup} noValidate>
           <Field label="Mobile number" error={lookupError}>
@@ -147,6 +148,7 @@ export default function PayBooking() {
 }
 
 function PayView({ booking, phone, serverTime, holdMinutes, messenger, onBooking, reload }) {
+  const { text: t } = useCopy();
   const stage = paymentStage(booking);
   const p = booking.payment;
   const canPay = booking.status === 'pending' && ['awaiting_proof', 'not_received'].includes(stage);
@@ -305,7 +307,7 @@ function PayView({ booking, phone, serverTime, holdMinutes, messenger, onBooking
 
   return (
     <div className="page wrap pay-page">
-      <h1 className="page-title">{canPay ? 'Pay with GCash' : canLateUpload ? 'Already paid?' : 'Your payment'}</h1>
+      <h1 className="page-title">{canPay ? t['pay.title'] : canLateUpload ? t['pay.titleLate'] : t['pay.titleView']}</h1>
       <p className="page-lead">
         {when}. Booking <span className="tnum">{booking.code}</span>.
       </p>
@@ -326,7 +328,7 @@ function PayView({ booking, phone, serverTime, holdMinutes, messenger, onBooking
         <>
           {(sent || stage === 'proof_submitted') && (
             <div className="pay-sent">
-              <h2 className="pay-sent-title">Thanks, your receipt is in</h2>
+              <h2 className="pay-sent-title">{t['pay.sentTitle']}</h2>
               <p>
                 The studio will confirm once it sees your payment. If you gave an email, the update goes there. Otherwise open{' '}
                 <Link to={`/check?code=${encodeURIComponent(booking.code)}`}>My booking</Link> and use your code and mobile number.

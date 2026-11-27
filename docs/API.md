@@ -117,7 +117,9 @@ After every booking, `buffer_minutes` (a setting: 0, 30, 60, 90 or 120; default 
 ### `GET /api/site`
 Rooms and booking settings for the public site.
 
-Response: `{ rooms: [{ id, name, description, hourlyRate, capacity, gear, color }], settings: { open_hour, close_hour, min_hours, max_hours, lead_time_hours, max_days_ahead, buffer_minutes, cancel_cutoff_hours, auto_confirm, promo_enabled, promo_buy_hours, promo_free_hours, gcash_enabled, gcash_hold_minutes, closed_weekdays }, content: { contact, gallery }, now, timeZone }`
+Response: `{ rooms: [{ id, name, description, hourlyRate, capacity, gear, color }], settings: { open_hour, close_hour, min_hours, max_hours, lead_time_hours, max_days_ahead, buffer_minutes, cancel_cutoff_hours, auto_confirm, promo_enabled, promo_buy_hours, promo_free_hours, gcash_enabled, gcash_hold_minutes, closed_weekdays }, content: { contact, gallery, copy }, now, timeZone }`
+
+`content.copy` is `{ faqs?: [{ q, a }], rules?: [string], text?: { "section.name": string } }` and holds only what the owner has saved (`{}` when nothing is saved); the frontend uses its built-in wording for anything missing. Plain text only. Edited with `PUT /api/admin/content/copy` (see the admin section below).
 
 `gcash_enabled` is `true` only when the owner switched GCash on **and** uploaded the studio QR; otherwise customers only see pay at the studio. `gcash_hold_minutes` is how long a GCash booking holds its slot while no screenshot is uploaded. The old send-to `gcash_name` and `gcash_number` are no longer returned, and the stored QR text is never returned by any public or admin endpoint. The studio email settings (`notify_email`, `notify_new_booking`, `notify_payment_proof`, `notify_customer_changes`) are admin only and are never returned here.
 
@@ -310,7 +312,8 @@ The studio's own GCash (InstaPay QR Ph) QR, uploaded once. The admin page decode
 
 | Method | Path | What it does |
 | --- | --- | --- |
-| `GET` | `/content` | `{ contact, gallery: [{ id, src, alt, sortOrder }] }`. Unset contact fields are `null`. |
+| `GET` | `/content` | `{ contact, gallery: [{ id, src, alt, sortOrder }], copy }`. Unset contact fields are `null`; `copy` is `{}` when nothing is saved. |
+| `PUT` | `/content/copy` | Body `{ faqs?, rules?, text? }`; an omitted field is left alone. `faqs`: `[{ q (max 150), a (max 800) }]`, up to 15, both required. `rules`: `[string]` (max 300 each), up to 12. `text`: `{ "section.name": string (max 300) }`, up to 80 keys, merged into what is stored. `null` or `[]` (`faqs`, `rules`) or `{}` (`text`) resets to the built-in wording; inside `text` an empty string removes that one key. Values are trimmed, plain text, no control characters. Response: `{ copy }` (the full saved state). `400` with `{ error, fields: { name: message } }`. |
 | `PUT` | `/content/contact` | Partial update of `{ address: [string] (1-3 lines, 120 chars each), landmark (max 200), mapsQuery (max 200), phone, email, messenger, socials: [{ label (max 30), href }] (max 6) }`. An empty string, `null` or an empty list (`address`, `socials`) removes the value (back to the default). `address`, `landmark` and `mapsQuery` must not contain control characters. Links must be `https://`; `messenger` must be on m.me, messenger.com or facebook.com. Response: `{ contact }`. `400` with `{ error, fields: { name: message } }`. |
 | `POST` | `/gallery?alt=<urlencoded text>` | Upload one photo. Send the raw bytes as the body with `Content-Type: image/jpeg`, `image/png` or `image/webp` (max 5 MB, type checked by file signature). The server picks the file name. Response `201`: `{ photo: { id, src, alt, sortOrder } }`. `415` wrong type, `413` too large, `409` when the gallery already has 24 photos, `400` if `alt` is over 160 characters. |
 | `PATCH` | `/gallery/:id` | Body `{ alt }` (max 160). Response: `{ photo }`. `404` if missing. |

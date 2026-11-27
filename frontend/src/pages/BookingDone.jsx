@@ -4,7 +4,7 @@ import { CalendarPlus, MessageCircle, QrCode } from 'lucide-react';
 import { BookingTicket } from '../components/BookingTicket.jsx';
 import { paymentStage } from '../components/PaymentNote.jsx';
 import { downloadIcs } from '../lib/ics.js';
-import { useStudioInfo } from '../lib/site-data.jsx';
+import { useCopy, useStudioInfo } from '../lib/site-data.jsx';
 import { api } from '../lib/api.js';
 
 function fromSession(code) {
@@ -18,6 +18,7 @@ function fromSession(code) {
 
 export default function BookingDone() {
   const info = useStudioInfo();
+  const { text: t } = useCopy();
   const { code } = useParams();
   const { state } = useLocation();
   const initial = state?.booking?.code === code ? state : fromSession(code);
@@ -56,7 +57,7 @@ export default function BookingDone() {
   const needsPayment = pending && ['awaiting_proof', 'not_received'].includes(stage);
   return (
     <div className="page wrap narrow">
-      <h1 className="page-title">{needsPayment ? 'Finish your payment' : pending ? 'Booking sent to the studio' : 'You’re booked'}</h1>
+      <h1 className="page-title">{needsPayment ? t['done.titlePay'] : pending ? t['done.titlePending'] : t['done.titleBooked']}</h1>
       <p className="page-lead">
         {needsPayment
           ? 'Your slot is held while you pay. Upload your GCash receipt to keep it.'

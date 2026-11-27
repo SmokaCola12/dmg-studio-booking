@@ -6,6 +6,9 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 
 ## [Unreleased]
 
+### Added
+- Admin → Studio page can now edit the FAQ (add, delete, reorder), the house rules and the site-wide text (home, header and footer, booking pages, how-to-book steps), each with its own Save and "Reset to default". Nothing changes on the public site until something is saved; anything left blank keeps the built-in wording. New `PUT /api/admin/content/copy`; `copy` is added to `GET /api/admin/content` and to `content` in `GET /api/site`.
+
 ### Fixed
 - Book page on phones: removed the large empty gap between the summary and the footer. The bottom bar now sticks while booking and rests above the footer at the end of the page.
 

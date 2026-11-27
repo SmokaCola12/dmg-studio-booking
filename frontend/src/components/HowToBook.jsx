@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Dialog } from './ui.jsx';
+import { tourKey } from '../config/copy.js';
+import { useCopy } from '../lib/site-data.jsx';
 
 function Cursor() {
   return (
@@ -143,35 +145,8 @@ const SCENES = {
   ),
 };
 
-const HOME_STEPS = [
-  { scene: 'calendar', title: 'Pick a day on the calendar', line: 'A dot means the day still has open times. Greyed days are full or closed.' },
-  { scene: 'hours', title: 'Choose your studio and hours', line: 'Only times that fit can be picked.' },
-  { scene: 'time', title: 'Tap a start time', line: 'Open times only. Then press Book now.' },
-  { scene: 'timeline', title: 'Or tap an empty hour below', line: 'On the schedule, gaps are open. Colored bars are taken.' },
-  { scene: 'confirm', title: 'Add your details, confirm', line: 'You get a booking code. Find it later in My booking.' },
-];
-
-const BOOK_STEPS = [
-  { scene: 'room', title: 'Pick a studio', line: 'Each studio has its own price and size.' },
-  { scene: 'calendar', title: 'Pick a day on the calendar', line: 'A dot means the day still has open times. Greyed days are full or closed.' },
-  { scene: 'hours', title: 'Choose how many hours', line: 'Only times that fit can be picked.' },
-  { scene: 'time', title: 'Tap a start time', line: 'Open times only. Then press Continue.' },
-  { scene: 'confirm', title: 'Add your details, confirm', line: 'You get a booking code. Find it later in My booking.' },
-];
-
-const FIND_STEPS = [
-  { scene: 'code', title: 'Enter your booking code', line: 'It starts with BK- and was shown when you booked.' },
-  { scene: 'phone', title: 'Enter your mobile number', line: 'The same number you booked with.' },
-  { scene: 'result', title: 'Tap Find booking', line: 'See your booking, or cancel it if plans change.' },
-];
-
-const RESCHED_STEPS = [
-  { scene: 'moveBtn', title: 'Find your booking, tap Change time', line: 'Same studio, same hours. Only the day and start move.' },
-  { scene: 'time', title: 'Pick a new day and start time', line: 'Open times only. Your own slot is shown as yours.' },
-  { scene: 'moved', title: 'Done, it is moved', line: 'Same booking code. Add the new time to your calendar.' },
-];
-
-const VARIANTS = { book: BOOK_STEPS, find: FIND_STEPS, resched: RESCHED_STEPS };
+// Scene per step. The words come from config/copy.js (and the owner's edits); the order and count are fixed.
+const SCENE_ORDER = {"home":["calendar","hours","time","timeline","confirm"],"book":["room","calendar","hours","time","confirm"],"find":["code","phone","result"],"resched":["moveBtn","time","moved"]};
 
 const hideStorageKey = (key) => `dmg-site-tour-hide-${key}`;
 
@@ -195,7 +170,13 @@ export function claimTour(key) {
 
 /** Animated step-by-step explainer. Pages open it on every load; `hideKey` adds a "Never show this again" checkbox. */
 export function HowToBook({ open, onOpenChange, variant = 'home', hideKey }) {
-  const STEPS = VARIANTS[variant] || HOME_STEPS;
+  const { text: t } = useCopy();
+  const v = SCENE_ORDER[variant] ? variant : 'home';
+  const STEPS = SCENE_ORDER[v].map((scene, n) => ({
+    scene,
+    title: t[tourKey(v, n, 'title')],
+    line: t[tourKey(v, n, 'line')],
+  }));
   const [i, setI] = useState(0);
   const [never, setNever] = useState(false);
   const last = i === STEPS.length - 1;

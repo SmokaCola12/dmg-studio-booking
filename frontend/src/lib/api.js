@@ -201,6 +201,7 @@ export const adminApi = {
   sendTestEmail: () => a('POST', '/admin/settings/test-email', {}),
   content: () => a('GET', '/admin/content'),
   saveContact: (payload) => a('PUT', '/admin/content/contact', payload),
+  saveCopy: (payload) => a('PUT', '/admin/content/copy', payload),
   uploadPhoto: (blob, alt = '') => upload(`/admin/gallery${query({ alt })}`, blob),
   updatePhoto: (id, alt) => a('PATCH', `/admin/gallery/${id}`, { alt }),
   reorderGallery: (ids) => a('PUT', '/admin/gallery/order', { ids }),

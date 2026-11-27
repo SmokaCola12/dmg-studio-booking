@@ -9,13 +9,14 @@ import { BookingTicket } from '../components/BookingTicket.jsx';
 import { ConfirmDialog, Field } from '../components/ui.jsx';
 import { downloadIcs } from '../lib/ics.js';
 import { bookingEnd, bookingStart, dateLabel, rangeLabel } from '../lib/format.js';
-import { useSite, useStudioInfo } from '../lib/site-data.jsx';
+import { useCopy, useSite, useStudioInfo } from '../lib/site-data.jsx';
 import { HowToBook, claimTour } from '../components/HowToBook.jsx';
 
 export default function CheckBooking() {
   const [params] = useSearchParams();
   const { data: siteData } = useSite();
   const info = useStudioInfo();
+  const { text: t } = useCopy();
   const [code, setCode] = useState(params.get('code') || '');
   const [phone, setPhone] = useState('');
   const [booking, setBooking] = useState(null);
@@ -117,7 +118,7 @@ export default function CheckBooking() {
     <div className="page wrap narrow">
       <HowToBook variant="find" open={tourOpen} onOpenChange={onTourChange} hideKey="find" />
       <div className="book-title-row">
-        <h1 className="page-title">My booking</h1>
+        <h1 className="page-title">{t['check.title']}</h1>
         <button type="button" className="day-view-help" onClick={() => setTourOpen(true)}>
           How to find it
         </button>

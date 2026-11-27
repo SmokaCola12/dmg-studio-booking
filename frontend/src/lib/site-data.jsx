@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api } from './api.js';
 import { site } from '../config/site.js';
+import { COPY_DEFAULTS, DEFAULT_FAQS, DEFAULT_RULES } from '../config/copy.js';
 
 const SiteContext = createContext(null);
 
@@ -41,6 +42,37 @@ export function useStudioInfo() {
   const ctx = useContext(SiteContext);
   const contact = ctx?.data?.content?.contact;
   return useMemo(() => mergeContact(contact), [contact]);
+}
+
+/** Owner-saved copy exactly as the server sent it ({} when nothing is saved). */
+export function useSavedCopy() {
+  const ctx = useContext(SiteContext);
+  return ctx?.data?.content?.copy || EMPTY_COPY;
+}
+
+const EMPTY_COPY = {};
+const filled = (v) => typeof v === 'string' && v.trim() !== '';
+
+/** Defaults merged with saved values. Blank or missing always means the built-in text. */
+export function mergeCopy(saved) {
+  const s = saved || {};
+  const faqs = Array.isArray(s.faqs) ? s.faqs.filter((f) => f && filled(f.q) && filled(f.a)) : [];
+  const rules = Array.isArray(s.rules) ? s.rules.filter(filled) : [];
+  const text = { ...COPY_DEFAULTS };
+  for (const [k, v] of Object.entries(s.text || {})) {
+    if (k in COPY_DEFAULTS && filled(v)) text[k] = v;
+  }
+  return {
+    faqs: faqs.length ? faqs : DEFAULT_FAQS,
+    rules: rules.length ? rules : DEFAULT_RULES,
+    text,
+  };
+}
+
+/** { faqs, rules, text } for the public pages. Use `text['home.heroTitle']`. Never blocks render. */
+export function useCopy() {
+  const saved = useSavedCopy();
+  return useMemo(() => mergeCopy(saved), [saved]);
 }
 
 /** Gallery photos uploaded in the admin, or an empty list. */

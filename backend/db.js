@@ -304,6 +304,47 @@ export function saveContent(partial) {
   return getContent();
 }
 
+// ---------- Owner-editable site copy (FAQ, house rules, site text) ----------
+// Rows copy_faqs / copy_rules / copy_text hold JSON. Nothing is seeded; a missing row means "use the frontend default".
+
+const COPY_FIELDS = { faqs: 'copy_faqs', rules: 'copy_rules', text: 'copy_text' };
+
+/** Only what has been saved. Malformed or wrongly shaped JSON is ignored. */
+export function getCopy() {
+  const rows = db.prepare("SELECT key, value FROM settings WHERE key LIKE 'copy\\_%' ESCAPE '\\'").all();
+  const byKey = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  const out = {};
+  for (const [field, key] of Object.entries(COPY_FIELDS)) {
+    if (!(key in byKey)) continue;
+    let v;
+    try {
+      v = JSON.parse(byKey[key]);
+    } catch {
+      continue;
+    }
+    if (field === 'text') {
+      if (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length) out.text = v;
+    } else if (Array.isArray(v) && v.length) out[field] = v;
+  }
+  return out;
+}
+
+// `partial` maps faqs/rules/text to a validated value; null removes the row.
+export function saveCopy(partial) {
+  const upsert = db.prepare(
+    'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+  );
+  const remove = db.prepare('DELETE FROM settings WHERE key = ?');
+  const tx = db.transaction((entries) => {
+    for (const [field, v] of entries) {
+      if (v === null) remove.run(COPY_FIELDS[field]);
+      else upsert.run(COPY_FIELDS[field], JSON.stringify(v));
+    }
+  });
+  tx(Object.entries(partial).filter(([f]) => f in COPY_FIELDS));
+  return getCopy();
+}
+
 export function galleryPhoto(row) {
   return { id: row.id, src: `/media/gallery/${row.file}`, alt: row.alt, sortOrder: row.sort_order };
 }

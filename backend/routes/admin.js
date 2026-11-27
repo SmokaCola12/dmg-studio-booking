@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import QRCode from 'qrcode';
-import { db, getSettings, saveSettings, parseRoom, DEFAULT_SETTINGS, getContent, saveContent, listGallery, galleryPhoto, getGcashQr, saveGcashQr, getLegacyGcash, refDigits } from '../db.js';
+import { db, getSettings, saveSettings, parseRoom, DEFAULT_SETTINGS, getContent, saveContent, getCopy, saveCopy, listGallery, galleryPhoto, getGcashQr, saveGcashQr, getLegacyGcash, refDigits } from '../db.js';
 import { GALLERY_DIR, MAX_UPLOAD_BYTES, MAX_PHOTOS, imageExtension, galleryPath } from '../lib/uploads.js';
 import { checkPassword, issueToken, requireAdmin, loginThrottle } from '../lib/auth.js';
 import { studioNow, isValidDate, addDays, weekday } from '../lib/time.js';
@@ -872,7 +872,87 @@ const CONTACT_RULES = {
 };
 
 router.get('/content', (req, res) => {
-  res.json({ contact: getContent(), gallery: listGallery() });
+  res.json({ contact: getContent(), gallery: listGallery(), copy: getCopy() });
+});
+
+// ---- Editable site copy: FAQ, house rules, site-wide text ----
+const TEXT_KEY = /^[a-z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$/;
+const NEWLINE_OK = /[\x00-\x09\x0b-\x1f\x7f]/; // control chars except \n
+const cleanStr = (v) => (typeof v === 'string' ? v.replace(/\r\n?/g, '\n').trim() : null);
+
+const COPY_RULES = {
+  faqs(v) {
+    if (!Array.isArray(v)) return { error: 'Enter the FAQ as a list.' };
+    const out = [];
+    for (const item of v) {
+      const q = cleanStr(item?.q);
+      const a = cleanStr(item?.a);
+      if (q === null || a === null) return { error: 'Each FAQ needs a question and an answer.' };
+      if (!q && !a) continue;
+      if (!q || !a) return { error: 'Each FAQ needs both a question and an answer.' };
+      if (q.length > 150) return { error: 'Keep each question under 150 characters.' };
+      if (a.length > 800) return { error: 'Keep each answer under 800 characters.' };
+      if (CONTROL_CHARS.test(q) || NEWLINE_OK.test(a)) return { error: 'Remove special characters from the FAQ.' };
+      out.push({ q, a });
+    }
+    if (out.length > 15) return { error: 'Add up to 15 questions.' };
+    return { value: out };
+  },
+  rules(v) {
+    if (!Array.isArray(v)) return { error: 'Enter the house rules as a list.' };
+    const out = [];
+    for (const item of v) {
+      const r = cleanStr(item);
+      if (r === null) return { error: 'Each house rule must be text.' };
+      if (!r) continue;
+      if (r.length > 300) return { error: 'Keep each house rule under 300 characters.' };
+      if (CONTROL_CHARS.test(r)) return { error: 'Remove special characters from the house rules.' };
+      out.push(r);
+    }
+    if (out.length > 12) return { error: 'Add up to 12 house rules.' };
+    return { value: out };
+  },
+};
+
+router.put('/content/copy', (req, res) => {
+  const input = req.body && typeof req.body === 'object' ? req.body : {};
+  const next = {};
+  const fields = {};
+  for (const field of ['faqs', 'rules']) {
+    if (input[field] === undefined) continue;
+    if (input[field] === null) {
+      next[field] = null;
+      continue;
+    }
+    const r = COPY_RULES[field](input[field]);
+    if (r.error) fields[field] = r.error;
+    else next[field] = r.value.length ? r.value : null;
+  }
+  if (input.text !== undefined) {
+    const t = input.text;
+    if (t === null) next.text = null;
+    else if (typeof t !== 'object' || Array.isArray(t)) fields.text = 'Enter the site text as a set of keys and values.';
+    else if (Object.keys(t).length === 0) next.text = null;
+    else {
+      const merged = { ...(getCopy().text || {}) };
+      let err = '';
+      for (const [k, raw] of Object.entries(t)) {
+        const v = cleanStr(raw);
+        if (!TEXT_KEY.test(k)) err = `"${k.slice(0, 40)}" is not a valid text key.`;
+        else if (v === null) err = `The text for ${k} must be text.`;
+        else if (v.length > 300) err = `Keep the text for ${k} under 300 characters.`;
+        else if (CONTROL_CHARS.test(v)) err = `Remove special characters from the text for ${k}.`;
+        if (err) break;
+        if (v === '') delete merged[k];
+        else merged[k] = v;
+      }
+      if (!err && Object.keys(merged).length > 80) err = 'Customise up to 80 pieces of text.';
+      if (err) fields.text = err;
+      else next.text = Object.keys(merged).length ? merged : null;
+    }
+  }
+  if (Object.keys(fields).length) return res.status(400).json({ error: 'Some details need fixing.', fields });
+  res.json({ copy: saveCopy(next) });
 });
 
 router.put('/content/contact', (req, res) => {

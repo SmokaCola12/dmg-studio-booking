@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import clsx from 'clsx';
 import { AlertCircle, Check, Gift, Info } from 'lucide-react';
 import { site } from '../config/site.js';
-import { useSite } from '../lib/site-data.jsx';
+import { useCopy, useSite } from '../lib/site-data.jsx';
 import { useAvailability } from '../lib/useAvailability.js';
 import { api } from '../lib/api.js';
 import { bufferMinutes, startOptions, promoFreeHours, withBufferClips } from '../lib/schedule.js';
@@ -32,10 +32,11 @@ const clamp = (n, lo, hi) => Math.min(Math.max(n, lo), hi);
 
 export default function Book() {
   const { data: siteData, status } = useSite();
+  const { text: t } = useCopy();
   if (status === 'error') {
     return (
       <div className="page wrap">
-        <h1 className="page-title">Book</h1>
+        <h1 className="page-title">{t['book.title']}</h1>
         <div className="notice notice-bad" style={{ marginTop: 20 }}>
           <AlertCircle /> The booking page didn’t load. Check your connection, then refresh.
         </div>
@@ -54,6 +55,7 @@ export default function Book() {
 }
 
 function BookingFlow({ siteData }) {
+  const { text: t } = useCopy();
   const { rooms, settings, now } = siteData;
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -252,7 +254,7 @@ function BookingFlow({ siteData }) {
       <div className="wrap">
         <HowToBook variant="book" open={tourOpen} onOpenChange={onTourChange} hideKey="book" />
         <div className="book-title-row">
-          <h1 className="page-title">Book</h1>
+          <h1 className="page-title">{t['book.title']}</h1>
           <button type="button" className="day-view-help" onClick={() => setTourOpen(true)}>
             How to book
           </button>
@@ -284,7 +286,7 @@ function BookingFlow({ siteData }) {
             {step === 0 && (
               <>
                 <section className="book-block" aria-labelledby="pick-room">
-                  <h2 id="pick-room" className="block-title">Studio</h2>
+                  <h2 id="pick-room" className="block-title">{t['book.studioTitle']}</h2>
                   <div className="room-options" role="radiogroup" aria-labelledby="pick-room">
                     {rooms.map((r) => (
                       <button
@@ -308,7 +310,7 @@ function BookingFlow({ siteData }) {
                 </section>
 
                 <section className="book-block" aria-labelledby="pick-length">
-                  <h2 id="pick-length" className="block-title">How long</h2>
+                  <h2 id="pick-length" className="block-title">{t['book.lengthTitle']}</h2>
                   <div className="length-row">
                     <Stepper
                       label="Hours"
@@ -330,7 +332,7 @@ function BookingFlow({ siteData }) {
                 </section>
 
                 <section className="book-block" aria-labelledby="pick-time">
-                  <h2 id="pick-time" className="block-title">Date and time</h2>
+                  <h2 id="pick-time" className="block-title">{t['book.dateTitle']}</h2>
                   {slotNotice && (
                     <div className="notice notice-warn" style={{ marginBottom: 14 }}>
                       <Info /> {slotNotice}
@@ -446,7 +448,7 @@ function BookingFlow({ siteData }) {
 
           <aside className="book-summary" aria-label="Booking summary">
             <div className="summary-card">
-              <h2 className="summary-title">Your booking</h2>
+              <h2 className="summary-title">{t['book.summaryTitle']}</h2>
               <dl className="summary-list">
                 <div>
                   <dt>Studio</dt>
@@ -613,6 +615,7 @@ function TimePicker({ options, loading, window: win, value, onChange, paidHours 
 }
 
 function DetailsStep({ details, setDetails, errors, setErrors, room, payment, setPayment, showStudioPay, settings, total }) {
+  const { text: t } = useCopy();
   const set = (k) => (e) => {
     const value = e.target.value;
     setDetails((d) => ({ ...d, [k]: value }));
@@ -622,7 +625,7 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
   return (
     <>
       <section className="book-block" aria-labelledby="who">
-        <h2 id="who" className="block-title">Who’s coming</h2>
+        <h2 id="who" className="block-title">{t['book.whoTitle']}</h2>
         <div className="form-grid">
           <Field label="Your name" error={errors.name}>
             {(p) => <input {...p} className="input" autoComplete="name" value={details.name} onChange={set('name')} maxLength={80} />}
@@ -693,7 +696,7 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
       </section>
 
       <section className="book-block" aria-labelledby="pay">
-        <h2 id="pay" className="block-title">Payment</h2>
+        <h2 id="pay" className="block-title">{t['book.paymentTitle']}</h2>
         <div className="pay-options" role="radiogroup" aria-labelledby="pay">
           {showStudioPay && (
             <button
@@ -756,6 +759,7 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
 }
 
 function ReviewStep({ room, date, start, end, paidHours, freeHours, details, payment, gcash, amountDue, total, settings, onEdit }) {
+  const { text: t } = useCopy();
   return (
     <>
       <section className="book-block" aria-labelledby="review-time">
@@ -776,7 +780,7 @@ function ReviewStep({ room, date, start, end, paidHours, freeHours, details, pay
 
       <section className="book-block" aria-labelledby="review-who">
         <div className="review-head">
-          <h2 id="review-who" className="block-title">Who’s coming</h2>
+          <h2 id="review-who" className="block-title">{t['book.whoTitle']}</h2>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => onEdit(1)}>
             Change
           </button>
