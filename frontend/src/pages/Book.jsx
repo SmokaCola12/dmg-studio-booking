@@ -14,6 +14,7 @@ import { MonthCalendar } from '../components/MonthCalendar.jsx';
 import { useMonthAvailability } from '../lib/useMonthAvailability.js';
 import { DayView } from '../components/DayView.jsx';
 import { Field, Stepper } from '../components/ui.jsx';
+import { SlotGrid, glideTo } from '../components/SlotGrid.jsx';
 import { HowToBook, claimTour } from '../components/HowToBook.jsx';
 
 const STEPS = ['Time', 'Your details', 'Review'];
@@ -342,6 +343,9 @@ function BookingFlow({ siteData }) {
                         setSlotNotice('');
                         setStartHour(null);
                         setDate(d);
+                        if (window.matchMedia('(max-width: 759px)').matches) {
+                          glideTo(topRef.current?.querySelector('.bk-times'), 'start');
+                        }
                       }}
                       today={today}
                       settings={settings}
@@ -600,24 +604,11 @@ function TimePicker({ options, loading, window: win, value, onChange, paidHours 
     );
   }
   return (
-    <div className="bk-slots" role="radiogroup" aria-label="Start time">
-      {options
-        .filter((o) => o.ok)
-        .map((o) => {
-          return (
-            <button
-              key={o.hour}
-              type="button"
-              role="radio"
-              aria-checked={value === o.hour}
-              className="bk-slot"
-              onClick={() => onChange(o.hour)}
-            >
-              <span className="tnum">{rangeLabel(o.hour, o.hour + paidHours + o.freeHours)}</span>
-            </button>
-          );
-        })}
-    </div>
+    <SlotGrid
+      slots={available.map((o) => ({ hour: o.hour, end: o.hour + paidHours + o.freeHours }))}
+      value={value}
+      onChange={onChange}
+    />
   );
 }
 

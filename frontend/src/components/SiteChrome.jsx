@@ -69,11 +69,17 @@ export function SiteFooter() {
           <p className="footer-line">
             <MapPin aria-hidden="true" />
             <span>
-              {info.address.map((l, i) => (
-                <span key={i} className="block">
-                  {l}
-                </span>
-              ))}
+              {info.address.map((l, i) =>
+                /^https?:\/\//i.test(l.trim()) ? (
+                  <a key={i} className="block" href={l.trim()} target="_blank" rel="noreferrer">
+                    Open in Maps
+                  </a>
+                ) : (
+                  <span key={i} className="block">
+                    {l}
+                  </span>
+                ),
+              )}
             </span>
           </p>
         </div>
@@ -96,7 +102,7 @@ export function SiteFooter() {
             </a>
           </p>
         </div>
-        <div className="footer-col">
+        <div className="footer-col footer-social">
           <h2>Follow</h2>
           {info.socials.map((s) => (
             <p key={s.label}>

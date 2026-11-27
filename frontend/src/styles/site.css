@@ -978,6 +978,7 @@
 }
 
 .visit-address {
+  overflow-wrap: anywhere;
   margin-top: 20px;
   font-style: normal;
   font-size: var(--t-md);
@@ -1048,7 +1049,7 @@
 
 @media (max-width: 860px) {
   .visit {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1090,6 +1091,12 @@
   display: flex;
   gap: 9px;
   align-items: flex-start;
+}
+
+.footer-line > span,
+.footer-line > a {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .footer-line svg {
@@ -1135,9 +1142,60 @@
   }
 }
 
+/* Phone: a compact footer. Brand, then address and contact as tidy rows, socials as chips. */
 @media (max-width: 480px) {
   .footer-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-block: 32px 12px;
+  }
+  .footer-brand {
+    padding-bottom: 20px;
+  }
+  .footer-brand p {
+    max-width: none;
+    margin-top: 10px;
+  }
+  .footer-col {
+    padding-block: 16px;
+    border-top: 1px solid var(--plum-800);
+  }
+  .footer-col h2 {
+    margin-bottom: 10px;
+    font-family: var(--mono);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--plum-300);
+  }
+  .footer-col p + p {
+    margin-top: 0;
+  }
+  .footer-col .footer-line {
+    align-items: center;
+    min-height: 40px;
+  }
+  .footer-col .footer-line:first-of-type:has(span) {
+    align-items: flex-start;
+  }
+  .footer-social {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .footer-social h2 {
+    flex: 0 0 100%;
+    margin-bottom: 2px;
+  }
+  .footer-social p a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--plum-700);
+    border-radius: 999px;
   }
   .footer-base {
     flex-wrap: wrap;
@@ -1323,6 +1381,8 @@
   font-size: var(--t-sm);
 }
 .bk-facts dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1437,22 +1497,66 @@
 .bk-slot-skel {
   height: 44px;
 }
-/* Phone: two chips a row, range on top and "N left" under it, so 3:30–4:30 PM never wraps mid-time. */
+/* Slots are grouped by part of the day and show start times only, so the list stays short. */
+.slot-groups {
+  display: grid;
+  gap: 16px;
+}
+.slot-group-title {
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--plum-300);
+}
+.slot-group .bk-slots {
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+}
+.slot-summary {
+  padding: 10px 14px;
+  border-left: 3px solid var(--marigold);
+  border-radius: var(--radius-m);
+  background: var(--plum-850);
+  color: var(--plum-100);
+  font-weight: 650;
+  animation: slot-in 220ms var(--ease-out, ease-out);
+}
+@keyframes slot-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slot-summary {
+    animation: none;
+  }
+}
+.bk-slot {
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+.bk-slot:active {
+  transform: scale(0.97);
+}
+/* Phone: three start times a row. */
 @media (max-width: 480px) {
-  .bk-slots {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .slot-group .bk-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .bk-slot {
-    flex-direction: column;
-    gap: 3px;
-    min-height: 56px;
-    padding: 8px 6px;
+    padding: 8px 4px;
     font-size: var(--t-sm);
     text-align: center;
   }
   .bk-slot > .tnum {
     white-space: nowrap;
   }
+}
+.bk-times,
+.bk-foot,
+.summary-cta {
+  scroll-margin: 76px 0 24px;
 }
 .bk-left {
   padding: 2px 8px;

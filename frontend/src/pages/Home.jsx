@@ -85,7 +85,7 @@ export default function Home() {
               <i className="rec-dot" aria-hidden="true" /> {site.name}
             </p>
             <h1 id="hero-title" className="hero-title">
-              Book
+              Book a Session
             </h1>
             <p className="hero-lead">Pick a day and a start time. Your details come on the next page.</p>
           </div>
@@ -256,11 +256,13 @@ export default function Home() {
             <p className="label section-kicker">Find the door</p>
             <h2 id="visit-title" className="section-title">Visit</h2>
             <address className="visit-address">
-              {info.address.map((l, i) => (
-                <span key={i} className="block">
-                  {l}
-                </span>
-              ))}
+              {info.address
+                .filter((l) => !/^https?:\/\//i.test(l.trim()))
+                .map((l, i) => (
+                  <span key={i} className="block">
+                    {l}
+                  </span>
+                ))}
             </address>
             {info.landmark && <p className="visit-landmark">{info.landmark}</p>}
             {settings && <p className="visit-hours">{hoursSentence(settings)}.</p>}

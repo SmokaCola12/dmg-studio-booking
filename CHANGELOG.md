@@ -6,6 +6,17 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 
 ## [Unreleased]
 
+### Fixed
+- Book page on phones: removed the large empty gap between the summary and the footer. The bottom bar now sticks while booking and rests above the footer at the end of the page.
+
+### Changed
+- Home heading now reads "Book a Session".
+- Footer on phones is compact: ruled sections with small mono labels, 40px contact rows, and socials as pill buttons.
+- Time slots on the home booking card and the Book page are grouped into Morning, Afternoon and Evening and show start times only (3 per row on phones), so the list is about a third shorter. On phones the page now glides to the times after a date is picked, and to "Book now" after a time is picked on the home card.
+
+### Fixed
+- A maps URL saved as an address line no longer overflows the footer columns or the booking card on phones: the footer shows it as an "Open in Maps" link, the card shows the street line, and long text wraps.
+
 ### Removed
 - "Pay at the studio" is hidden on the booking page for now, so customers pay by GCash. Nothing is preselected: they must tap Pay with GCash and then Pay 50% or Pay 100% before "Review booking" unlocks. The "How do I pay?" answer follows. Switch `PAY_AT_STUDIO` in `frontend/src/config/site.js` to bring it back; it also shows again on its own if GCash is turned off in the admin. The server and the admin still handle pay-at-the-studio bookings.
 - "and a studio" from the home page intro line, and the "Studio A, full band setup" and "Waiting area" gallery placeholder captions.

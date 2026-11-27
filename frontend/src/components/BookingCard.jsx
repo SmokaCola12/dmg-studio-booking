@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { Clock, MapPin } from 'lucide-react';
@@ -9,6 +9,7 @@ import { useMonthAvailability } from '../lib/useMonthAvailability.js';
 import { startOptions } from '../lib/schedule.js';
 import { addDays, dateLabel, hoursSentence, hoursText, peso, rangeLabel } from '../lib/format.js';
 import { MonthCalendar } from './MonthCalendar.jsx';
+import { SlotGrid, glideTo } from './SlotGrid.jsx';
 
 /**
  * The plain booking card at the top of Home: room, hours, date, start time, then /book.
@@ -24,6 +25,8 @@ export function BookingCard({ rooms, settings, today }) {
   const [date, setDate] = useState(null);
   const [start, setStart] = useState(null);
   const [month, setMonth] = useState(today.slice(0, 7));
+  const timesRef = useRef(null);
+  const footRef = useRef(null);
 
   const shownDate = date || today;
   const maxDate = addDays(today, settings.max_days_ahead);
@@ -85,7 +88,7 @@ export function BookingCard({ rooms, settings, today }) {
           <dd>
             <MapPin aria-hidden="true" />{' '}
             <a href={site.mapsLink} target="_blank" rel="noreferrer">
-              {info.address[info.address.length - 1]}
+              {[...info.address].reverse().find((l) => !/^https?:\/\//i.test(l.trim())) || 'Find us on the map'}
             </a>
           </dd>
         </div>
@@ -143,12 +146,14 @@ export function BookingCard({ rooms, settings, today }) {
             onPick={(d) => {
               setDate(d);
               setStart(null);
+              // Guide the eye: once a date is picked, the times are next.
+              if (window.matchMedia('(max-width: 759px)').matches) glideTo(timesRef.current, 'start');
             }}
           />
           {monthError && <p className="bk-note" role="alert">{monthError.message} Days may show as open when they are not.</p>}
         </div>
 
-        <div className="bk-times">
+        <div className="bk-times" ref={timesRef}>
           <h3 className="bk-day" aria-live="polite">{dateLabel(shownDate, { long: true })}</h3>
           {availError && !chips ? (
             <div className="bk-note" role="alert">
@@ -168,20 +173,14 @@ export function BookingCard({ rooms, settings, today }) {
               Nothing open for {hoursText(hours)} in {room.name} on this day. Try fewer hours, another studio or another day.
             </p>
           ) : (
-            <div className="bk-slots" role="radiogroup" aria-label="Start time">
-              {chips.map((c) => (
-                <button
-                  key={c.hour}
-                  type="button"
-                  role="radio"
-                  aria-checked={c.hour === start}
-                  className="bk-slot"
-                  onClick={() => setStart(c.hour)}
-                >
-                  <span className="tnum">{rangeLabel(c.hour, c.hour + hours)}</span>
-                </button>
-              ))}
-            </div>
+            <SlotGrid
+              slots={chips.map((c) => ({ hour: c.hour, end: c.hour + hours }))}
+              value={start}
+              onChange={(h) => {
+                setStart(h);
+                glideTo(footRef.current, 'end');
+              }}
+            />
           )}
           <p id="bk-hint" className={clsx('bk-hint', chosen && 'is-ready')} aria-live="polite">
             {chosen
@@ -191,7 +190,7 @@ export function BookingCard({ rooms, settings, today }) {
         </div>
       </div>
 
-      <div className="bk-foot">
+      <div className="bk-foot" ref={footRef}>
         <button type="button" className="btn btn-primary btn-lg btn-block" disabled={!chosen} aria-describedby="bk-hint" onClick={book}>
           Book now
         </button>
