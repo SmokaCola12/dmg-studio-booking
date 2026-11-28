@@ -11,7 +11,7 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 
 ### Removed
 - The small "The studios, as they are" label above the home gallery is gone, and the gallery heading now reads "The studio" instead of "Inside the studio".
-- The small "Before you come" label above the house rules and the "FAQ" label above the questions on the home page are gone, and the FAQ heading now reads "FAQs" instead of "Questions".
+- The small "Before you come" label above the house rules and the "FAQ" label above the questions on the home page are gone, and the FAQ heading now reads "FAQs" instead of "Questions". The short line above those headings stays.
 - The animated "How to book" walkthrough is hidden for now: no pop-up opens by itself and the "How to book" / "How to find it" buttons are gone. Switch `SHOW_HOW_TO_GUIDE` in `frontend/src/config/site.js` to bring it back.
 
 - The "DMG Studio" title and description at the top of the booking card on the home page are hidden for now. Switch `SHOW_BOOKING_CARD_HEADER` in `frontend/src/config/site.js` to bring them back.
