@@ -340,7 +340,7 @@ function GalleryEditor({ gallery, setGallery }) {
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={onFiles} />
       </div>
       <p className="a-hint ct-gal-hint">
-        Photos show under “Inside the studio” on the home page, in this order. Changes here go live right away. Big photos are shrunk before they upload.
+        Photos show under “The studio” on the home page, in this order. Changes here go live right away. Big photos are shrunk before they upload.
       </p>
 
       {gallery.length === 0 ? (

@@ -210,7 +210,6 @@ export default function Home() {
       <section className="section section-alt" aria-labelledby="gallery-title">
         <div className="wrap">
           <div className="section-head">
-            <p className="label section-kicker">{t['home.galleryKicker']}</p>
             <h2 id="gallery-title" className="section-title">{t['home.galleryTitle']}</h2>
           </div>
           <Gallery

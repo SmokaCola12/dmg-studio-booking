@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 /**
- * "Inside the studio" grid. Tap a tile and it grows out of its place to the middle of the screen,
+ * "The studio" grid. Tap a tile and it grows out of its place to the middle of the screen,
  * with the rest of the page dimmed behind it. Once it has landed, left and right arrows
  * (and the arrow keys, and a swipe) step through the photos and loop round at either end.
  *

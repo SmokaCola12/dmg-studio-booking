@@ -83,8 +83,7 @@ export const COPY_FIELDS = [
   e('homeTop', 'home.promoNote', 'Promo note', 'Added to your booking automatically whenever the next hour is open.', L),
 
   // Home sections
-  e('homeSections', 'home.galleryKicker', 'Gallery small label', 'The studios, as they are', S),
-  e('homeSections', 'home.galleryTitle', 'Gallery title', 'Inside the studio', S),
+  e('homeSections', 'home.galleryTitle', 'Gallery title', 'The studio', S),
   e('homeSections', 'home.rulesKicker', 'House rules small label', 'Before you come', S),
   e('homeSections', 'home.rulesTitle', 'House rules title', 'House rules', S),
   e('homeSections', 'home.faqKicker', 'FAQ small label', 'FAQ', S),
