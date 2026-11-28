@@ -225,7 +225,6 @@ export default function Home() {
       <section className="section" aria-labelledby="rules-title">
         <div className="wrap two-col">
           <div>
-            <p className="label section-kicker">{t['home.rulesKicker']}</p>
             <h2 id="rules-title" className="section-title">{t['home.rulesTitle']}</h2>
             <ul className="rules">
               {rules.map((r, i) => (
