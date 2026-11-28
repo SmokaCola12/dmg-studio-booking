@@ -15,7 +15,7 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 - The "DMG Studio" title and description at the top of the booking card on the home page are hidden for now. Switch `SHOW_BOOKING_CARD_HEADER` in `frontend/src/config/site.js` to bring them back.
 
 ### Fixed
-- Opening hours read "Open Daily, 10 AM to 10 PM" instead of "Open every day, ..." (booking card and the Visit section) when the studio is open all week.
+- Opening hours read "Open daily from 10 AM to 10 PM" instead of "Open every day, ..." (booking card and the Visit section) when the studio is open all week.
 - The "How long" heading on the home booking card now reads "Select Your Booking Duration".
 - "How long" buttons on the home booking card now read "2 hrs", "3 hrs" and so on ("1 hr" stays singular).
 - Book page on phones: removed the large empty gap between the summary and the footer. The bottom bar now sticks while booking and rests above the footer at the end of the page.
