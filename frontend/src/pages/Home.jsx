@@ -254,7 +254,6 @@ export default function Home() {
       <section className="section section-alt" id="visit" aria-labelledby="visit-title">
         <div className="wrap visit">
           <div className="visit-info">
-            <p className="label section-kicker">{t['home.visitKicker']}</p>
             <h2 id="visit-title" className="section-title">{t['home.visitTitle']}</h2>
             <address className="visit-address">
               {info.address
