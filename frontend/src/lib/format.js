@@ -90,7 +90,7 @@ const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', '
 /** "Open 10 AM to 10 PM, closed on Monday" */
 export function hoursSentence(settings) {
   const range = `${hourLabel(settings.open_hour)} to ${hourLabel(settings.close_hour)}`;
-  if (!settings.closed_weekdays?.length) return `Open every day, ${range}`;
+  if (!settings.closed_weekdays?.length) return `Open Daily, ${range}`;
   const closed = settings.closed_weekdays.map((d) => WEEKDAY_NAMES[d]).join(' and ');
   return `Open ${range}, closed on ${closed}`;
 }
