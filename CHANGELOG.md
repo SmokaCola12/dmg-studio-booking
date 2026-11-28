@@ -12,6 +12,8 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 ### Removed
 - The animated "How to book" walkthrough is hidden for now: no pop-up opens by itself and the "How to book" / "How to find it" buttons are gone. Switch `SHOW_HOW_TO_GUIDE` in `frontend/src/config/site.js` to bring it back.
 
+- The "DMG Studio" title and description at the top of the booking card on the home page are hidden for now. Switch `SHOW_BOOKING_CARD_HEADER` in `frontend/src/config/site.js` to bring them back.
+
 ### Fixed
 - Book page on phones: removed the large empty gap between the summary and the footer. The bottom bar now sticks while booking and rests above the footer at the end of the page.
 

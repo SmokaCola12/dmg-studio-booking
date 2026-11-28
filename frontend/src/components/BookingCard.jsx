@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { Clock, MapPin } from 'lucide-react';
-import { site } from '../config/site.js';
+import { site, SHOW_BOOKING_CARD_HEADER } from '../config/site.js';
 import { useCopy, useStudioInfo } from '../lib/site-data.jsx';
 import { useAvailability } from '../lib/useAvailability.js';
 import { useMonthAvailability } from '../lib/useMonthAvailability.js';
@@ -74,10 +74,14 @@ export function BookingCard({ rooms, settings, today }) {
 
   return (
     <section className="bk" aria-labelledby="bk-title">
-      <header className="bk-head">
-        <h2 id="bk-title" className="bk-title">{site.name}</h2>
-        <p className="bk-desc">{t['home.intro']}</p>
-      </header>
+      {SHOW_BOOKING_CARD_HEADER ? (
+        <header className="bk-head">
+          <h2 id="bk-title" className="bk-title">{site.name}</h2>
+          <p className="bk-desc">{t['home.intro']}</p>
+        </header>
+      ) : (
+        <h2 id="bk-title" className="sr-only">{site.name}</h2>
+      )}
 
       <dl className="bk-facts">
         <div>

@@ -10,6 +10,10 @@ const PAY_AT_STUDIO = false;
 // Set to true to bring it back.
 export const SHOW_HOW_TO_GUIDE = false;
 
+// The "DMG Studio" title and short description at the top of the booking card on the home page. Hidden for now.
+// Set to true to bring it back.
+export const SHOW_BOOKING_CARD_HEADER = false;
+
 export const site = {
   payAtStudio: PAY_AT_STUDIO,
   name: 'DMG Studio',
