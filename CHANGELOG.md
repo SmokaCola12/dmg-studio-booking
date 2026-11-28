@@ -23,7 +23,7 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 ### Changed
 - House rules use the studio's updated wording (food and drink, damage, cancellation), under a "House rules" heading.
 - Home intro now reads "Select your preferred rehearsal date & time. Then, enter your booking details on the next page."
-- Home heading now reads "Book a Session".
+- Home heading now reads "Book a session".
 - Footer on phones is compact: ruled sections with small mono labels, 40px contact rows, and socials as pill buttons.
 - Time slots on the home booking card and the Book page are grouped into Morning, Afternoon and Evening and show start times only (3 per row on phones), so the list is about a third shorter. On phones the page now glides to the times after a date is picked, and to "Book now" after a time is picked on the home card.
 

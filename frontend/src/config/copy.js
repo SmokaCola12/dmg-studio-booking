@@ -73,7 +73,7 @@ const tourEntries = Object.entries(TOUR_DEFAULTS).flatMap(([variant, steps]) =>
 export const COPY_FIELDS = [
   // Home top
   e('homeTop', 'home.heroKicker', 'Small label above the title', site.name, S),
-  e('homeTop', 'home.heroTitle', 'Main title', 'Book a Session', S),
+  e('homeTop', 'home.heroTitle', 'Main title', 'Book a session', S),
   e('homeTop', 'home.heroLead', 'Lead, first part', 'Select your preferred', L),
   e('homeTop', 'home.heroLeadStrong', 'Lead, bold part', 'rehearsal date & time', S),
   e('homeTop', 'home.heroLeadNext', 'Lead, second line', 'Then, enter your booking details on the next page.', L),
