@@ -130,7 +130,7 @@ export function BookingCard({ rooms, settings, today }) {
                 className="bk-chip bk-chip--narrow"
                 onClick={() => setHours(h)}
               >
-                {h} hr
+                {h} {h === 1 ? 'hr' : 'hrs'}
               </button>
             ))}
           </div>
