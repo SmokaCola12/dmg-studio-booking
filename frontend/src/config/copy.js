@@ -85,8 +85,7 @@ export const COPY_FIELDS = [
   // Home sections
   e('homeSections', 'home.galleryTitle', 'Gallery title', 'The studio', S),
   e('homeSections', 'home.rulesTitle', 'House rules title', 'House rules', S),
-  e('homeSections', 'home.faqKicker', 'FAQ small label', 'FAQ', S),
-  e('homeSections', 'home.faqTitle', 'FAQ title', 'Questions', S),
+  e('homeSections', 'home.faqTitle', 'FAQ title', 'FAQs', S),
   e('homeSections', 'home.visitKicker', 'Visit small label', 'Find the door', S),
   e('homeSections', 'home.visitTitle', 'Visit title', 'Visit', S),
   e('homeSections', 'home.directionsBtn', 'Directions button', 'Get directions', S),

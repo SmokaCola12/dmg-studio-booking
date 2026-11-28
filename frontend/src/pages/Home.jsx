@@ -238,7 +238,6 @@ export default function Home() {
             </ul>
           </div>
           <div>
-            <p className="label section-kicker">{t['home.faqKicker']}</p>
             <h2 className="section-title">{t['home.faqTitle']}</h2>
             <div className="faq">
               {faqs.map((f, i) => (
