@@ -118,7 +118,7 @@ export function BookingCard({ rooms, settings, today }) {
           </div>
         </div>
         <div className="bk-opt">
-          <span className="label" id="bk-hours-label">How long</span>
+          <span className="label" id="bk-hours-label">Select Your Booking Duration</span>
           <div className="bk-chips" role="radiogroup" aria-labelledby="bk-hours-label">
             {hourChoices.map((h) => (
               <button
