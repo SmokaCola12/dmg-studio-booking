@@ -10,6 +10,7 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 - Admin → Studio page can now edit the FAQ (add, delete, reorder), the house rules and the site-wide text (home, header and footer, booking pages, how-to-book steps), each with its own Save and "Reset to default". Nothing changes on the public site until something is saved; anything left blank keeps the built-in wording. New `PUT /api/admin/content/copy`; `copy` is added to `GET /api/admin/content` and to `content` in `GET /api/site`.
 
 ### Removed
+- The sentence "Then, enter your booking details on the next page." under the home heading is gone.
 - The small "The studios, as they are" label above the home gallery is gone, and the gallery heading now reads "The studio" instead of "Inside the studio".
 - The small labels above the house rules ("Before you come"), the questions ("FAQ") and the Visit section ("Find the door") on the home page are gone, and the FAQ heading now reads "FAQs" instead of "Questions". The short line above those headings stays.
 - The animated "How to book" walkthrough is hidden for now: no pop-up opens by itself and the "How to book" / "How to find it" buttons are gone. Switch `SHOW_HOW_TO_GUIDE` in `frontend/src/config/site.js` to bring it back.

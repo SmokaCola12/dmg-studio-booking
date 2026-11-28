@@ -76,7 +76,6 @@ export const COPY_FIELDS = [
   e('homeTop', 'home.heroTitle', 'Main title', 'Book a session', S),
   e('homeTop', 'home.heroLead', 'Lead, first part', 'Select your preferred', L),
   e('homeTop', 'home.heroLeadStrong', 'Lead, bold part', 'rehearsal date & time', S),
-  e('homeTop', 'home.heroLeadNext', 'Lead, second line', 'Then, enter your booking details on the next page.', L),
   e('homeTop', 'home.intro', 'Studio intro (booking card)', site.intro, L),
   e('homeTop', 'home.boardHint', 'Schedule board hint', 'The live board. Tap an open hour to start booking it.', L),
   e('homeTop', 'home.rescheduleNudge', 'Reschedule link', 'Need to reschedule? Move your booking', S),

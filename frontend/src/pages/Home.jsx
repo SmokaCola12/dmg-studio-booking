@@ -90,7 +90,6 @@ export default function Home() {
             </h1>
             <p className="hero-lead">
               {t['home.heroLead']} <strong>{t['home.heroLeadStrong']}</strong>.
-              <span className="hero-lead-next">{t['home.heroLeadNext']}</span>
             </p>
           </div>
 
