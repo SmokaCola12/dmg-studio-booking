@@ -36,13 +36,16 @@ export const site = {
   messenger: 'https://m.me/61592423610143',
   socials: [{ label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61592423610143' }],
 
-  // Shown in the "Before you come" section
+  // Shown in the "House rules" section (the cancellation rule is added after these automatically)
   houseRules: [
-    'Please arrive 10 minutes before your scheduled session to allow sufficient time for setup. Your booking ends at the scheduled time.',
-    'You are welcome to bring your own instruments, cables, drumsticks, and picks.',
-    'Eating is strictly prohibited inside the studio. Non-alcoholic beverages are permitted in resealable plastic PET bottles or personal reusable tumblers.',
-    'Any damage to studio equipment or property will be charged to the customer at the cost of repair or replacement.',
-    'Smoking and vaping are strictly prohibited inside the building.',
+    'Respect Studio Equipment: Handle all instruments, amplifiers, microphones, and studio equipment with care. Do not move or modify equipment without permission.',
+    'Start and End on Time: Arrive promptly and vacate the studio at the end of your scheduled session.',
+    'Keep the Studio Clean.',
+    'Food and Drinks: Keep food away from instruments and electronic equipment. Use covered containers for beverages.',
+    'Volume Control: Maintain reasonable sound levels when setting up and between songs. Follow studio staff instructions regarding volume limits.',
+    'No Smoking or Vaping: Smoking and vaping are strictly prohibited inside the studio.',
+    'Report Damages Immediately: Inform management of any damaged or malfunctioning equipment before and after use.',
+    'Security of Personal Belongings: The studio is not responsible for lost or unattended items.',
   ],
 
   faqs: [
