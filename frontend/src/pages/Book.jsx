@@ -788,16 +788,16 @@ function ReviewStep({ room, date, start, end, paidHours, freeHours, details, pay
           </button>
         </div>
         <dl className="review-list">
+          {details.bandName && (
+            <div>
+              <dt>Band name</dt>
+              <dd>{details.bandName}</dd>
+            </div>
+          )}
           <div>
             <dt>Name</dt>
             <dd>{details.name}</dd>
           </div>
-          {details.bandName && (
-            <div>
-              <dt>Band</dt>
-              <dd>{details.bandName}</dd>
-            </div>
-          )}
           <div>
             <dt>Mobile</dt>
             <dd className="tnum">{details.phone}</dd>
