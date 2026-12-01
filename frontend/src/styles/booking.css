@@ -524,6 +524,16 @@ button.step-btn {
   font-stretch: 110%;
 }
 
+/* The peso sign is drawn on its own with a little room, so the bold total never runs it into the first digit. */
+.price-amount {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.peso-sign {
+  margin-right: 0.1em;
+}
+
 .price-total > span:first-child {
   font-size: var(--t-base);
   font-weight: 700;
@@ -1188,19 +1198,41 @@ button.step-btn {
 
 .ticket-code-label {
   display: block;
-  font-size: var(--t-xs);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--plum-300);
 }
 
 .ticket-code {
   display: block;
-  margin-top: 2px;
-  font-size: var(--t-xl);
+  margin-top: 4px;
+  font-size: clamp(1.6rem, 9vw, 3.5rem);
   font-weight: 800;
   font-stretch: 118%;
-  letter-spacing: 0.03em;
-  line-height: 1.1;
+  letter-spacing: 0.05em;
+  white-space: nowrap; /* never split "BK-" from the rest: it is read out and typed in */
+  line-height: 1.05;
+  color: var(--marigold);
   user-select: all;
+}
+
+/* "Save your code" call-out above the ticket on the booking confirmation page. */
+.done-save-note {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--marigold);
+  background: var(--plum-900, rgba(255, 255, 255, 0.06));
+  font-size: var(--t-base);
+  line-height: 1.45;
+}
+
+.done-save-note strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: var(--t-base);
+  font-weight: 800;
 }
 
 .ticket-top .btn-outline {

@@ -485,12 +485,10 @@ function BookingFlow({ siteData }) {
                 )}
                 <div className="price-total">
                   <span>Total</span>
-                  <NumberFlow
-                    className="tnum"
-                    value={total}
-                    locales="en-PH"
-                    format={{ style: 'currency', currency: 'PHP', maximumFractionDigits: 0 }}
-                  />
+                  <span className="price-amount">
+                    <span className="peso-sign">₱</span>
+                    <NumberFlow className="tnum" value={total} locales="en-PH" format={{ maximumFractionDigits: 0 }} />
+                  </span>
                 </div>
                 {gcash && (
                   <>
@@ -539,12 +537,10 @@ function BookingFlow({ siteData }) {
           </span>
           <span className="book-bar-amount">
             {/* GCash: the bar shows what is paid now (same as the button) and the total; pay at the studio: the total */}
-            <NumberFlow
-              className="book-bar-total tnum"
-              value={gcash ? amountDue : total}
-              locales="en-PH"
-              format={{ style: 'currency', currency: 'PHP', maximumFractionDigits: 0 }}
-            />
+            <span className="book-bar-total price-amount">
+              <span className="peso-sign">₱</span>
+              <NumberFlow className="tnum" value={gcash ? amountDue : total} locales="en-PH" format={{ maximumFractionDigits: 0 }} />
+            </span>
             {gcash && total !== amountDue && <span className="book-bar-sub tnum"> now · {peso(total)} total</span>}
             {gcash && total === amountDue && <span className="book-bar-sub tnum"> now</span>}
           </span>

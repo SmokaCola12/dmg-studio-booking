@@ -18,6 +18,8 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 - The "DMG Studio" title and description at the top of the booking card on the home page are hidden for now. Switch `SHOW_BOOKING_CARD_HEADER` in `frontend/src/config/site.js` to bring them back.
 
 ### Fixed
+- Booking confirmation page: the booking code is now much bigger and stays on one line on phones, and a "Save your booking code" note above it says to take a screenshot or tap Copy code (customer feedback: the code was easy to overlook).
+- Booking summary: the peso sign no longer runs into the first digit of the bold total, in the summary and in the bottom bar on phones.
 - Opening hours read "Open daily from 10 AM to 10 PM" instead of "Open every day, ..." (booking card and the Visit section) when the studio is open all week.
 - The "How long" heading on the home booking card now reads "Select Your Booking Duration".
 - "How long" buttons on the home booking card now read "2 hrs", "3 hrs" and so on ("1 hr" stays singular).

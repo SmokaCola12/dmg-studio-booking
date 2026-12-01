@@ -62,8 +62,13 @@ export default function BookingDone() {
         {needsPayment
           ? 'Your slot is held while you pay. Upload your GCash receipt to keep it.'
           : pending
-            ? 'The studio will confirm it soon. Save your booking code: you’ll need it with your mobile number to check the status or cancel.'
-            : 'See you at the studio. Save your booking code: you’ll need it with your mobile number to check or cancel.'}
+            ? 'The studio will confirm it soon.'
+            : 'See you at the studio.'}
+      </p>
+
+      <p className="done-save-note" role="note">
+        <strong>Save your booking code</strong>
+        Take a screenshot or tap Copy code. You’ll need it, together with your mobile number, to check your booking or cancel it later.
       </p>
 
       <BookingTicket booking={booking} serverTime={serverTime} onPaymentExpire={refresh} />
