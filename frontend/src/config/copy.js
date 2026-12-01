@@ -106,7 +106,7 @@ export const COPY_FIELDS = [
   e('booking', 'book.studioTitle', 'Book: studio block', 'Studio', S),
   e('booking', 'book.lengthTitle', 'Book: length block', 'How long', S),
   e('booking', 'book.dateTitle', 'Book: date block', 'Date and time', S),
-  e('booking', 'book.whoTitle', 'Book: details block', 'Who’s coming', S),
+  e('booking', 'book.whoTitle', 'Book: details block', 'Your details', S),
   e('booking', 'book.paymentTitle', 'Book: payment block', 'Payment', S),
   e('booking', 'book.summaryTitle', 'Book: summary card', 'Your booking', S),
   e('booking', 'check.title', 'My booking page title', 'My booking', S),

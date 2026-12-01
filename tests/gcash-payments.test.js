@@ -212,7 +212,7 @@ const jpg = () => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), crypto.r
 const webp = () => Buffer.concat([Buffer.from('RIFF'), Buffer.from([0x24, 0, 0, 0]), Buffer.from('WEBP'), crypto.randomBytes(40)]);
 
 const gbody = (date, startHour, extra = {}) => ({
-  roomId: 1, date, startHour, paidHours: 1, name: 'Gina Gcash', phone: PHONE, headcount: 2,
+  roomId: 1, date, startHour, paidHours: 1, name: 'Gina Gcash', phone: PHONE, email: 'gina.default@example.test', headcount: 2,
   paymentMethod: 'gcash', paymentPlan: 'half', ...extra,
 });
 async function gcash(date, startHour = 14, extra = {}, s = srv) {
@@ -220,8 +220,15 @@ async function gcash(date, startHour = 14, extra = {}, s = srv) {
   assert.equal(r.status, 201, JSON.stringify(r.body));
   return r.body.booking;
 }
+// A GCash booking with no customer email. The public form requires one now and admin-created GCash bookings take no
+// screenshots, so this blanks the address in the DB: the same state as a booking made before the email became required.
+async function gcashNoEmail(date, startHour = 14, s = srv) {
+  const b = await gcash(date, startHour, {}, s);
+  withDb(s.dbPath, (db) => db.prepare("UPDATE bookings SET email = '' WHERE code = ?").run(b.code));
+  return b;
+}
 async function plain(date, startHour, extra = {}, s = srv) {
-  const r = await s.api('POST', '/bookings', { roomId: 1, date, startHour, paidHours: 1, name: 'Pat Plain', phone: PHONE, headcount: 2, ...extra });
+  const r = await s.api('POST', '/bookings', { roomId: 1, date, startHour, paidHours: 1, name: 'Pat Plain', phone: PHONE, email: 'pat.default@example.test', headcount: 2, ...extra });
   assert.equal(r.status, 201, JSON.stringify(r.body));
   return r.body.booking;
 }
@@ -1428,7 +1435,7 @@ test('emails go to the booking address for confirmed, not received and hold expi
     assert.ok(await waitFor(async () => (await actions(b, s)).filter((a) => a === 'email_sent').length >= 2));
 
     // a booking with no address gets nothing
-    const quiet = await gcash(d, 17, {}, s);
+    const quiet = await gcashNoEmail(d, 17, s);
     await uploadOk(quiet, s);
     const before = sentTo(smtp, EMAIL).length;
     const q = await confirm(quiet, {}, s);
@@ -1572,7 +1579,7 @@ test('migration: an old database gains the payment columns, old GCash rows stay 
     await s.admin('GET', '/payments');
     assert.equal((await s.api('POST', '/bookings/lookup', { code: 'BK-OLDGC2', phone: PHONE })).body.booking.status, 'pending');
     // ...and still holds its slot
-    const clash = await s.api('POST', '/bookings', { roomId: 1, date: date2, startHour: 12, paidHours: 1, name: 'New', phone: PHONE, headcount: 1 });
+    const clash = await s.api('POST', '/bookings', { roomId: 1, date: date2, startHour: 12, paidHours: 1, name: 'New', phone: PHONE, email: 'new@example.test', headcount: 1 });
     assert.equal(clash.status, 409);
 
     const older = await s.admin('GET', '/payments?status=older&limit=200');
@@ -2058,7 +2065,7 @@ test('holds that a confirm sweeps are emailed, also when that confirm is refused
   const EMAIL = 'swept.fan@example.test';
   try {
     const d = freshDay();
-    const target = await gcash(d, 14, {}, s); // no email: its own confirm sends nothing
+    const target = await gcashNoEmail(d, 14, s); // no email: its own confirm sends nothing
     await uploadOk(target, s);
     const id = await idOf(target.code, s);
     const lapsed1 = await gcash(d, 10, { email: EMAIL }, s);

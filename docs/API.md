@@ -166,7 +166,7 @@ Body:
 | `name` | yes | up to 80 chars |
 | `phone` | yes | PH mobile number |
 | `bandName` | no | up to 80 chars |
-| `email` | no | validated. GCash payment updates are emailed here. |
+| `email` | yes | validated; a missing or malformed email is `400` with `fields.email`. GCash payment updates are emailed here. (Staff-entered bookings in admin can still leave it empty.) |
 | `headcount` | no | 1 to 30, default 1, cannot exceed room capacity |
 | `notes` | no | up to 500 chars |
 | `paymentMethod` | no | `gcash` (only if `gcash_enabled` in `GET /api/site` is `true`) or `pay_at_studio` (default) |

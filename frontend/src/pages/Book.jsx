@@ -186,7 +186,8 @@ function BookingFlow({ siteData }) {
     if (!details.name.trim()) e.name = 'Enter the name of the person booking.';
     const digits = details.phone.replace(/\D/g, '');
     if (!/^(09\d{9}|639\d{9}|9\d{9})$/.test(digits)) e.phone = 'Enter a mobile number like 0917 123 4567.';
-    if (details.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email)) e.email = 'Check the email address.';
+    if (!details.email.trim()) e.email = 'Enter your email address.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email.trim())) e.email = 'Check the email address.';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -646,7 +647,7 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
               />
             )}
           </Field>
-          <Field label="Email" optional error={errors.email} hint="Payment updates are sent here.">
+          <Field label="Email" error={errors.email} hint="Payment updates are sent here.">
             {(p) => (
               <input
                 {...p}

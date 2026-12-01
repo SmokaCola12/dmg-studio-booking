@@ -26,7 +26,9 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 - Book page on phones: removed the large empty gap between the summary and the footer. The bottom bar now sticks while booking and rests above the footer at the end of the page.
 
 ### Changed
-- Booking review step: the band name now comes first under "Who's coming", labelled "Band name", ahead of the contact name.
+- The email address is now required to book online (the form no longer says "optional", and `POST /api/bookings` returns `400` with `fields.email` when it is missing or malformed). Staff-entered bookings in admin can still leave it empty.
+- The "Who's coming" heading on the booking page and review step now reads "Your details", matching the step name above it.
+- Booking review step: the band name now comes first under "Your details", labelled "Band name", ahead of the contact name.
 - House rules now list eight rules (equipment, timing, cleanliness, food and drinks, volume, smoking and vaping, damages, belongings) in the studio's new wording. The cancellation rule is still added after them automatically.
 - House rules use the studio's updated wording (food and drink, damage, cancellation), under a "House rules" heading.
 - Home intro now reads "Select your preferred rehearsal date & time. Then, enter your booking details on the next page."

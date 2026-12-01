@@ -127,7 +127,7 @@ const ROOM_A = 1;
 const ROOM_B = 2;
 
 const publicBody = (date, startHour, paidHours, extra = {}) => ({
-  roomId: ROOM_A, date, startHour, paidHours, name: 'Tester', phone: PHONE, headcount: 2, ...extra,
+  roomId: ROOM_A, date, startHour, paidHours, name: 'Tester', phone: PHONE, email: 'tester@example.test', headcount: 2, ...extra,
 });
 const bookPublic = (date, startHour, paidHours, extra) => pub('POST', '/bookings', publicBody(date, startHour, paidHours, extra));
 const bookAdmin = (date, startHour, paidHours, extra = {}) =>
@@ -641,12 +641,12 @@ test('migration: old database gains start_minute and buffer_minutes, old rows re
 
     // the old row takes part in the buffer rule
     const tight = await s.api('POST', '/bookings', {
-      roomId: 1, date, startHour: 14, paidHours: 1, name: 'New', phone: PHONE, headcount: 1,
+      roomId: 1, date, startHour: 14, paidHours: 1, name: 'New', phone: PHONE, email: 'new@example.test', headcount: 1,
     });
     assert.equal(tight.status, 409);
     assert.equal(tight.body.code, 'buffer');
     const fine = await s.api('POST', '/bookings', {
-      roomId: 1, date, startHour: 14, startMinute: 30, paidHours: 1, name: 'New', phone: PHONE, headcount: 1,
+      roomId: 1, date, startHour: 14, startMinute: 30, paidHours: 1, name: 'New', phone: PHONE, email: 'new@example.test', headcount: 1,
     });
     assert.equal(fine.status, 201, JSON.stringify(fine.body));
     // old data is flagged on the schedule only if it is too tight: it is not

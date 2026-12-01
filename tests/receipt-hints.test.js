@@ -29,7 +29,7 @@ const newRef = () => `50${String(Date.now() % 1e8).padStart(8, '0')}${String(++r
 
 async function gcash(date, startHour = 14, extra = {}, s = srv) {
   const r = await s.api('POST', '/bookings', {
-    roomId: 1, date, startHour, paidHours: 1, name: 'Hint Tester', phone: PHONE, headcount: 2,
+    roomId: 1, date, startHour, paidHours: 1, name: 'Hint Tester', phone: PHONE, email: 'hint@example.test', headcount: 2,
     paymentMethod: 'gcash', paymentPlan: 'half', ...extra,
   });
   assert.equal(r.status, 201, JSON.stringify(r.body));

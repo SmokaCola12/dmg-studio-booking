@@ -60,7 +60,7 @@ const freshDay = () => addDays(manilaToday(), dayCounter++);
 const png = () => Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), crypto.randomBytes(40)]);
 
 const bookingBody = (date, startHour, extra = {}) => ({
-  roomId: 1, date, startHour, paidHours: 1, name: 'Pat Plain', phone: PHONE, headcount: 2, ...extra,
+  roomId: 1, date, startHour, paidHours: 1, name: 'Pat Plain', phone: PHONE, email: 'pat.default@example.test', headcount: 2, ...extra,
 });
 async function book(s, date, startHour, extra = {}) {
   const r = await s.api('POST', '/bookings', bookingBody(date, startHour, extra));
@@ -69,6 +69,14 @@ async function book(s, date, startHour, extra = {}) {
 }
 const gcash = (s, date, startHour, extra = {}) =>
   book(s, date, startHour, { name: 'Gina Gcash', paymentMethod: 'gcash', paymentPlan: 'half', ...extra });
+// The public form requires an email now. Tests that need "this customer has no address" (so the inbox only holds staff
+// emails) blank it in the database right after booking: the same state as a booking made before the email was required.
+const blankEmail = (s, b) => {
+  withDb(s.dbPath, (db) => db.prepare("UPDATE bookings SET email = '' WHERE code = ?").run(b.code));
+  return b;
+};
+const bookNoEmail = async (s, date, startHour, extra = {}) => blankEmail(s, await book(s, date, startHour, extra));
+const gcashNoEmail = async (s, date, startHour, extra = {}) => blankEmail(s, await gcash(s, date, startHour, extra));
 const creds = (b) => ({ code: b.code, phone: PHONE });
 async function uploadOk(s, b) {
   const r = await s.upload(b.code, PHONE, png());
@@ -432,7 +440,7 @@ test('new booking, pay at the studio: exactly one email to the studio inbox with
   hasLine(m, `Total: ${peso(b.total)}`);
   assert.equal(b.total, 2 * b.hourlyRate);
   hasLine(m, 'Payment: Pay at the studio');
-  noLine(m, /^Email:/); // no address given, so no Email line
+  hasLine(m, 'Email: pat.default@example.test'); // the public form requires an address, so the Email line is always there
   assert.ok(!/https?:\/\//.test(m.text), 'no admin link without PUBLIC_SITE_URL');
 });
 
@@ -518,7 +526,7 @@ test('new booking, GCash 50% and 100%: one email each with the amount due now, a
 test('receipt upload: one email per screenshot with the amount; a re-upload after "not received" says so; no file names', async () => {
   smtp.clear();
   const d = freshDay();
-  const b = await gcash(srv, d, 14, { startMinute: 30, paidHours: 2 });
+  const b = await gcashNoEmail(srv, d, 14, { startMinute: 30, paidHours: 2 });
   await arrived(smtp, 1);
   smtp.clear();
   const amount = peso(b.payment.amountDue);
@@ -697,13 +705,13 @@ test('no staff email for walk-ins, staff actions, Pay later, hold expiry or refu
   const d2 = freshDay();
   // setup (these do email): bookings without a customer address, so the inbox only ever holds staff emails
   smtp.clear();
-  const plain = await book(srv, d, 10);
-  const moved = await book(srv, d, 12);
-  const paid = await gcash(srv, d, 14);
-  const unpaid = await gcash(srv, d, 16);
-  const later = await gcash(srv, d, 18);
-  const lapsing = await gcash(srv, d, 20);
-  const blocker = await book(srv, d2, 10);
+  const plain = await bookNoEmail(srv, d, 10);
+  const moved = await bookNoEmail(srv, d, 12);
+  const paid = await gcashNoEmail(srv, d, 14);
+  const unpaid = await gcashNoEmail(srv, d, 16);
+  const later = await gcashNoEmail(srv, d, 18);
+  const lapsing = await gcashNoEmail(srv, d, 20);
+  const blocker = await bookNoEmail(srv, d2, 10);
   await uploadOk(srv, paid);
   await uploadOk(srv, unpaid);
   await arrived(smtp, 9);
