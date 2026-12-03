@@ -1194,7 +1194,7 @@
   }
   .footer-col .footer-line {
     align-items: center;
-    min-height: 40px;
+    min-height: 44px;
   }
   .footer-col .footer-line:first-of-type:has(span) {
     align-items: flex-start;
@@ -1212,7 +1212,7 @@
   .footer-social p a {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 16px;
     border: 1px solid var(--plum-700);
     border-radius: 999px;
@@ -1263,6 +1263,39 @@
   }
   .day-btn {
     min-height: 44px;
+  }
+  /* Logo, the short "Visit" link and every link in the footer get a full 44px target; the look stays the same. */
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .nav-link {
+    min-width: 44px;
+    text-align: center;
+  }
+  .footer-line > a,
+  .footer-line a.block,
+  .footer-base a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .footer-base {
+    align-items: center;
+  }
+  .footer-links {
+    gap: 0 12px;
+  }
+  .footer-links a {
+    padding-inline: 4px;
+  }
+  .footer-social p a {
+    min-height: 44px;
+  }
+  .nav-link:active,
+  .site-footer a:active {
+    opacity: 0.65;
   }
 }
 @media (max-width: 359px) {
@@ -1433,7 +1466,7 @@
 .bk-opt .label {
   display: block;
   margin-bottom: 8px;
-  color: var(--marigold);
+  color: var(--accent-text);
 }
 .bk-chips {
   display: flex;
@@ -1501,7 +1534,7 @@
 .bk-day {
   font-size: var(--t-base);
   font-weight: 700;
-  color: var(--marigold);
+  color: var(--accent-text);
 }
 .bk-slots {
   display: grid;

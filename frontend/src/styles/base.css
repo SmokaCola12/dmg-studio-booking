@@ -30,6 +30,8 @@
   --plum-100: #f2efe9;
 
   --marigold: #e0322b;
+  /* The same red for SMALL text on the dark surfaces: --marigold is only 3.8:1 there, this is about 6:1. */
+  --accent-text: #ff6a5f;
   --marigold-strong: #c42a24;
   --marigold-ink: #ffffff;
   --teal: #a9a49b;

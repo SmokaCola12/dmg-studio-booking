@@ -26,6 +26,7 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 - Book page on phones: removed the large empty gap between the summary and the footer. The bottom bar now sticks while booking and rests above the footer at the end of the page.
 
 ### Changed
+- Phone polish pass (checked at 375 px wide): every link and button in the header, footer and booking steps now has a full 44 px tap target (logo, "Visit", "Open in Maps", phone, email, Messenger, Facebook, "My booking", "Staff login", the step buttons) with a quick press fade; the red small text on dark ("Select Your Booking Duration", the chosen day) is a lighter red (about 6:1 contrast instead of 3.8:1, new `--accent-text`); the booking form asks the keyboard for capitals on names, a "Next" key and no autocorrect on the email.
 - The email address is now required to book online (the form no longer says "optional", and `POST /api/bookings` returns `400` with `fields.email` when it is missing or malformed). Staff-entered bookings in admin can still leave it empty.
 - The "Who's coming" heading on the booking page and review step now reads "Your details", matching the step name above it.
 - Booking review step: the band name now comes first under "Your details", labelled "Band name", ahead of the contact name.

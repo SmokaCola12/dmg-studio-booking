@@ -27,6 +27,20 @@ button.step-btn {
   color: var(--ink-2);
 }
 
+/* Phones and touch screens: a finished step can be tapped to go back, so give it a 44px target. */
+@media (max-width: 640px), (pointer: coarse) {
+  .steps {
+    align-items: center;
+  }
+  button.step-btn {
+    min-height: 44px;
+    padding-inline: 2px;
+  }
+  button.step-btn:active {
+    opacity: 0.65;
+  }
+}
+
 .step-num {
   display: inline-grid;
   place-items: center;

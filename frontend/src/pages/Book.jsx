@@ -627,10 +627,32 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
         <h2 id="who" className="block-title">{t['book.whoTitle']}</h2>
         <div className="form-grid">
           <Field label="Your name" error={errors.name}>
-            {(p) => <input {...p} className="input" autoComplete="name" value={details.name} onChange={set('name')} maxLength={80} />}
+            {(p) => (
+              <input
+                {...p}
+                className="input"
+                autoComplete="name"
+                autoCapitalize="words"
+                enterKeyHint="next"
+                value={details.name}
+                onChange={set('name')}
+                maxLength={80}
+              />
+            )}
           </Field>
           <Field label="Band name" optional>
-            {(p) => <input {...p} className="input" value={details.bandName} onChange={set('bandName')} maxLength={80} />}
+            {(p) => (
+              <input
+                {...p}
+                className="input"
+                autoComplete="organization"
+                autoCapitalize="words"
+                enterKeyHint="next"
+                value={details.bandName}
+                onChange={set('bandName')}
+                maxLength={80}
+              />
+            )}
           </Field>
           <Field label="Mobile number" error={errors.phone} hint="We’ll use this to reach you about your booking.">
             {(p) => (
@@ -640,6 +662,7 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
+                enterKeyHint="next"
                 placeholder="0917 123 4567"
                 value={details.phone}
                 onChange={set('phone')}
@@ -653,8 +676,12 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
                 {...p}
                 className="input"
                 type="email"
+                inputMode="email"
                 autoComplete="email"
                 autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="next"
                 value={details.email}
                 onChange={set('email')}
                 maxLength={120}
