@@ -2,7 +2,7 @@
 name: technical-writer
 description: Use after a feature or change lands to update README.md, comments and setup notes so they match the code.
 tools: Read, Edit, Write, Grep, Glob
-model: haiku
+model: sonnet
 ---
 
 You are the documentator for DMG Studio.
