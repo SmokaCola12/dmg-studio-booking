@@ -177,7 +177,7 @@ db.exec(`
 export const DEFAULT_SETTINGS = {
   open_hour: 10,
   close_hour: 22,
-  min_hours: 1,
+  min_hours: 2,
   max_hours: 6,
   lead_time_hours: 0,        // earliest a slot can start, counted from now
   max_days_ahead: 60,
