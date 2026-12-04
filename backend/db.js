@@ -179,7 +179,7 @@ export const DEFAULT_SETTINGS = {
   close_hour: 22,
   min_hours: 1,
   max_hours: 6,
-  lead_time_hours: 1,        // earliest a slot can start, counted from now
+  lead_time_hours: 0,        // earliest a slot can start, counted from now
   max_days_ahead: 60,
   buffer_minutes: 30,        // cleaning gap kept after every booking (0, 30, 60, 90 or 120)
   cancel_cutoff_hours: 24,   // customers can cancel online until this many hours before
