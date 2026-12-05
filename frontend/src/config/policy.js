@@ -1,5 +1,5 @@
 // The cancellation and rescheduling policy shown to customers before they scan the GCash QR.
-// The number of hours is NOT written here: it comes from the "Online cancellation closes" setting in the admin, so
+// The number of hours is NOT written here: it comes from the "Online cancellation and rescheduling close" setting in the admin, so
 // what the customer reads is always the rule the server actually enforces.
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

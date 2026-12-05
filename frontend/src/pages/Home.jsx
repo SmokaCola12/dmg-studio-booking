@@ -232,7 +232,7 @@ export default function Home() {
               ))}
               {settings && (
                 <li>
-                  You may cancel your booking online up to {settings.cancel_cutoff_hours} hours before your scheduled session using your booking code and registered mobile number.
+                  You may cancel or reschedule your booking online up to {settings.cancel_cutoff_hours} hours before your scheduled session using your booking code and registered mobile number.
                 </li>
               )}
             </ul>

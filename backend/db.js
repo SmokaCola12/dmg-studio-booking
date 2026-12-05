@@ -182,7 +182,7 @@ export const DEFAULT_SETTINGS = {
   lead_time_hours: 0,        // earliest a slot can start, counted from now
   max_days_ahead: 60,
   buffer_minutes: 30,        // cleaning gap kept after every booking (0, 30, 60, 90 or 120)
-  cancel_cutoff_hours: 24,   // customers can cancel online until this many hours before
+  cancel_cutoff_hours: 48,   // customers can cancel or reschedule online until this many hours before (the studio policy)
   auto_confirm: false,       // false = new online bookings wait for admin approval
   promo_enabled: true,
   promo_buy_hours: 2,

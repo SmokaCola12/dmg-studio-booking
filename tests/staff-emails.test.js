@@ -54,7 +54,7 @@ after(async () => {
 
 // ---------- helpers ----------
 
-// Days well past the 24 hour cancel cutoff, one fresh day per use so tests never fight over a slot.
+// Days well past the 48 hour cancel cutoff, one fresh day per use so tests never fight over a slot.
 let dayCounter = 3;
 const freshDay = () => addDays(manilaToday(), dayCounter++);
 const png = () => Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), crypto.randomBytes(40)]);

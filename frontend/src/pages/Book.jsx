@@ -856,7 +856,7 @@ function ReviewStep({ room, date, start, end, paidHours, freeHours, details, pay
       <div className="notice">
         <Info />
         <span>
-          You can cancel online up to {settings.cancel_cutoff_hours} hours before your slot. After that, message the studio.
+          You can cancel or reschedule online up to {settings.cancel_cutoff_hours} hours before your slot. After that, message the studio.
         </span>
       </div>
     </>

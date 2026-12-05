@@ -184,7 +184,7 @@ export default function Settings() {
           <Field label="Book up to" hint="Days ahead.">
             {(p) => <input {...p} className="input tnum" type="number" inputMode="numeric" min={1} value={form.max_days_ahead} onChange={num('max_days_ahead')} />}
           </Field>
-          <Field label="Online cancellation closes" hint="Hours before the start time.">
+          <Field label="Online cancellation and rescheduling close" hint="Hours before the start time. The studio policy is 48.">
             {(p) => (
               <input {...p} className="input tnum" type="number" inputMode="numeric" min={0} value={form.cancel_cutoff_hours} onChange={num('cancel_cutoff_hours')} />
             )}
