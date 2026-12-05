@@ -24,6 +24,7 @@ const PAGE = 30;
 
 const EVENT_LABELS = {
   created: 'Booked with GCash',
+  policy_accepted: 'Agreed to the cancellation and rescheduling policy',
   proof_uploaded: 'Screenshot uploaded',
   released: 'Customer released the slot',
   hold_expired: 'Hold expired',

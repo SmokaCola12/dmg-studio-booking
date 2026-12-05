@@ -374,7 +374,7 @@ test('public views and server logs never carry the hints or the check', async ()
     availability: (await srv.api('GET', `/availability?date=${d}`)).text,
     month: (await srv.api('GET', `/availability/month?month=${d.slice(0, 7)}`)).text,
     qrRefused: (await srv.api('POST', '/bookings/payment-qr', creds)).text,
-    qr: (await srv.api('POST', '/bookings/payment-qr', freshCreds)).text,
+    qr: (await srv.api('POST', '/bookings/payment-qr', { ...freshCreds, policyAccepted: true })).text,
     reschedule: (await srv.api('POST', '/bookings/reschedule', { ...creds, date: freshDay(), startHour: 12 })).text,
     lookupAfter: (await srv.api('POST', '/bookings/lookup', creds)).text,
     cancel: (await srv.api('POST', '/bookings/cancel', creds)).text,

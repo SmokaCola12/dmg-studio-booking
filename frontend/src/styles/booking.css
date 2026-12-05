@@ -1341,3 +1341,110 @@ button.step-btn {
 .summary-change {
   margin: 4px 0 0 -10px;
 }
+
+/* ---------------------------------------------------------------
+   Cancellation and rescheduling policy: shown before the GCash QR
+---------------------------------------------------------------- */
+.policy-popup {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, calc(100vw - 32px));
+}
+
+.policy-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.policy-title svg {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  color: var(--accent-text);
+}
+
+.policy-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(46vh, 380px);
+  max-height: min(46dvh, 380px);
+  margin-top: 16px;
+  padding: 4px 14px 4px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--line);
+  font-size: var(--t-sm);
+  line-height: 1.55;
+}
+
+.policy-body:focus-visible {
+  outline-offset: 2px;
+}
+
+.policy-section {
+  padding-block: 14px;
+}
+
+.policy-section + .policy-section {
+  border-top: 1px solid var(--line);
+}
+
+.policy-section p + p,
+.policy-section ul,
+.policy-example-label {
+  margin-top: 10px;
+}
+
+.policy-heading {
+  margin-bottom: 8px;
+  font-size: var(--t-base);
+  font-weight: 750;
+}
+
+.policy-example-label {
+  font-weight: 650;
+}
+
+.policy-examples {
+  margin-left: 0;
+  padding-left: 18px;
+}
+
+.policy-examples li + li {
+  margin-top: 6px;
+}
+
+.policy-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 10px 0;
+  min-height: 44px;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.policy-check input {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  accent-color: var(--marigold);
+}
+
+.policy-actions {
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .policy-popup {
+    width: 100%;
+  }
+  .policy-body {
+    max-height: 42dvh;
+    padding-right: 10px;
+  }
+}

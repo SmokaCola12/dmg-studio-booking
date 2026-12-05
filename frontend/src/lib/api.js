@@ -161,7 +161,8 @@ export const api = {
   rescheduleBooking: (code, phone, date, startHour, startMinute = 0) =>
     request('POST', '/bookings/reschedule', { code, phone, date, startHour, startMinute }),
   // GCash payment. The QR comes back as an SVG string with the exact amount inside.
-  paymentQr: (code, phone) => request('POST', '/bookings/payment-qr', { code, phone }),
+  // Only called after the customer agreed to the cancellation and rescheduling policy (the server refuses without it).
+  paymentQr: (code, phone) => request('POST', '/bookings/payment-qr', { code, phone, policyAccepted: true }),
   // ref is what the customer left in the field. ocr = what the browser read off the screenshot
   // ({ ref: digits, amount: "210.00" }), sent as hints only: the studio still checks the payment in GCash.
   // The checks here are the server's own: X-Receipt-Ref is 8 to 20 digits and nothing else.

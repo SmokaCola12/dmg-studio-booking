@@ -7,6 +7,7 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 ## [Unreleased]
 
 ### Added
+- Before the GCash QR appears, customers now get a pop-up with the Schedule Cancellation Policy and the Rescheduling Policy and must tick "I have read and agree" to continue (or go Back). The number of hours in the text is the "Online cancellation closes" setting, so it always matches the rule the server enforces (set it to 48 in Admin → Settings for the 48 hour policy). The server also refuses the QR unless the page sends `policyAccepted: true` (`409`, `code: "policy_required"`), and records one `policy_accepted` entry per booking in the GCash audit trail (shown to staff as "Agreed to the cancellation and rescheduling policy"). `POST /api/bookings/payment-qr` now needs `policyAccepted: true`; see `docs/API.md`.
 - The ten project agents in `.claude/agents/` are now tracked in git, so every machine gets the same team (the rest of `.claude/` stays local).
 - Admin → Studio page can now edit the FAQ (add, delete, reorder), the house rules and the site-wide text (home, header and footer, booking pages, how-to-book steps), each with its own Save and "Reset to default". Nothing changes on the public site until something is saved; anything left blank keeps the built-in wording. New `PUT /api/admin/content/copy`; `copy` is added to `GET /api/admin/content` and to `content` in `GET /api/site`.
 

@@ -283,10 +283,21 @@ router.post('/bookings/payment-qr', async (req, res) => {
   if (!row.payment_plan || row.status !== 'pending' || !['awaiting_proof', 'not_received'].includes(row.payment_status)) {
     return res.status(409).json({ error: 'This booking is not waiting for a GCash payment.' });
   }
+  // The customer has to agree to the cancellation and rescheduling policy before the QR is handed out. The page sends
+  // policyAccepted after its pop-up; the server checks it too, so the QR cannot be fetched around the pop-up.
+  if (req.body?.policyAccepted !== true) {
+    return res.status(409).json({
+      error: 'Please read and agree to the cancellation and rescheduling policy first.',
+      code: 'policy_required',
+    });
+  }
   const payload = getGcashQr();
   const amount = pesoText(row.amount_due);
   if (!payload || !amount) return res.status(503).json({ error: 'GCash payments are not available right now. Message the studio.' });
   const qrSvg = await QRCode.toString(withAmount(payload, amount), { type: 'svg', errorCorrectionLevel: 'M', margin: 4 });
+  // Written once per booking, with the cutoff the customer was shown, so staff can see that the policy was accepted.
+  const already = db.prepare("SELECT 1 FROM payment_events WHERE booking_id = ? AND action = 'policy_accepted'").get(row.id);
+  if (!already) logEvent(row.id, { actor: 'customer', action: 'policy_accepted', note: `${getSettings().cancel_cutoff_hours} hours` });
   res.set('Cache-Control', 'no-store');
   res.json({ amount, qrSvg, holdExpiresAt: row.hold_expires_at || null, serverTime: serverTime() });
 });

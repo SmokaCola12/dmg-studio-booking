@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import clsx from 'clsx';
 import { AlertCircle, Download, ImagePlus, Info, MessageCircle } from 'lucide-react';
@@ -9,6 +9,8 @@ import { useCopy, useSite, useStudioInfo } from '../lib/site-data.jsx';
 import { bookingEnd, bookingStart, clockText, dateLabel, peso, rangeLabel, sizeText } from '../lib/format.js';
 import { ConfirmDialog, Field } from '../components/ui.jsx';
 import { PaymentNote, paymentStage } from '../components/PaymentNote.jsx';
+import { PolicyDialog } from '../components/PolicyDialog.jsx';
+import { policyAlreadyAccepted, rememberPolicyAccepted } from '../config/policy.js';
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const MAX_FILES = 3;
@@ -154,11 +156,21 @@ function PayView({ booking, phone, serverTime, holdMinutes, messenger, onBooking
   const canPay = booking.status === 'pending' && ['awaiting_proof', 'not_received'].includes(stage);
   const canLateUpload = stage === 'expired' && p?.canUploadProof;
 
-  // The QR with this booking's exact amount. Only fetched while there is something to pay.
+  // The cancellation and rescheduling policy has to be agreed to before the QR is even requested.
+  const navigate = useNavigate();
+  const { data: siteData } = useSite();
+  const cutoffHours = siteData?.settings?.cancel_cutoff_hours;
+  const [accepted, setAccepted] = useState(() => policyAlreadyAccepted(booking.code));
+  const agree = () => {
+    rememberPolicyAccepted(booking.code);
+    setAccepted(true);
+  };
+
+  // The QR with this booking's exact amount. Only fetched while there is something to pay and the policy is agreed.
   const [qr, setQr] = useState(null);
   const [qrError, setQrError] = useState('');
   useEffect(() => {
-    if (!canPay) return undefined;
+    if (!canPay || !accepted) return undefined;
     let live = true;
     setQrError('');
     api
@@ -168,7 +180,7 @@ function PayView({ booking, phone, serverTime, holdMinutes, messenger, onBooking
     return () => {
       live = false;
     };
-  }, [canPay, booking.code, phone]);
+  }, [canPay, accepted, booking.code, phone]);
 
   // Keep the page honest: when the hold runs out, or while waiting for the studio, ask the server again.
   const left = useCountdown(stage === 'awaiting_proof' ? p?.holdExpiresAt : null, serverTime);
@@ -307,6 +319,7 @@ function PayView({ booking, phone, serverTime, holdMinutes, messenger, onBooking
 
   return (
     <div className="page wrap pay-page">
+      <PolicyDialog open={canPay && !accepted} cutoffHours={cutoffHours} onAgree={agree} onBack={() => navigate(-1)} />
       <h1 className="page-title">{canPay ? t['pay.title'] : canLateUpload ? t['pay.titleLate'] : t['pay.titleView']}</h1>
       <p className="page-lead">
         {when}. Booking <span className="tnum">{booking.code}</span>.

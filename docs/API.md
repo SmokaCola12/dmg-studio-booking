@@ -79,7 +79,7 @@ receiptCheck: {
 
 **Email.** Staff actions (confirmed, not yet received) and hold expiry email the customer, but only if they gave an email and `SMTP_USER` and `SMTP_PASS` are set. Email never blocks an action; a failure is recorded in the audit trail as `email_failed`. `emailQueued` in the admin responses says whether an email was attempted. Emails to the studio's own inbox are separate: see [Studio notification emails](#studio-notification-emails).
 
-**Audit trail.** Every GCash action is stored as an event: `created`, `proof_uploaded`, `released`, `hold_expired`, `revived`, `confirmed_received`, `marked_not_received`, `balance_collected`, `refund_due`, `refunded`, `status_changed`, `cancelled`, `rescheduled`, `receipt_deleted`, `email_sent`, `email_failed`, each with who (`customer`, `staff` or `system`), an optional `staffName`, an amount, a method and a note.
+**Audit trail.** Every GCash action is stored as an event: `created`, `policy_accepted`, `proof_uploaded`, `released`, `hold_expired`, `revived`, `confirmed_received`, `marked_not_received`, `balance_collected`, `refund_due`, `refunded`, `status_changed`, `cancelled`, `rescheduled`, `receipt_deleted`, `email_sent`, `email_failed`, each with who (`customer`, `staff` or `system`), an optional `staffName`, an amount, a method and a note.
 
 ## Studio notification emails
 
@@ -190,10 +190,12 @@ Body: `{ code, phone, date, startHour, startMinute? }` (`startMinute` is `0` or 
 Errors: `400` bad date, invalid `startMinute`, or same time as now; `404` no match; `429` too many failed matches; `409` inside the cancellation cutoff, or the new time is taken, closed, past closing or inside another booking's cleaning buffer (`code: 'buffer'`, no override for customers).
 
 ### `POST /api/bookings/payment-qr`
-The QR for a GCash booking, with its exact amount inside. Body: `{ code, phone }`. Only while the booking is `pending` and waiting for a screenshot (`awaiting_proof` or `not_received`).
+The QR for a GCash booking, with its exact amount inside. Body: `{ code, phone, policyAccepted: true }`. Only while the booking is `pending` and waiting for a screenshot (`awaiting_proof` or `not_received`).
+
+`policyAccepted` must be the boolean `true`: the customer has to agree to the cancellation and rescheduling policy (shown in a pop-up on the payment page) before the QR is handed out. Anything else, or leaving it out, is refused. The first successful call for a booking writes one `policy_accepted` event to the audit trail (actor `customer`, note = the cutoff shown, e.g. `48 hours`); asking again adds nothing.
 
 Response: `{ amount: "250.00", qrSvg, holdExpiresAt, serverTime }`. `qrSvg` is an SVG picture of the QR. The studio's stored QR text itself is never returned. The response is `Cache-Control: no-store`.
-Errors: `404` no match; `429` too many failed matches; `409` the booking is not waiting for a GCash payment; `503` GCash is not set up (no QR stored).
+Errors: `404` no match; `429` too many failed matches; `409` the booking is not waiting for a GCash payment, or `policyAccepted` is not `true` (`code: "policy_required"`; the "not waiting" answer is checked first); `503` GCash is not set up (no QR stored).
 
 ### `POST /api/bookings/payment-proof`
 Upload a receipt screenshot. The body is the raw image bytes with `Content-Type: image/jpeg`, `image/png` or `image/webp`. The booking code and mobile number go in headers so they stay out of URLs and proxy logs:

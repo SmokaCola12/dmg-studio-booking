@@ -38,7 +38,8 @@ after(async () => {
 beforeEach(() => {
   db.prepare('DELETE FROM bookings').run();
   db.prepare('DELETE FROM blocks').run();
-  saveSettings({ ...DEFAULT_SETTINGS });
+  // Written for a 1 hour minimum booking and a 1 hour lead time; the studio's defaults moved (2 hours and 0).
+  saveSettings({ ...DEFAULT_SETTINGS, min_hours: 1, lead_time_hours: 1 });
 });
 
 const getMonth = async (month) => {

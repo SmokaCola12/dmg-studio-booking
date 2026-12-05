@@ -88,7 +88,11 @@ async function startServer(dbPath, extraEnv = {}) {
     }
     await new Promise((r) => setTimeout(r, 200));
   };
-  return { api, admin: (m, u, b) => api(m, `/admin${u}`, b, { auth: true }), stop, child };
+  const started = { api, admin: (m, u, b) => api(m, `/admin${u}`, b, { auth: true }), stop, child };
+  // Written for a 1 hour minimum booking and a 1 hour lead time; the studio's defaults moved (2 hours and 0). Pin the
+  // values these tests assume so they check the buffer logic, not whatever the defaults are.
+  assert.equal((await started.admin('PUT', '/settings', { min_hours: 1, lead_time_hours: 1 })).status, 200);
+  return started;
 }
 
 let srv;

@@ -155,6 +155,9 @@ async function startServerOnce(name, { env: extraEnv = {}, dbPath, receiptDir, q
     logs: () => logLines.join(''),
   };
   extraServers.push(srv);
+  // Written for a 1 hour minimum booking and a 1 hour lead time; the studio's defaults moved (2 hours and 0). Pin the
+  // values these tests assume so they check payment logic, not whatever the defaults are.
+  assert.equal((await srv.admin('PUT', '/settings', { min_hours: 1, lead_time_hours: 1 })).status, 200);
   if (qr) assert.equal((await srv.admin('PUT', '/settings/gcash-qr', { payload: PAYLOAD })).status, 200);
   return srv;
 }
@@ -403,7 +406,7 @@ test('the QR summary is masked and the raw QR text is never returned by any endp
   }
 
   const b = await gcash(d, 10);
-  const qr = await pub('POST', '/bookings/payment-qr', creds(b));
+  const qr = await pub('POST', '/bookings/payment-qr', { ...creds(b), policyAccepted: true });
   assert.equal(qr.status, 200, qr.text);
   assert.deepEqual(Object.keys(qr.body).sort(), ['amount', 'holdExpiresAt', 'qrSvg', 'serverTime']);
   assert.equal(qr.body.amount, '200.00');
@@ -415,7 +418,7 @@ test('the QR summary is masked and the raw QR text is never returned by any endp
 
   // the full plan asks for a different amount, so the picture differs
   const f = await gcash(d, 13, { paymentPlan: 'full' });
-  const qrFull = await pub('POST', '/bookings/payment-qr', creds(f));
+  const qrFull = await pub('POST', '/bookings/payment-qr', { ...creds(f), policyAccepted: true });
   assert.equal(qrFull.body.amount, '400.00');
   assert.notEqual(qrFull.body.qrSvg, qr.body.qrSvg);
 
@@ -424,7 +427,7 @@ test('the QR summary is masked and the raw QR text is never returned by any endp
   assert.equal((await pub('POST', '/bookings/payment-qr', { code: 'BK-NOPE', phone: PHONE })).status, 404);
   assert.equal((await pub('POST', '/bookings/payment-qr', {})).status, 404);
   // phone formats are accepted
-  assert.equal((await pub('POST', '/bookings/payment-qr', { code: b.code, phone: '+63 917-123-4567' })).status, 200);
+  assert.equal((await pub('POST', '/bookings/payment-qr', { code: b.code, phone: '+63 917-123-4567', policyAccepted: true })).status, 200);
   // not for a booking that is not waiting for GCash
   const p = await plain(d, 16);
   assert.equal((await pub('POST', '/bookings/payment-qr', creds(p))).status, 409);
@@ -446,7 +449,7 @@ test('/api/site and public responses leak neither the QR text nor the old GCash 
     (await pub('GET', `/availability?date=${d}`)).text,
     (await pub('GET', `/availability/month?month=${d.slice(0, 7)}`)).text,
     (await pub('POST', '/bookings/lookup', creds(b))).text,
-    (await pub('POST', '/bookings/payment-qr', creds(b))).text,
+    (await pub('POST', '/bookings/payment-qr', { ...creds(b), policyAccepted: true })).text,
   ];
   for (const text of surfaces) {
     assert.ok(!text.includes(FAKE_ACCOUNT), 'no QR account');
@@ -1036,7 +1039,7 @@ test('not received is only for a pending booking with a screenshot; the customer
   assert.equal(ev.note, 'nothing in the wallet yet');
   // still holds the slot, and the QR is still available
   assert.equal((await pub('POST', '/bookings', gbody(d, 14, { paymentMethod: 'pay_at_studio' }))).status, 409);
-  assert.equal((await pub('POST', '/bookings/payment-qr', creds(b))).status, 200);
+  assert.equal((await pub('POST', '/bookings/payment-qr', { ...creds(b), policyAccepted: true })).status, 200);
   // repeated marking is allowed while still not received; then a new screenshot puts it back in the queue
   assert.equal((await admin('POST', `/payments/${id}/not-received`, {})).status, 200);
   const again = await uploadOk(b);

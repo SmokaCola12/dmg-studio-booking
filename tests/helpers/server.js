@@ -144,6 +144,10 @@ export function testEnv(prefix) {
       logs: () => logLines.join(''),
     };
     servers.push(srv);
+    // These tests were written for a 1 hour minimum booking and a 1 hour lead time. The studio's defaults have since
+    // moved (2 hours and 0), so pin the values the tests assume: each test checks logic, not whatever the defaults are.
+    // A test that needs something else sets it itself afterwards.
+    assert.equal((await srv.admin('PUT', '/settings', { min_hours: 1, lead_time_hours: 1 })).status, 200);
     if (qr) assert.equal((await srv.admin('PUT', '/settings/gcash-qr', { payload: PAYLOAD })).status, 200);
     return srv;
   }
