@@ -5,10 +5,11 @@ A rehearsal studio website with online booking and a staff admin. Not Shopify �
 ## What's included
 
 **Public site**
-- Home: a booking card up top (pick a room and hours, pick a day on the month calendar, pick a start time, Book now), then a live schedule for the day styled like a DAW (each room is a track, each booking is a clip, the red line is now). Tap an open slot on the board to jump straight into booking.
-- Rooms and rates, gallery, house rules, FAQ, map and contact. The contact details and gallery photos can be changed by the owner in admin.
-- Booking flow: room → date → number of hours → start time → details → review. The free hour promo is applied automatically when it fits.
-- Payment: **pay at the studio**, or **pay 50% or 100% by GCash** when booking (the button reads "Book for ₱…"). The GCash page shows a QR with the exact amount, a hold countdown and an upload for a screenshot of the receipt. See [GCash payments](#gcash-payments).
+- Home: the promo ("Book 2 hours, get the next hour free", from the Settings) right under the Home heading, then a booking card (pick a room and hours, pick a day on the month calendar, pick a start time, Book now), then a live schedule for the day styled like a DAW (each room is a track, each booking is a clip, the red line is now). Tap an open slot on the board to jump straight into booking.
+- The animated "How to book" guide and the "DMG Studio" title on top of the booking card are **hidden for now** (`SHOW_HOW_TO_GUIDE` and `SHOW_BOOKING_CARD_HEADER` in `frontend/src/config/site.js`; set to `true` and run `npm run build` to bring them back).
+- Rooms and rates, gallery, house rules, FAQ, map and contact. The contact details, gallery photos, FAQ, house rules and the site-wide text can be changed by the owner in admin (**Studio page**).
+- Booking flow: room → date → number of hours → start time → details → review. The **email is required** for online bookings (payment updates are sent there). The free hour promo is applied automatically when it fits.
+- Payment: **pay 50% or 100% by GCash** when booking (the button reads "Book for ₱…"). Before the QR, the customer sees the **cancellation and rescheduling policy** in a pop-up and has to agree. The GCash page then shows a QR with the exact amount, a hold countdown and an upload for a screenshot of the receipt. "Pay at the studio" is **hidden on the booking page for now** (`PAY_AT_STUDIO` in `site.js`; the server still accepts it and staff can still enter such bookings). See [GCash payments](#gcash-payments).
 - Booking code and "Add to calendar" (.ics) after booking.
 - **My booking** (`/check`): view, reschedule or cancel with the booking code and mobile number (subject to the cancellation cutoff), and see where a GCash payment stands (waiting for the studio, confirmed, not received yet, paid). A GCash booking with a screenshot sent or the payment received cannot be cancelled online; the page tells the customer to message the studio.
 
@@ -16,10 +17,10 @@ A rehearsal studio website with online booking and a staff admin. Not Shopify �
 - **Today**: stats, bookings awaiting approval (with a quick Confirm), today's schedule and upcoming bookings. A toast appears when a new online booking comes in.
 - **Bookings**: search (name, band, code, mobile), filter by status (including **expired**), room or date, and a detail dialog: confirm, decline, done, no-show, reopen, move to another time or room, staff notes. A GCash booking shows its payment and links to GCash payments instead of a plain Confirm button.
 - **GCash payments**: every GCash booking with its screenshots (tap to enlarge) and history. See [GCash payments](#gcash-payments).
-- **Schedule**: any day; tap an open slot to add a walk-in; **Block time** for repairs or private events. Back-to-back bookings with less cleaning time than the setting are flagged with "Not enough cleaning time".
+- **Schedule**: any day; tap an open slot to add a walk-in (the email is optional for bookings staff enter); **Block time** for repairs or private events. Back-to-back bookings with less cleaning time than the setting are flagged with "Not enough cleaning time".
 - **Rooms**: rate, capacity, gear list, schedule colour, show or hide on the website.
-- **Settings**: opening hours, closed days, min/max hours, lead time, how far ahead people can book, cleaning time after each booking, cancellation cutoff, auto-confirm, free hour promo, the online GCash section (on/off, the studio QR, how long a slot is held, how long receipts are kept), and **Email notifications** (where studio alerts go, which ones to send, Send test email). See [Emails](#emails).
-- **Studio page** (`/admin/content`, linked from Settings and the sidebar on desktop): address, landmark, map search, phone, email, Messenger and social links, and the "Inside the studio" gallery photos.
+- **Settings**: opening hours, closed days, min/max hours, lead time, how far ahead people can book, cleaning time after each booking, **Online cancellation and rescheduling close** (hours before the start; default 48), auto-confirm, free hour promo, the online GCash section (on/off, the studio QR, how long a slot is held, how long receipts are kept), and **Email notifications** (where studio alerts go, which ones to send, Send test email). See [Emails](#emails).
+- **Studio page** (`/admin/content`, linked from Settings and the sidebar on desktop): address, landmark, map search, phone, email, Messenger and social links, the "Inside the studio" gallery photos, the **FAQ**, the **house rules** and all other **site text** (headings, buttons, short lines). The FAQ, house rules and site text each have their own Save and Reset to default.
 
 ## Run it locally
 
@@ -27,7 +28,7 @@ Requires Node 20.12 or newer (Node 22 recommended).
 
 ```bash
 npm install
-cp .env.example .env        # change ADMIN_PASSWORD
+cp .env.example .env        # change ADMIN_PASSWORD and set ADMIN_TOKEN_SECRET
 npm run dev                 # API on :4000, site on http://localhost:5173
 npm run seed:demo           # optional: sample bookings so the schedule isn't empty
 ```
@@ -43,7 +44,7 @@ To test on a phone, open `http://<your computer's IP>:5173` (same Wi-Fi).
 | Variable | What it does |
 | --- | --- |
 | `ADMIN_PASSWORD` | Password for `/admin`. Use a long one. Outside `npm run dev` the server refuses to start when it is empty, `changeme`, the placeholder from `.env.example`, or shorter than 8 characters. See [Startup check](#startup-check). |
-| `ADMIN_TOKEN_SECRET` | Signs admin logins. Use a long random value (32 characters or more) so staff stay logged in after a restart. If it is not set, everyone is logged out on each restart; if it is missing or shorter than 32 characters, the server prints a warning at startup. |
+| `ADMIN_TOKEN_SECRET` | Signs admin logins. Use a long random value (32 characters or more) so staff stay logged in after a restart. **Without it, every admin is logged out each time the server restarts** (for example after every update); if it is missing or shorter than 32 characters, the server prints a warning at startup. Generate one with the command under [Before you go live](#before-you-go-live). |
 | `PORT` | Port for the API, and for the whole site in production. Default `4000`. |
 | `STUDIO_TZ` | Time zone for bookings. Default `Asia/Manila`. |
 | `DB_PATH` | Where the SQLite database file lives. Default `data/studio.db`. |
@@ -71,6 +72,13 @@ npm start                   # a single port (PORT in .env) serving both the site
 Works on any VPS or Node host with a persistent disk (Railway, Render with a disk, DigitalOcean, Hostinger VPS). **It will not work on static hosts like Vercel or Netlify**, because it needs a running server and a file for the SQLite database (`data/studio.db`), the uploaded gallery photos in `data/uploads/` (or wherever `UPLOAD_DIR` points) and the GCash receipt screenshots in `data/private/receipts/` (or wherever `RECEIPT_DIR` points). **Back up all three** with `npm run backup` (see [Backups](#backups)). The photos and receipts are not in the database, and `data/uploads/` and `data/private/` are git-ignored, so git won't keep a copy. Receipts are personal data (names, phone numbers); keep that folder private and never serve it.
 
 Behind Nginx or Caddy, just proxy everything to `PORT`.
+
+### After you pull an update
+
+- **Only `frontend/` changed** (pages, text, styles, `config/site.js`): run `npm run build`. The running server serves the new `frontend/dist` files, so no restart is needed. Refresh the browser.
+- **Anything in `backend/` changed** (or `.env`, or `package.json` dependencies): stop the running server and start it again with `npm start` (after `npm install` if dependencies changed, and `npm run build` if the frontend changed too). The server does not reload by itself, so until it is restarted the old backend code keeps running. If the PC runs the site as a service-like process, restart that process; the way depends on how you set it up.
+- Restarting logs every admin out unless `ADMIN_TOKEN_SECRET` is set to a long value (32+ characters); see the table above.
+- New database columns are added automatically at startup and are safe on an existing database.
 
 The app itself sends no `Content-Security-Policy`. If you add a strict one at the proxy or the host, it must allow same-origin workers and WebAssembly (for example `worker-src 'self'` and `'wasm-unsafe-eval'` in `script-src`). Without that, the screenshot reading on the pay page stops working, but uploads still go through.
 
@@ -181,19 +189,24 @@ A 3 second loading screen with the faders logo plays when the site first opens a
 
 | What | Where |
 | --- | --- |
-| Name, tagline, intro, house rules, FAQ, default address, map, phone, Messenger, socials | `frontend/src/config/site.js` (the defaults; the owner can override the contact details in admin) |
-| Address, landmark, map search, phone, email, Messenger, socials, gallery photos | Admin → Studio page |
-| Rooms, rates, gear, hours, promo, GCash (on/off, QR, hold time), email notifications | Admin → Rooms / Settings |
+| Address, landmark, map search, phone, email, Messenger, socials, gallery photos, FAQ, house rules, headings, buttons and other site text | Admin → Studio page |
+| Rooms, rates, gear, hours, promo, cancellation cutoff, GCash (on/off, QR, hold time), email notifications | Admin → Rooms / Settings |
+| The original (default) name, tagline, intro, FAQ, house rules, address, map, phone, Messenger, socials; and the flags `PAY_AT_STUDIO`, `SHOW_HOW_TO_GUIDE`, `SHOW_BOOKING_CARD_HEADER` | `frontend/src/config/site.js` (needs `npm run build`) |
+| The cancellation and rescheduling policy wording | `frontend/src/config/policy.js` (the hours come from the Settings, not from this file) |
 | Colours and fonts | tokens at the top of `frontend/src/styles/base.css` |
 
-Until the owner fills in the Studio page, the site uses the defaults in `site.js`, and the address, phone and photos there are still placeholders. A blank field on the Studio page goes back to its default. With no photos uploaded, the gallery shows the labeled placeholders from `galleryPlaceholders` in `site.js`.
+Until the owner edits the Studio page, the site uses the defaults in `site.js` (and the text defaults in `frontend/src/config/copy.js`). A blank field goes back to its default. With no photos uploaded, the gallery shows the labeled placeholders from `galleryPlaceholders` in `site.js`.
 
-## Studio page: contact details and photos
+## Studio page: contact, photos, FAQ, rules and text
 
 Open **Admin → Studio page** (`/admin/content`). You can also reach it from the button at the top of **Settings**; on phones it is only there, not in the sidebar.
 
 - **Contact details**: address (up to three lines), landmark, map search text, phone, email, Messenger link (`m.me`, `messenger.com` or `facebook.com`, starting with `https://`) and up to six social links. Clear a field to use the default again.
 - **Gallery**: "Inside the studio" photos. You can add, caption, reorder and delete them. Up to 24 photos, each 5 MB or less, in JPEG, PNG or WebP. The browser resizes each photo to at most 1600 px on the long side and saves it as JPEG, so PNG and WebP work too and location data in the photo is removed.
+- **FAQ**: add, edit, reorder and delete questions. Up to 15 questions (question up to 150 characters, answer up to 800). Plain text.
+- **House rules**: add, edit, reorder and delete rules. Up to 12 rules, 300 characters each. The cancellation rule is added automatically at the end and follows the cancellation cutoff in Settings, so you don't write it here.
+- **Site text**: headings, buttons and short lines across the site, in groups (Home top, Home sections, Header and footer, Booking pages). A blank field keeps the original, shown in grey. Up to 300 characters each. The "How-to-book walkthrough" group only appears while `SHOW_HOW_TO_GUIDE` in `frontend/src/config/site.js` is `true`, since that guide is hidden now.
+- The FAQ, house rules and site text each have their own **Save** and **Reset to default** button (reset asks first); saving one does not save the others. Emptying a list and saving also brings back the original.
 - Photos are stored in `data/uploads/gallery/` (or `UPLOAD_DIR`), not in `studio.db`, and are served from `/media/gallery/`. Once any photo is uploaded, the gallery shows only the uploaded photos.
 
 ## GCash payments
@@ -211,14 +224,15 @@ Customers can pay 50% or 100% of a booking by GCash. There is no payment gateway
 ### How a payment goes
 
 1. The customer picks **Pay 50%** or **Pay 100%** on the Book page and presses **Book for ₱…**. The booking is **pending** and the slot is held. The 50% amount is half the total, rounded up to a whole peso.
-2. The pay page shows a QR with the exact amount, a countdown, and the hold rules. The customer pays in GCash, then uploads a screenshot of the receipt (JPEG, PNG or WebP, up to 15 MB, up to 3 screenshots; the GCash reference number is optional). The screenshot is required before they can continue.
-3. **No screenshot in time:** the booking becomes **expired** and the slot is free again. **Pay later** gives the slot back at once. If the customer uploads a screenshot after the hold ended and the slot is still free, the booking comes back; if someone else took the slot, they are told to message the studio.
-4. **Screenshot sent:** the booking stays pending and the slot is held until staff act. It appears first on **Admin → GCash payments** ("To check"), with a badge on the sidebar and a toast.
-5. Staff open the screenshot, check the payment in the GCash app, and press:
+2. On the pay page, a pop-up shows the **Schedule Cancellation Policy** and the **Rescheduling Policy**, with the hours from the cancel cutoff setting. The customer must tick the agreement and press "I agree, show the GCash QR" before the QR is requested; "Not now" leaves the page. The pop-up cannot be closed any other way. This is remembered for the browser tab only.
+3. The pay page shows a QR with the exact amount, a countdown, and the hold rules. The customer pays in GCash, then uploads a screenshot of the receipt (JPEG, PNG or WebP, up to 15 MB, up to 3 screenshots; the GCash reference number is optional). The screenshot is required before they can continue.
+4. **No screenshot in time:** the booking becomes **expired** and the slot is free again. **Pay later** gives the slot back at once. If the customer uploads a screenshot after the hold ended and the slot is still free, the booking comes back; if someone else took the slot, they are told to message the studio.
+5. **Screenshot sent:** the booking stays pending and the slot is held until staff act. It appears first on **Admin → GCash payments** ("To check"), with a badge on the sidebar and a toast.
+6. Staff open the screenshot, check the payment in the GCash app, and press:
    - **Received & Confirmed**: the booking becomes confirmed and the deposit is recorded. A 100% booking now reads **PAID**.
    - **Not yet received**: the booking stays pending, the customer sees a note and can upload another screenshot. Nothing is cancelled automatically; staff can cancel the booking later.
-6. **The other half of a 50% booking** is paid at the studio. When it is, staff record it on the GCash payments page (or the booking dialog) with one of two buttons: **paid at the studio (cash)**, or **paid in GCash**, which needs a screenshot of that payment. The booking then reads **PAID**. If the total goes up later (for example a longer slot), the difference can be recorded the same way.
-7. **Refunds** are handed back by hand, outside the app. A booking that took money and is then cancelled by staff (or shrunk below what was paid) shows **Refund due**; press **Refund recorded** after paying it back so the audit trail is complete. A customer cannot cancel online once a screenshot was sent or the payment was received; they have to message the studio.
+7. **The other half of a 50% booking** is paid at the studio. When it is, staff record it on the GCash payments page (or the booking dialog) with one of two buttons: **paid at the studio (cash)**, or **paid in GCash**, which needs a screenshot of that payment. The booking then reads **PAID**. If the total goes up later (for example a longer slot), the difference can be recorded the same way.
+8. **Refunds** are handed back by hand, outside the app. A booking that took money and is then cancelled by staff (or shrunk below what was paid) shows **Refund due**; press **Refund recorded** after paying it back so the audit trail is complete. A customer cannot cancel online once a screenshot was sent or the payment was received; they have to message the studio.
 
 Every action is saved in a history list on the booking (who, what, how much, when). Staff names are optional and the admin pages do not ask for them.
 
@@ -285,15 +299,24 @@ If `SMTP_USER` or `SMTP_PASS` is empty, all emails are skipped and nothing else 
 - Changing the cleaning time does not move or cancel existing bookings. Back-to-back pairs that are now too close show up as a warning on the admin Schedule.
 - The server makes the final check inside a transaction, so double bookings can't happen even when two people book at once.
 - Mobile numbers are stored as `09XXXXXXXXX`; `+63`, spaces and dashes are accepted on input.
+- **Cancel and reschedule online** close `cancel_cutoff_hours` before the start (Admin → Settings → "Online cancellation and rescheduling close", default 48). The same number is written into the policy pop-up and the cancellation line in the house rules, so what customers read is what the server enforces.
+- **Policy before the QR**: the server will not hand out the GCash QR unless the page says the customer agreed (`policyAccepted: true`; otherwise it answers `policy_required`). The first agreement per booking is written to the booking's history as `policy_accepted` with the hours shown. The pop-up text is in `frontend/src/config/policy.js`.
+- **Email**: required for bookings made on the website; optional when staff enter a booking in admin.
+
+### Default settings
+
+A brand new database starts with the values in `DEFAULT_SETTINGS` in `backend/db.js`: open 10:00 to 22:00, minimum 2 hours, maximum 6 hours, lead time 0 hours, 60 days ahead, cleaning 30 minutes, cancel and reschedule cutoff 48 hours, auto-confirm off, promo on (2 hours, 1 free), GCash on (still needs a QR), hold 30 minutes, receipts kept 60 days, no closed days, all three studio email alerts on.
+
+**Changing a default in the code does not change a studio that is already running.** Once a setting is stored in the database (the first start saves them all), the stored value wins. To change a live studio, use **Admin → Settings**. Edit `DEFAULT_SETTINGS` only for new installs and tests.
 
 ## Structure
 
 ```
 frontend/             Vite + React (site at :5173 in dev)
   src/
-    config/site.js    studio content
-    pages/            Home, Book, PayBooking (GCash pay page), BookingDone, CheckBooking, admin/* (incl. Content.jsx for the Studio page, GcashPayments.jsx)
-    components/       ScheduleBoard, Waveform, PaymentNote, dialogs, form parts
+    config/           site.js (default studio content and the SHOW_* / PAY_AT_STUDIO flags), copy.js (editable site text and its defaults), policy.js (cancellation and rescheduling policy text)
+    pages/            Home, Book, PayBooking (GCash pay page), BookingDone, CheckBooking, admin/* (incl. Content.jsx and CopyEditors.jsx for the Studio page, GcashPayments.jsx)
+    components/       ScheduleBoard, Waveform, PaymentNote, PolicyDialog (policy pop-up before the QR), HowToBook, dialogs, form parts
     lib/              receipt-reader.js (OCR in the browser), receipt-ocr.js (reads the reference and amount from text)
     styles/           base, board, site, booking, admin
   scripts/
@@ -304,7 +327,7 @@ backend/              Express API (:4000), serves frontend/dist in production
   guard.js            startup check: refuses to start without --dev when the admin password is missing, default or short
   db.js               schema, default settings, contact details, gallery rows, GCash QR, seed rooms
   routes/public.js    site data, availability, create/lookup/cancel booking, GCash QR, screenshot upload, release
-  routes/admin.js     login, overview, bookings, schedule, blocks, rooms, settings, GCash payments and QR, Studio page (contact, gallery)
+  routes/admin.js     login, overview, bookings, schedule, blocks, rooms, settings, GCash payments and QR, Studio page (contact, gallery, FAQ, house rules and site text via PUT /content/copy)
   lib/                time zone, scheduling rules, auth tokens, validation, photo checks and upload folder,
                       emv.js (QR with amount), payments.js (GCash states and receipt hints), receipts.js (private screenshots), mailer.js, throttle.js,
                       startup-checks.js (admin password and token secret rules, shared with check:env)
@@ -321,6 +344,9 @@ data/                 SQLite database (studio.db), uploads/ (gallery photos) and
 backups/              default BACKUP_DIR (git-ignored)
 docs/API.md           reference for every endpoint
 tools/agents-api/     local API that runs the Claude Code agents
+CLAUDE.md             rules for the Claude Code agents
+.claude/agents/       the agent descriptions (kept in git; the rest of .claude is local to each PC)
+CHANGELOG.md          what changed, newest first
 .env                  stays at the project root
 ```
 
@@ -332,7 +358,7 @@ The commands are the same from the project root: `npm run dev`, `npm run build`,
 npm test
 ```
 
-`npm test` runs `node --test` one file at a time (the test files each start their own servers, so running them in parallel is flaky). Pointing `node --test` at the bare `tests/` folder fails on newer Node versions. The tests start the server on temporary databases and folders, so they never touch `data/studio.db`, your uploads or your receipts.
+`npm test` runs `node --test` one file at a time (the test files each start their own servers, so running them in parallel is flaky). Pointing `node --test` at the bare `tests/` folder fails on newer Node versions. The test servers set `min_hours` to 1 and `lead_time_hours` to 1 so short, near-term bookings can be tested (the real defaults are 2 and 0). The tests start the server on temporary databases and folders, so they never touch `data/studio.db`, your uploads or your receipts.
 
 ## Ideas for later
 

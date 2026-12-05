@@ -1,5 +1,4 @@
-import { toast } from 'sonner';
-import { Copy } from 'lucide-react';
+import { CodeCard } from './CodeCard.jsx';
 import { StatusBadge } from './ui.jsx';
 import { bookingEnd, bookingStart, dateLabel, formatPhone, hoursText, paymentLabel, peso, rangeLabel } from '../lib/format.js';
 import { PaymentNote, paymentStage } from './PaymentNote.jsx';
@@ -7,26 +6,10 @@ import { PaymentNote, paymentStage } from './PaymentNote.jsx';
 export function BookingTicket({ booking, serverTime, onPaymentExpire }) {
   const stage = paymentStage(booking);
   const p = booking.payment;
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(booking.code);
-      toast.success('Booking code copied');
-    } catch {
-      toast(`Your booking code is ${booking.code}`);
-    }
-  };
 
   return (
     <div className="ticket" style={{ '--room': booking.room?.color }}>
-      <div className="ticket-top">
-        <div>
-          <span className="ticket-code-label">Booking code</span>
-          <span className="ticket-code">{booking.code}</span>
-        </div>
-        <button type="button" className="btn btn-outline btn-sm" onClick={copy}>
-          <Copy /> Copy code
-        </button>
-      </div>
+      <CodeCard code={booking.code} color={booking.room?.color} />
       <div className="ticket-body">
         <dl className="review-list">
           <div>

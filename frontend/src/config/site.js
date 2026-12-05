@@ -57,7 +57,11 @@ export const site = {
       q: 'How do I pay?',
       a: PAY_AT_STUDIO
         ? 'Pay at the studio when you arrive, or pay 50% or 100% by GCash when you book: scan the QR on the booking page, upload a screenshot of your receipt, and the studio confirms it. Your slot is held while you pay, and if you pay 50% the rest is due at the studio.'
-        : 'Pay 50% or 100% by GCash when you book: scan the QR on the booking page, upload a screenshot of your receipt, and the studio confirms it. Your slot is held while you pay, and if you pay 50% the rest is due at the studio.',
+        : 'Pay 50% or 100% by GCash when you book. Read and agree to the cancellation policy, scan the QR, then upload a screenshot of your receipt. The studio confirms it and emails you. Your slot is held while you pay, and if you pay 50% the rest is due at the studio.',
+    },
+    {
+      q: 'How does the free hour work?',
+      a: 'Book the number of hours in the offer and the next hour is free, as long as that hour is still open. The booking page shows the free hour before you pay.',
     },
     {
       q: 'What if we run late?',
@@ -65,7 +69,7 @@ export const site = {
     },
     {
       q: 'Can I cancel or move my booking?',
-      a: 'Cancel online with your booking code and mobile number, up to the cutoff shown on your booking. To move a booking, message us.',
+      a: 'Yes. Open My booking, enter your booking code and mobile number, then tap Change date or time or Cancel. This works until the deadline in the cancellation policy, shown before the GCash QR. After that, message the studio. To cancel a booking you already paid for, message the studio too. Late changes may forfeit the slot and partial payment.',
     },
   ],
 

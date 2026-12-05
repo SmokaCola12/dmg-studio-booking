@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { AlertCircle, CalendarClock, CalendarPlus, Info } from 'lucide-react';
+import { AlertCircle, CalendarClock, CalendarPlus, Info, MessageCircle, QrCode } from 'lucide-react';
 import { RescheduleDialog } from '../components/RescheduleDialog.jsx';
 import { paymentStage } from '../components/PaymentNote.jsx';
 import { api } from '../lib/api.js';
@@ -165,6 +165,12 @@ export default function CheckBooking() {
         </button>
       </form>
 
+      {info.messenger && (
+        <p className="bk-note" style={{ marginTop: 14 }}>
+          Lost your code? <a href={info.messenger} target="_blank" rel="noreferrer">Message the studio</a> with your name and mobile number and we’ll find it.
+        </p>
+      )}
+
       {error && (
         <div className="notice notice-bad" style={{ marginTop: 16 }} role="alert">
           <AlertCircle /> {error}
@@ -175,6 +181,11 @@ export default function CheckBooking() {
         <>
           <BookingTicket booking={booking} serverTime={serverTime} onPaymentExpire={refreshBooking} />
           <div className="done-actions">
+            {booking.status === 'pending' && ['awaiting_proof', 'not_received'].includes(payStage) && (
+              <Link className="btn btn-primary" to={`/booking/${booking.code}/pay`} state={{ booking, phone: booking.phone || phone, serverTime }}>
+                <QrCode /> Pay with GCash
+              </Link>
+            )}
             {['pending', 'confirmed'].includes(booking.status) && (
               <button type="button" className="btn btn-dark" onClick={() => downloadIcs(booking, info.address)}>
                 <CalendarPlus /> Add to calendar
@@ -196,6 +207,15 @@ export default function CheckBooking() {
               <Info />
               <span>
                 {['deposit_received', 'paid'].includes(payStage) ? 'You’ve already paid' : 'You’ve already sent a receipt'}, so this booking can’t be cancelled online. To cancel it, message the studio.
+                {cutoff !== undefined && ` Cancellations are accepted at least ${cutoff} hours before the start time.`}
+                {info.messenger && (
+                  <>
+                    {' '}
+                    <a className="btn btn-outline btn-sm" style={{ marginTop: 10, minHeight: 44 }} href={info.messenger} target="_blank" rel="noreferrer">
+                      <MessageCircle /> Message the studio
+                    </a>
+                  </>
+                )}
               </span>
             </div>
           )}

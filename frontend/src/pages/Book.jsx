@@ -9,7 +9,7 @@ import { useCopy, useSite } from '../lib/site-data.jsx';
 import { useAvailability } from '../lib/useAvailability.js';
 import { api } from '../lib/api.js';
 import { bufferMinutes, startOptions, promoFreeHours, withBufferClips } from '../lib/schedule.js';
-import { addDays, dateLabel, depositAmount, hourLabel, hoursText, peso, rangeLabel, splitStart } from '../lib/format.js';
+import { addDays, dateLabel, depositAmount, formatPhone, hourLabel, hoursText, peso, rangeLabel, splitStart } from '../lib/format.js';
 import { MonthCalendar } from '../components/MonthCalendar.jsx';
 import { useMonthAvailability } from '../lib/useMonthAvailability.js';
 import { DayView } from '../components/DayView.jsx';
@@ -249,6 +249,16 @@ function BookingFlow({ siteData }) {
   // The details step cannot be passed until a payment option is chosen (none is preselected).
   const needsPayment = step === 1 && !paymentChosen;
   const ctaDisabled = (step === 0 && !selected) || needsPayment || submitting;
+  // A short plain reason that sits in the bottom bar (same slot as the time, so the bar never changes height).
+  const detailsMissing = !details.name.trim() || !details.phone.trim() || !details.email.trim();
+  const barNote =
+    step === 1 && needsPayment
+      ? payment.method === 'gcash'
+        ? 'Choose 50% or 100% to continue'
+        : 'Choose how you’ll pay to continue'
+      : step === 1 && detailsMissing
+        ? 'Add your name, mobile and email'
+        : '';
 
   return (
     <div className="page book-page" ref={topRef}>
@@ -533,8 +543,8 @@ function BookingFlow({ siteData }) {
       {/* Phones: the total and the next step stay within thumb reach */}
       <div className="book-bar">
         <div className="book-bar-info">
-          <span className="book-bar-time tnum">
-            {selected ? `${dateLabel(date)}, ${rangeLabel(selected.hour, endHour)}` : 'Pick a start time'}
+          <span className={clsx('book-bar-time tnum', barNote && 'is-note')}>
+            {barNote || (selected ? `${dateLabel(date)}, ${rangeLabel(selected.hour, endHour)}` : 'Pick a start time')}
           </span>
           <span className="book-bar-amount">
             {/* GCash: the bar shows what is paid now (same as the button) and the total; pay at the studio: the total */}
@@ -824,7 +834,7 @@ function ReviewStep({ room, date, start, end, paidHours, freeHours, details, pay
           </div>
           <div>
             <dt>Mobile</dt>
-            <dd className="tnum">{details.phone}</dd>
+            <dd className="tnum">{formatPhone(details.phone)}</dd>
           </div>
           {details.email && (
             <div>
@@ -856,7 +866,7 @@ function ReviewStep({ room, date, start, end, paidHours, freeHours, details, pay
       <div className="notice">
         <Info />
         <span>
-          You can cancel or reschedule online up to {settings.cancel_cutoff_hours} hours before your slot. After that, message the studio.
+          You can cancel or reschedule online up to {settings.cancel_cutoff_hours} hours before your slot. After that, message the studio. Late changes are not accepted and may forfeit the slot and partial payment. The full cancellation and rescheduling policy is shown before the QR.
         </span>
       </div>
     </>

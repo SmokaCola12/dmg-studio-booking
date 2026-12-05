@@ -55,6 +55,7 @@ export function BookingCard({ rooms, settings, today }) {
       .filter((o) => o.ok)
       .map((o) => ({
         hour: o.hour,
+        free: o.freeHours,
         left: perRoom.filter((p) => p.opts.find((x) => x.hour === o.hour)?.ok).length,
       }));
   }, [avail, shownDate, room, rooms, settings, hours]);
@@ -189,8 +190,10 @@ export function BookingCard({ rooms, settings, today }) {
           )}
           <p id="bk-hint" className={clsx('bk-hint', chosen && 'is-ready')} aria-live="polite">
             {chosen
-              ? `${room.name}, ${dateLabel(shownDate)}, ${rangeLabel(chosen.hour, chosen.hour + hours)} · ${peso(total)}`
-              : 'Please select a time slot'}
+              ? `${room.name}, ${dateLabel(shownDate)}, ${rangeLabel(chosen.hour, chosen.hour + hours + chosen.free)}${
+                  chosen.free > 0 ? ` (${hoursText(hours)} + ${hoursText(chosen.free)} free)` : ''
+                } · ${peso(total)}`
+              : 'Pick a start time to continue'}
           </p>
         </div>
       </div>

@@ -9,6 +9,7 @@ import { useCopy, useSite, useStudioInfo } from '../lib/site-data.jsx';
 import { bookingEnd, bookingStart, clockText, dateLabel, peso, rangeLabel, sizeText } from '../lib/format.js';
 import { ConfirmDialog, Field } from '../components/ui.jsx';
 import { PaymentNote, paymentStage } from '../components/PaymentNote.jsx';
+import { CodeCardStandalone } from '../components/CodeCard.jsx';
 import { PolicyDialog } from '../components/PolicyDialog.jsx';
 import { policyAlreadyAccepted, rememberPolicyAccepted } from '../config/policy.js';
 
@@ -319,7 +320,13 @@ function PayView({ booking, phone, serverTime, holdMinutes, messenger, onBooking
 
   return (
     <div className="page wrap pay-page">
-      <PolicyDialog open={canPay && !accepted} cutoffHours={cutoffHours} onAgree={agree} onBack={() => navigate(-1)} />
+      <PolicyDialog
+        open={canPay && !accepted}
+        cutoffHours={cutoffHours}
+        holdMinutesLeft={left !== null && left > 0 ? Math.ceil(left / 60_000) : 0}
+        onAgree={agree}
+        onBack={() => navigate(`/booking/${booking.code}`, { replace: true, state: { booking, phone, serverTime } })}
+      />
       <h1 className="page-title">{canPay ? t['pay.title'] : canLateUpload ? t['pay.titleLate'] : t['pay.titleView']}</h1>
       <p className="page-lead">
         {when}. Booking <span className="tnum">{booking.code}</span>.
@@ -343,10 +350,19 @@ function PayView({ booking, phone, serverTime, holdMinutes, messenger, onBooking
             <div className="pay-sent">
               <h2 className="pay-sent-title">{t['pay.sentTitle']}</h2>
               <p>
-                The studio will confirm once it sees your payment. If you gave an email, the update goes there. Otherwise open{' '}
+                The studio will confirm once it sees your payment. We’ll email you the update. You can also open{' '}
                 <Link to={`/check?code=${encodeURIComponent(booking.code)}`}>My booking</Link> and use your code and mobile number.
               </p>
             </div>
+          )}
+          {(sent || stage === 'proof_submitted') && (
+            <>
+              <p className="done-save-note" role="note" style={{ marginTop: 16 }}>
+                <strong>Save your booking code</strong>
+                Take a screenshot or tap Copy code. You’ll need it, together with your mobile number, to check your booking or cancel it later.
+              </p>
+              <CodeCardStandalone code={booking.code} color={booking.room?.color} />
+            </>
           )}
           <PaymentNote booking={booking} serverTime={serverTime} />
           {stage === 'proof_submitted' && p?.canUploadProof && !full &&
@@ -469,8 +485,9 @@ function PayView({ booking, phone, serverTime, holdMinutes, messenger, onBooking
             />
             <div className="pay-actions">
               <button type="button" className="btn btn-primary btn-lg" onClick={proceed} disabled={!file || uploading}>
-                {uploading ? 'Sending…' : 'Proceed'}
+                {uploading ? 'Sending…' : 'Send my receipt'}
               </button>
+              {!file && !uploading && <p className="pay-hint">Add your receipt screenshot first</p>}
               {stage === 'awaiting_proof' && (
                 <button type="button" className="btn btn-ghost pay-later" onClick={() => setLaterOpen(true)}>
                   Pay later

@@ -5,9 +5,9 @@ import { POLICY_AGREE_LABEL, policySections } from '../config/policy.js';
 
 /**
  * Shown over the payment page before the GCash QR is requested. It cannot be dismissed by tapping outside or pressing
- * Escape: the customer either agrees (and the QR appears) or goes back.
+ * Escape: the customer either agrees (and the QR appears) or leaves ("Not now") to the booking status page.
  */
-export function PolicyDialog({ open, cutoffHours, onAgree, onBack, busy = false }) {
+export function PolicyDialog({ open, cutoffHours, holdMinutesLeft = 0, onAgree, onBack, busy = false }) {
   const [checked, setChecked] = useState(false);
   const sections = policySections(cutoffHours);
 
@@ -21,6 +21,7 @@ export function PolicyDialog({ open, cutoffHours, onAgree, onBack, busy = false 
           </AlertDialog.Title>
           <AlertDialog.Description className="dialog-desc">
             Your GCash QR appears right after you agree. Cancelling or moving a booking has a deadline.
+            {holdMinutesLeft > 0 ? ` Your slot is held for about ${holdMinutesLeft} more ${holdMinutesLeft === 1 ? 'minute' : 'minutes'}.` : ''}
           </AlertDialog.Description>
 
           <div className="policy-body" tabIndex={0} role="region" aria-label="Cancellation and rescheduling policies">
@@ -54,7 +55,7 @@ export function PolicyDialog({ open, cutoffHours, onAgree, onBack, busy = false 
 
           <div className="dialog-actions policy-actions">
             <button type="button" className="btn btn-outline" onClick={onBack} disabled={busy}>
-              Back
+              Not now
             </button>
             <button type="button" className="btn btn-primary" onClick={onAgree} disabled={!checked || busy}>
               I agree, show the GCash QR

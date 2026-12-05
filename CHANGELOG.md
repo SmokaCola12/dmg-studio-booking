@@ -20,6 +20,15 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 - The "DMG Studio" title and description at the top of the booking card on the home page are hidden for now. Switch `SHOW_BOOKING_CARD_HEADER` in `frontend/src/config/site.js` to bring them back.
 
 ### Fixed
+- Payment page: after the receipt is sent, the big booking code card and the "Save your booking code" note now show there too (not on the QR page, where the customer is still paying).
+- Home booking card: the "pick a start time" hint is a calm neutral line instead of red, and the summary now shows the free promo hour (for example "2-5 PM (2 hours + 1 hour free)") exactly as the Book page does, only when it applies.
+- Book page on phones: the bottom bar now says what is still missing before "Review booking" (choose how to pay, choose 50% or 100%, or add name, mobile and email) without changing its height; the button stays tappable for the details so the missing fields get marked.
+- Review step: the mobile number is formatted like elsewhere, and a note says late changes are not accepted and may forfeit the slot and partial payment.
+- Payment page: "Proceed" is now "Send my receipt" with an "Add your receipt screenshot first" hint, the policy pop-up's "Back" is now "Not now" (goes to the booking status page) and says how long the slot stays held, and the receipt-sent text no longer says "if you gave an email" (email is required).
+- My booking: a "Lost your code?" line with the Messenger link, a "Pay with GCash" button for bookings still waiting for payment, and an actionable "Message the studio" button with the cancellation cutoff when a paid booking cannot be cancelled online.
+- Change date or time dialog: states the move deadline, and explains the striped marker on start times (free hour included).
+- Default FAQ: the cancel/move answer now says customers can change or cancel online in My booking until the policy deadline, the payment answer mentions the policy and email, and a short "How does the free hour work?" answer was added (text saved in the admin keeps overriding these defaults).
+- Admin on phones: the bottom navigation fits on one row (six tabs, no wrapping); the Studio page stays reachable from Settings.
 - Admin Studio page editor: Enter no longer breaks saving rules or site text, site-text errors show a reason, saving one section keeps unsaved edits in the others, FAQ fields flag what is missing, the unused walkthrough group is hidden, removed text keys are cleaned up on save, open public pages refresh saved changes, an expired login says so, the Settings link to the Studio page is clearer, and stale tabs reload once after a deploy.
 - Booking confirmation page: the booking code is now much bigger and stays on one line on phones, and a "Save your booking code" note above it says to take a screenshot or tap Copy code (customer feedback: the code was easy to overlook).
 - Booking summary: the peso sign no longer runs into the first digit of the bold total, in the summary and in the bottom bar on phones.

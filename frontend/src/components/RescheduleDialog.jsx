@@ -72,6 +72,11 @@ export function RescheduleDialog({ open, onOpenChange, booking, phone, settings,
       }
     >
       <div className="resched-body">
+        {settings.cancel_cutoff_hours !== undefined && (
+          <p className="bk-note">
+            You can move this booking up to {settings.cancel_cutoff_hours} hours before it starts. After that, message the studio.
+          </p>
+        )}
         <label className="field">
           <span className="field-label">New date</span>
           <input
@@ -87,6 +92,10 @@ export function RescheduleDialog({ open, onOpenChange, booking, phone, settings,
               setError('');
             }}
           />
+          {/* The browser's own date box shows 10/12/2026, which reads as October or December; spell the day out. */}
+          <span className="field-hint" aria-live="polite">
+            {dateLabel(date, { long: true })}
+          </span>
         </label>
 
         <div>
@@ -98,6 +107,12 @@ export function RescheduleDialog({ open, onOpenChange, booking, phone, settings,
           ) : !visible.some((o) => o.ok && !isCurrent(o.hour)) ? (
             <p className="empty-note">Nothing else fits {hoursText(booking.paidHours)} on this day. Try another date.</p>
           ) : (
+            <>
+            {visible.some((o) => o.freeHours > 0 && o.ok) && (
+              <p className="time-legend">
+                <span className="time-legend-swatch" aria-hidden="true" /> = {hoursText(visible.find((o) => o.freeHours > 0)?.freeHours)} free included
+              </p>
+            )}
             <div className="time-grid" role="radiogroup" aria-label="New start time">
               {visible.map((o) => (
                 <button
@@ -124,6 +139,7 @@ export function RescheduleDialog({ open, onOpenChange, booking, phone, settings,
                 </button>
               ))}
             </div>
+            </>
           )}
         </div>
 

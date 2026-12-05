@@ -1699,7 +1699,7 @@
   margin-top: auto;
   padding-top: 8px;
   font-size: var(--t-sm);
-  color: #ffb3b0;
+  color: var(--plum-300);
 }
 .bk-hint.is-ready {
   color: var(--plum-100);
