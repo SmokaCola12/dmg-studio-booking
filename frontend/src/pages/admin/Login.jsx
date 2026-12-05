@@ -5,7 +5,7 @@ import { adminApi, adminToken } from '../../lib/api.js';
 import { site } from '../../config/site.js';
 import { Field } from '../../components/ui.jsx';
 
-export default function Login({ onLogin }) {
+export default function Login({ onLogin, notice = '' }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -36,6 +36,11 @@ export default function Login({ onLogin }) {
         </Link>
         <h1 className="a-login-title">Staff login</h1>
         <p className="a-login-sub">Manage bookings, studios and opening hours.</p>
+        {notice && (
+          <div className="notice notice-bad" role="alert" style={{ marginBottom: 16 }}>
+            {notice}
+          </div>
+        )}
         <Field label="Password" error={error}>
           {(p) => (
             <input

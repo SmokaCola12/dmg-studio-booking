@@ -19,6 +19,26 @@ export function SiteProvider({ children }) {
 
   useEffect(load, [load]);
 
+  // An open tab picks up the owner's saved changes when it comes back to the front (at most every 30 seconds).
+  // Silent: the status never changes and a failed request keeps the data we already have.
+  useEffect(() => {
+    let last = Date.now();
+    const refresh = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 30_000) return;
+      last = Date.now();
+      api
+        .site()
+        .then((data) => setState({ status: 'ready', data, error: null }))
+        .catch(() => {});
+    };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', refresh);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('pageshow', refresh);
+    };
+  }, []);
+
   return <SiteContext.Provider value={{ ...state, reload: load }}>{children}</SiteContext.Provider>;
 }
 

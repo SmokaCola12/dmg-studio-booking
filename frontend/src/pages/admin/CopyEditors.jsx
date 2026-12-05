@@ -3,11 +3,14 @@ import { toast } from 'sonner';
 import clsx from 'clsx';
 import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { adminApi } from '../../lib/api.js';
-import { site } from '../../config/site.js';
+import { site, SHOW_HOW_TO_GUIDE } from '../../config/site.js';
 import { COPY_FIELDS, COPY_GROUPS, FAQ_LIMITS, RULE_LIMITS } from '../../config/copy.js';
 import { ConfirmDialog, Field } from '../../components/ui.jsx';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/** The server rejects control characters in rules and site text, so Enter or a pasted line break becomes a space. */
+const oneLine = (s) => String(s ?? '').replace(/[\r\n\t]+/g, ' ');
 
 function Count({ value, max }) {
   const n = value.length;
@@ -93,17 +96,25 @@ function ListEditor({ kind, saved, onSaved }) {
   const defaults = useMemo(() => (isFaq ? site.faqs.map((f) => ({ ...f })) : [...site.houseRules]), [isFaq]);
   const baseline = saved && saved.length ? saved : defaults;
   const [items, setItems] = useState(baseline);
+  const [localErrs, setLocalErrs] = useState({});
   const s = useSection((copy) => onSaved(copy));
   const max = isFaq ? FAQ_LIMITS.items : RULE_LIMITS.items;
 
-  useEffect(() => setItems(baseline), [baseline]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Reset only when this section's saved value really changed (saving another section hands us a new copy object).
+  const baselineKey = JSON.stringify(baseline);
+  useEffect(() => {
+    setItems(baseline);
+    setLocalErrs({});
+  }, [baselineKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dirty = !same(items, baseline);
   const hasSaved = !!(saved && saved.length);
   const title = isFaq ? 'FAQ' : 'House rules';
 
-  const setAt = (i, patch) =>
+  const setAt = (i, patch) => {
+    setLocalErrs({});
     setItems((list) => list.map((it, j) => (j === i ? (isFaq ? { ...it, ...patch } : patch) : it)));
+  };
   const move = (i, dir) =>
     setItems((list) => {
       const j = i + dir;
@@ -114,20 +125,31 @@ function ListEditor({ kind, saved, onSaved }) {
     });
 
   const save = () => {
+    if (isFaq) {
+      const errs = {};
+      items.forEach((f, i) => {
+        const q = f.q.trim();
+        const a = f.a.trim();
+        if (q && !a) errs[`${i}.a`] = 'Write an answer, or delete this question.';
+        if (a && !q) errs[`${i}.q`] = 'Write the question, or delete this one.';
+      });
+      if (Object.keys(errs).length) {
+        setLocalErrs(errs);
+        toast.error('Each question needs both a question and an answer.');
+        return;
+      }
+    }
+    setLocalErrs({});
     const clean = isFaq
       ? items.map((f) => ({ q: f.q.trim(), a: f.a.trim() })).filter((f) => f.q || f.a)
-      : items.map((r) => r.trim()).filter(Boolean);
-    if (isFaq && clean.some((f) => !f.q || !f.a)) {
-      toast.error('Each question needs both a question and an answer.');
-      return;
-    }
+      : items.map((r) => oneLine(r).trim()).filter(Boolean);
     // An emptied list means "back to the original".
     s.run({ [kind]: clean.length ? clean : null }, `${title} saved`);
   };
 
   const err = (i, part) =>
     isFaq
-      ? pick(s.fields, `faqs.${i}.${part}`, `faqs[${i}].${part}`)
+      ? localErrs[`${i}.${part}`] || pick(s.fields, `faqs.${i}.${part}`, `faqs[${i}].${part}`)
       : pick(s.fields, `rules.${i}`, `rules[${i}]`);
 
   return (
@@ -179,7 +201,7 @@ function ListEditor({ kind, saved, onSaved }) {
                   </>
                 ) : (
                   <Field label={<>Rule {i + 1} <Count value={it} max={RULE_LIMITS.each} /></>} error={err(i)}>
-                    {(p) => <textarea {...p} className="textarea" rows={3} maxLength={RULE_LIMITS.each} value={it} onChange={(e) => setAt(i, e.target.value)} />}
+                    {(p) => <textarea {...p} className="textarea" rows={3} maxLength={RULE_LIMITS.each} value={it} onChange={(e) => setAt(i, oneLine(e.target.value))} enterKeyHint="done" />}
                   </Field>
                 )}
               </div>
@@ -218,15 +240,23 @@ export function TextEditor({ saved, onSaved }) {
   const [values, setValues] = useState(() => ({ ...base }));
   const s = useSection((copy) => onSaved(copy));
 
-  useEffect(() => setValues({ ...base }), [saved]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Reset only when this section's saved value really changed (saving another section hands us a new copy object).
+  const baseKey = JSON.stringify(base);
+  useEffect(() => setValues({ ...base }), [baseKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const changed = COPY_FIELDS.filter((f) => (values[f.key] || '').trim() !== (base[f.key] || ''));
+  const registered = new Set(COPY_FIELDS.map((f) => f.key));
+  const staleKeys = Object.keys(base).filter((k) => !registered.has(k)); // keys removed from the registry
+  const changed = COPY_FIELDS.filter((f) => oneLine(values[f.key]).trim() !== (base[f.key] || ''));
   const dirty = changed.length > 0;
-  const hasSaved = Object.keys(base).length > 0;
+  const hasSaved = Object.keys(base).some((k) => registered.has(k));
+  const textError = s.fields.text;
   const err = (key) => pick(s.fields, key, `text.${key}`, `text[${key}]`);
+  const hasErr = (key) => !!err(key) || (typeof textError === 'string' && textError.includes(key));
 
   const save = () => {
-    const text = Object.fromEntries(changed.map((f) => [f.key, (values[f.key] || '').trim()]));
+    const text = Object.fromEntries(changed.map((f) => [f.key, oneLine(values[f.key]).trim()]));
+    // Also clear leftovers of removed keys so they stop counting toward the key cap.
+    for (const k of staleKeys) text[k] = '';
     s.run({ text }, 'Site text saved');
   };
 
@@ -241,13 +271,19 @@ export function TextEditor({ saved, onSaved }) {
         Headings, buttons and short lines across the website. Leave a field blank to keep the original, which is shown in grey. Plain text only.
       </p>
 
+      {typeof textError === 'string' && textError && (
+        <div className="notice notice-bad" role="alert">
+          {textError}
+        </div>
+      )}
+
       <div className="cp-groups">
-        {COPY_GROUPS.map((g) => {
+        {COPY_GROUPS.filter((g) => SHOW_HOW_TO_GUIDE || g.id !== 'tour').map((g) => {
           const fields = COPY_FIELDS.filter((f) => f.group === g.id);
           const edited = fields.filter((f) => (values[f.key] || '').trim()).length;
           const subs = [...new Set(fields.map((f) => f.sub || ''))];
           return (
-            <details key={g.id} className="cp-group" open={fields.some((f) => err(f.key)) || undefined}>
+            <details key={g.id} className="cp-group" open={fields.some((f) => hasErr(f.key)) || undefined}>
               <summary>
                 {g.title}
                 {edited > 0 && <span className="cp-edited tnum">{edited} edited</span>}
@@ -261,7 +297,7 @@ export function TextEditor({ saved, onSaved }) {
                       .map((f) => {
                         const v = values[f.key] || '';
                         const long = f.maxLength > 60;
-                        const set = (e) => setValues((x) => ({ ...x, [f.key]: e.target.value }));
+                        const set = (e) => setValues((x) => ({ ...x, [f.key]: oneLine(e.target.value) }));
                         return (
                           <Field
                             key={f.key}

@@ -30,14 +30,29 @@ const NAV = [
 export default function AdminApp() {
   const [authed, setAuthed] = useState(() => !!adminToken.get());
 
+  const [expired, setExpired] = useState(false); // true only when the server said 401
+
   useEffect(() => {
     document.title = `Admin | ${site.name}`;
-    const onLogout = () => setAuthed(false);
+    const onLogout = () => {
+      setExpired(true);
+      setAuthed(false);
+    };
     window.addEventListener('admin:logout', onLogout);
     return () => window.removeEventListener('admin:logout', onLogout);
   }, []);
 
-  if (!authed) return <Login onLogin={() => setAuthed(true)} />;
+  if (!authed) {
+    return (
+      <Login
+        notice={expired ? 'Your session ended. Log in again.' : ''}
+        onLogin={() => {
+          setExpired(false);
+          setAuthed(true);
+        }}
+      />
+    );
+  }
   return <AdminShell onLogout={() => setAuthed(false)} />;
 }
 

@@ -20,6 +20,7 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 - The "DMG Studio" title and description at the top of the booking card on the home page are hidden for now. Switch `SHOW_BOOKING_CARD_HEADER` in `frontend/src/config/site.js` to bring them back.
 
 ### Fixed
+- Admin Studio page editor: Enter no longer breaks saving rules or site text, site-text errors show a reason, saving one section keeps unsaved edits in the others, FAQ fields flag what is missing, the unused walkthrough group is hidden, removed text keys are cleaned up on save, open public pages refresh saved changes, an expired login says so, the Settings link to the Studio page is clearer, and stale tabs reload once after a deploy.
 - Booking confirmation page: the booking code is now much bigger and stays on one line on phones, and a "Save your booking code" note above it says to take a screenshot or tap Copy code (customer feedback: the code was easy to overlook).
 - Booking summary: the peso sign no longer runs into the first digit of the bold total, in the summary and in the bottom bar on phones.
 - Opening hours read "Open daily from 10 AM to 10 PM" instead of "Open every day, ..." (booking card and the Visit section) when the studio is open all week.

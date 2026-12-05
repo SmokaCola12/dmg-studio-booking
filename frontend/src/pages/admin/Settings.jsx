@@ -112,7 +112,7 @@ export default function Settings() {
     <form className="a-page settings" onSubmit={save} noValidate>
       <PageHead title="Settings" sub="These rules apply to online bookings. Staff can still add bookings outside them.">
         <Link to="/admin/content" className="btn btn-sm btn-outline">
-          Contact details and photos
+          Studio page: contact, photos, FAQ, rules and text
         </Link>
       </PageHead>
 
