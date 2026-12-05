@@ -516,6 +516,35 @@
   }
 }
 
+/* The promo as a compact card under the home heading (not a full-width band further down). */
+.promo--top {
+  margin-top: clamp(18px, 3vw, 24px);
+  border: 1px solid var(--plum-800);
+  border-left: 4px solid var(--marigold);
+  border-radius: var(--radius-m);
+}
+.promo--top .promo-inner {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 16px;
+  padding: 14px 16px;
+}
+.promo--top .promo-graphic {
+  grid-row: span 2;
+  gap: 2px;
+  margin-bottom: 0;
+}
+.promo--top .promo-graphic span {
+  width: 22px;
+  height: 16px;
+  border-radius: 4px;
+}
+.promo--top .promo-text {
+  font-size: var(--t-base);
+}
+.promo--top .promo-note {
+  font-size: var(--t-xs);
+}
+
 /* Sections */
 .section {
   padding-block: clamp(56px, 8vw, 96px);

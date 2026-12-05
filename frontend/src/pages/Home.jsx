@@ -93,6 +93,24 @@ export default function Home() {
             </p>
           </div>
 
+          {/* The offer sits right under the heading so it is seen before the customer picks a time. */}
+          {promo && (
+            <aside className="promo promo--top" aria-label="Promo">
+              <div className="promo-inner">
+                <div className="promo-graphic" aria-hidden="true">
+                  {Array.from({ length: settings.promo_buy_hours }, (_, i) => (
+                    <span key={i} />
+                  ))}
+                  {Array.from({ length: settings.promo_free_hours }, (_, i) => (
+                    <span key={`f${i}`} className="free" />
+                  ))}
+                </div>
+                <p className="promo-text">{promo}</p>
+                <p className="promo-note">{t['home.promoNote']}</p>
+              </div>
+            </aside>
+          )}
+
           {settings && rooms.length > 0 && today && <BookingCard rooms={rooms} settings={settings} today={today} />}
 
           <div className="hero-board">
@@ -188,23 +206,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {promo && (
-        <section className="promo" aria-label="Promo">
-          <div className="wrap promo-inner">
-            <div className="promo-graphic" aria-hidden="true">
-              {Array.from({ length: settings.promo_buy_hours }, (_, i) => (
-                <span key={i} />
-              ))}
-              {Array.from({ length: settings.promo_free_hours }, (_, i) => (
-                <span key={`f${i}`} className="free" />
-              ))}
-            </div>
-            <p className="promo-text">{promo}</p>
-            <p className="promo-note">{t['home.promoNote']}</p>
-          </div>
-        </section>
-      )}
 
       <section className="section section-alt" aria-labelledby="gallery-title">
         <div className="wrap">
