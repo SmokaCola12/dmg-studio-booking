@@ -61,7 +61,7 @@ const SCENES = {
           <s>Sat, 2 – 4 PM</s>
           <span>Sun, 5 – 7 PM</span>
         </p>
-        <span className="sc-ok sc-ok--moved">Moved</span>
+        <span className="sc-ok sc-ok--moved">Requested</span>
       </div>
     </div>
   ),

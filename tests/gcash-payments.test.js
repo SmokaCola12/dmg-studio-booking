@@ -1251,19 +1251,28 @@ test('a customer cannot cancel a paid GCash booking online but can reschedule it
   assert.match(cancel.body.error, /payment was received/i);
   assert.equal((await lookup(b)).status, 'confirmed');
 
+  // A customer reschedule is a request; the booking moves when staff approve it, with the payment carried over.
   const rs = await pub('POST', '/bookings/reschedule', { ...creds(b), date: d, startHour: 17 });
   assert.equal(rs.status, 200, rs.text);
-  assert.equal(rs.body.booking.startHour, 17);
-  assert.equal(rs.body.booking.status, 'confirmed');
-  assert.equal(rs.body.booking.payment.stage, 'deposit_received');
-  assert.equal(rs.body.booking.payment.paidAmount, 200);
-  assert.ok((await actions(b)).includes('rescheduled'));
+  assert.equal(rs.body.booking.startHour, 14, 'not moved until staff approve');
+  assert.equal(rs.body.booking.rescheduleRequest.status, 'pending');
+  assert.equal(rs.body.booking.rescheduleRequest.startHour, 17);
+  const rid = (await admin('GET', `/bookings/${await idOf(b.code)}`)).body.booking.rescheduleRequest.id;
+  const approved = await admin('POST', `/reschedule-requests/${rid}/approve`, {});
+  assert.equal(approved.status, 200, approved.text);
+  const moved = await lookup(b);
+  assert.equal(moved.startHour, 17);
+  assert.equal(moved.status, 'confirmed');
+  assert.equal(moved.payment.stage, 'deposit_received');
+  assert.equal(moved.payment.paidAmount, 200);
+  const trail = await actions(b);
+  assert.ok(trail.includes('reschedule_requested') && trail.includes('reschedule_approved'));
 
-  // unpaid and with a screenshot waiting: allowed, and the audit trail notes it
+  // still awaiting the first screenshot: can cancel, but cannot ask to reschedule until it is paid
   const u = await gcash(d, 11);
   const awaitingView = await lookup(u);
   assert.equal(awaitingView.canCancel, true);
-  assert.equal(awaitingView.canReschedule, true);
+  assert.equal(awaitingView.canReschedule, false);
   const w = await gcash(d, 20);
   await uploadOk(w);
   // once a screenshot exists the customer can no longer cancel online (but can still reschedule)

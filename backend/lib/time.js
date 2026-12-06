@@ -46,6 +46,35 @@ export function daysBetween(a, b) {
   return Math.round((new Date(`${b}T00:00:00Z`) - new Date(`${a}T00:00:00Z`)) / 86400000);
 }
 
+/** Offset of the studio clock from UTC at a given instant, in milliseconds (Manila: +8 h). */
+function studioOffsetMs(utcMs) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: STUDIO_TZ,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(new Date(utcMs))
+      .map((x) => [x.type, x.value])
+  );
+  const asUtc = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute), Number(p.second));
+  return asUtc - Math.floor(utcMs / 1000) * 1000;
+}
+
+/** The instant (ms since epoch) of a studio-clock date and time, e.g. ('2026-12-24', 15, 30). */
+export function studioInstant(dateStr, hour, minute = 0) {
+  const [y, mo, d] = dateStr.split('-').map(Number);
+  const wall = Date.UTC(y, mo - 1, d, hour, minute);
+  const first = wall - studioOffsetMs(wall);
+  const second = wall - studioOffsetMs(first);
+  return second;
+}
+
 /** Hours from "now" until a given date + hour (can be negative). `hour` may be fractional, e.g. 15.5 for 3:30 PM. */
 export function hoursUntil(dateStr, hour) {
   const now = studioNow();

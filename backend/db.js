@@ -172,6 +172,35 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_proofs_ocr_ref ON payment_proofs(ocr_ref) WHERE ocr_ref != '';
 `);
 
+// Customer reschedule requests. The booking keeps its own slot until staff approve; while a request is pending and
+// expires_at is still in the future, the requested slot is held (see busyForDate in lib/scheduling.js). Rows are never
+// deleted: a decided request keeps its status as history.
+//   status:     pending | approved | declined | withdrawn | expired | superseded
+//   expires_at, decided_at, created_at: UTC ISO instants (same format as bookings.hold_expires_at)
+db.exec(`
+  CREATE TABLE IF NOT EXISTS reschedule_requests (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    booking_id    INTEGER NOT NULL REFERENCES bookings(id),
+    room_id       INTEGER NOT NULL REFERENCES rooms(id),
+    date          TEXT NOT NULL,
+    start_hour    INTEGER NOT NULL,
+    start_minute  INTEGER NOT NULL DEFAULT 0,
+    paid_hours    INTEGER NOT NULL,
+    free_hours    INTEGER NOT NULL DEFAULT 0,
+    end_hour      INTEGER NOT NULL,
+    status        TEXT NOT NULL DEFAULT 'pending'
+                  CHECK (status IN ('pending', 'approved', 'declined', 'withdrawn', 'expired', 'superseded')),
+    expires_at    TEXT NOT NULL,
+    staff_note    TEXT NOT NULL DEFAULT '',
+    decided_by    TEXT NOT NULL DEFAULT '',
+    decided_at    TEXT,
+    created_at    TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_reschedule_date_room ON reschedule_requests(date, room_id, status);
+  CREATE INDEX IF NOT EXISTS idx_reschedule_booking ON reschedule_requests(booking_id);
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_reschedule_one_pending ON reschedule_requests(booking_id) WHERE status = 'pending';
+`);
+
 // ---------- Settings ----------
 
 export const DEFAULT_SETTINGS = {
@@ -183,6 +212,7 @@ export const DEFAULT_SETTINGS = {
   max_days_ahead: 60,
   buffer_minutes: 30,        // cleaning gap kept after every booking (0, 30, 60, 90 or 120)
   cancel_cutoff_hours: 48,   // customers can cancel or reschedule online until this many hours before (the studio policy)
+  reschedule_hold_hours: 24, // a customer's reschedule request holds the new slot this long (1-72) while staff decide. Admin only
   auto_confirm: false,       // false = new online bookings wait for admin approval
   promo_enabled: true,
   promo_buy_hours: 2,
@@ -191,6 +221,7 @@ export const DEFAULT_SETTINGS = {
   gcash_hold_minutes: 30,    // a pending GCash booking holds its slot this long while no screenshot is uploaded
   receipt_retention_days: 60, // payment screenshots are deleted this long after the booking date
   closed_weekdays: [],       // 0 = Sunday ... 6 = Saturday
+  show_faq: true,            // false = the public site hides the FAQ section (the saved FAQ text is kept)
   // Emails to the studio inbox. Admin only: never add these to PUBLIC_SETTING_KEYS.
   notify_email: '',              // where staff emails go; '' = the SMTP_USER address
   notify_new_booking: true,      // a customer booked on the website
@@ -201,17 +232,17 @@ export const DEFAULT_SETTINGS = {
 const insertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
 for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) insertSetting.run(k, JSON.stringify(v));
 
-// One-time reset so a studio that saved the old values (24-hour cutoff, 1-hour lead time) moves to the new defaults.
-// A marker row makes it run once; after that, values saved in Admin → Settings are left alone.
+// One-time move for a studio that still has the OLD saved values (24-hour cutoff, 1-hour lead time) to the new defaults
+// (48 and 0). Any other saved value (something the owner chose on purpose) is left alone. A marker row makes it run once,
+// and the check plus the writes share one immediate transaction so two starting processes cannot both run it.
 const DEFAULTS_RESET_KEY = 'defaults_reset_48h_lead0';
-if (!db.prepare('SELECT 1 FROM settings WHERE key = ?').get(DEFAULTS_RESET_KEY)) {
-  const setValue = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
-  db.transaction(() => {
-    setValue.run('cancel_cutoff_hours', JSON.stringify(DEFAULT_SETTINGS.cancel_cutoff_hours));
-    setValue.run('lead_time_hours', JSON.stringify(DEFAULT_SETTINGS.lead_time_hours));
-    setValue.run(DEFAULTS_RESET_KEY, JSON.stringify(true));
-  })();
-}
+db.transaction(() => {
+  if (db.prepare('SELECT 1 FROM settings WHERE key = ?').get(DEFAULTS_RESET_KEY)) return;
+  const move = db.prepare('UPDATE settings SET value = ? WHERE key = ? AND value = ?');
+  move.run(JSON.stringify(DEFAULT_SETTINGS.cancel_cutoff_hours), 'cancel_cutoff_hours', '24');
+  move.run(JSON.stringify(DEFAULT_SETTINGS.lead_time_hours), 'lead_time_hours', '1');
+  db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').run(DEFAULTS_RESET_KEY, JSON.stringify(true));
+}).immediate();
 
 export function getSettings() {
   const rows = db.prepare('SELECT key, value FROM settings').all();

@@ -5,22 +5,36 @@ A rehearsal studio website with online booking and a staff admin. Not Shopify �
 ## What's included
 
 **Public site**
-- Home: the promo ("Book 2 hours, get the next hour free", from the Settings) right under the Home heading, then a booking card (pick a room and hours, pick a day on the month calendar, pick a start time, Book now), then a live schedule for the day styled like a DAW (each room is a track, each booking is a clip, the red line is now). Tap an open slot on the board to jump straight into booking.
+- Home: the promo ("Book 2 hours, get the next hour free", from the Settings) right under the Home heading, then a booking card (pick a room and hours, pick a day on the month calendar, select a preferred time, Book now), then a live schedule for the day styled like a DAW (each room is a track, each booking is a clip, the red line is now). Tap an open slot on the board to jump straight into booking.
 - The animated "How to book" guide and the "DMG Studio" title on top of the booking card are **hidden for now** (`SHOW_HOW_TO_GUIDE` and `SHOW_BOOKING_CARD_HEADER` in `frontend/src/config/site.js`; set to `true` and run `npm run build` to bring them back).
 - Rooms and rates, gallery, house rules, FAQ, map and contact. The contact details, gallery photos, FAQ, house rules and the site-wide text can be changed by the owner in admin (**Studio page**).
 - Booking flow: room → date → number of hours → start time → details → review. The **email is required** for online bookings (payment updates are sent there). The free hour promo is applied automatically when it fits.
 - Payment: **pay 50% or 100% by GCash** when booking (the button reads "Book for ₱…"). Before the QR, the customer sees the **cancellation and rescheduling policy** in a pop-up and has to agree. The GCash page then shows a QR with the exact amount, a hold countdown and an upload for a screenshot of the receipt. "Pay at the studio" is **hidden on the booking page for now** (`PAY_AT_STUDIO` in `site.js`; the server still accepts it and staff can still enter such bookings). See [GCash payments](#gcash-payments).
 - Booking code and "Add to calendar" (.ics) after booking.
-- **My booking** (`/check`): view, reschedule or cancel with the booking code and mobile number (subject to the cancellation cutoff), and see where a GCash payment stands (waiting for the studio, confirmed, not received yet, paid). A GCash booking with a screenshot sent or the payment received cannot be cancelled online; the page tells the customer to message the studio.
+- **My booking** (`/check`): view, cancel, or **ask to change the date or time** with the booking code and mobile number (subject to the cancellation cutoff). A change is a **request**: the booking stays at its current time until the studio approves, the new time is held for the customer meanwhile, and the customer can withdraw the request. The page shows "Change requested", then the result (approved, declined or expired, with the studio's note). See [Reschedule requests](#reschedule-requests). The page also shows where a GCash payment stands (waiting for the studio, confirmed, not received yet, paid). A GCash booking with a screenshot sent or the payment received cannot be cancelled online; the page tells the customer to message the studio.
 
 **Admin** (`/admin`, password set in `.env`)
-- **Today**: stats, bookings awaiting approval (with a quick Confirm), today's schedule and upcoming bookings. A toast appears when a new online booking comes in.
-- **Bookings**: search (name, band, code, mobile), filter by status (including **expired**), room or date, and a detail dialog: confirm, decline, done, no-show, reopen, move to another time or room, staff notes. A GCash booking shows its payment and links to GCash payments instead of a plain Confirm button.
+- **Today**: stats, **Change requests** (customers asking to move a booking, with Approve and Decline), bookings awaiting approval (with a quick Confirm), today's schedule and upcoming bookings. A toast appears when a new online booking or change request comes in.
+- **Bookings**: search (name, band, code, mobile), filter by status (including **expired**), room or date, and a detail dialog: confirm, decline, done, no-show, reopen, move to another time or room, staff notes. A booking with a waiting change request shows a "Change requested" tag and Approve / Decline buttons. The sidebar badge counts bookings awaiting approval plus change requests. A GCash booking shows its payment and links to GCash payments instead of a plain Confirm button.
 - **GCash payments**: every GCash booking with its screenshots (tap to enlarge) and history. See [GCash payments](#gcash-payments).
 - **Schedule**: any day; tap an open slot to add a walk-in (the email is optional for bookings staff enter); **Block time** for repairs or private events. Back-to-back bookings with less cleaning time than the setting are flagged with "Not enough cleaning time".
 - **Rooms**: rate, capacity, gear list, schedule colour, show or hide on the website.
-- **Settings**: opening hours, closed days, min/max hours, lead time, how far ahead people can book, cleaning time after each booking, **Online cancellation and rescheduling close** (hours before the start; default 48), auto-confirm, free hour promo, the online GCash section (on/off, the studio QR, how long a slot is held, how long receipts are kept), and **Email notifications** (where studio alerts go, which ones to send, Send test email). See [Emails](#emails).
-- **Studio page** (`/admin/content`, linked from Settings and the sidebar on desktop): address, landmark, map search, phone, email, Messenger and social links, the "Inside the studio" gallery photos, the **FAQ**, the **house rules** and all other **site text** (headings, buttons, short lines). The FAQ, house rules and site text each have their own Save and Reset to default.
+- **Settings**: opening hours, closed days, min/max hours, lead time, how far ahead people can book, cleaning time after each booking, **Online cancellation and rescheduling close** (hours before the start; default 48), **Hold a requested time for** (hours; default 24, 1 to 72), auto-confirm, free hour promo, the online GCash section (on/off, the studio QR, how long a slot is held, how long receipts are kept), and **Email notifications** (where studio alerts go, which ones to send, Send test email). See [Emails](#emails).
+- **Studio page** (`/admin/content`, linked from Settings and the sidebar on desktop): address, landmark, map search, phone, email, Messenger and social links, the "Inside the studio" gallery photos, the **FAQ**, the **house rules** and all other **site text** (headings, buttons, short lines). The FAQ, house rules and site text each have their own Save and Reset to default. The **Show FAQ on the website** switch at the top of the FAQ hides the whole FAQ from the Home page (your questions are kept) and saves right away.
+
+## Reschedule requests
+
+Kapag pinindot ng customer ang **Change date or time** sa My booking, **request** lang iyon. Hindi gumagalaw ang booking hanggang aprubahan mo.
+
+- **Saan lumalabas:** sa **Today** (seksyon na "Change requests"), sa **Bookings** (may "Change requested" na tag at Approve / Decline), at sa booking dialog. Nagpapadala rin ng email sa studio inbox (kasama sa switch na "customer changes" sa Settings).
+- **Approve:** lilipat ang booking sa hiniling na oras. Date, oras at libreng oras lang ang nagbabago; ang total, bayad at refund ay hindi ginagalaw. Pwede pa ring i-approve kahit lampas na sa cutoff ng customer. Kung kinuha na ang oras o nagsimula na, hindi papayag ang app; i-decline na lang.
+- **Decline:** nananatili ang booking sa dating oras at libre na ulit ang hiniling na oras.
+- **Note:** optional na maikling mensahe (hanggang 300 letra) sa Approve o Decline. Nakikita ito ng customer sa My booking; kasama rin ito sa email kapag Decline.
+- **Hold:** habang naghihintay, hawak ang hiniling na oras (hindi ito makukuha ng iba). Tumatagal ito ng **Hold a requested time for** (Admin → Settings, default 24 oras), pero hindi lalampas sa simula ng kasalukuyang booking o sa simula ng hiniling na oras.
+- **Kapag walang sagot:** pag lumipas ang hold, nagiging **expired** ang request, libre na ulit ang hiniling na oras, at nananatili ang booking sa dating oras. Naka-email ang customer.
+- **Ibang pagtatapos:** napo-free din ang oras kapag nag-withdraw ang customer, kapag na-cancel ang booking, o kapag ikaw mismo ang naglipat o nag-cancel ng booking sa admin.
+- **Staff moves ay instant pa rin:** kapag ikaw ang naglipat ng booking sa admin, walang request na kailangan. Kung may naghihintay na request sa booking na iyon, nagsasara ito.
+- **Kung may humahawak na request sa oras na gusto mong i-book o i-block,** sasabihin ng app kung aling booking code; i-decline muna ang request na iyon.
 
 ## Run it locally
 
@@ -265,13 +279,13 @@ Limits:
 
 There are two kinds of email, both sent from the same Gmail.
 
-**To customers.** Customers who gave an email get a message when their payment is confirmed, when it was not received, and when a hold expired. Customers without an email see the same updates under **My booking**.
+**To customers.** Customers who gave an email get a message when their payment is confirmed, when it was not received, when a hold expired, and when a change request is approved, declined or ran out. Customers without an email see the same updates under **My booking**.
 
 **To the studio.** The studio inbox gets one email each time a customer does something online:
 
 - **New bookings**: every booking made on the website, pay at the studio or GCash. Walk-ins that staff add in admin do not send one.
 - **GCash receipts to check**: each time a customer uploads a payment screenshot (one email per screenshot).
-- **Cancellations and changes**: when a customer cancels or moves a booking online. A moved booking shows the old and the new time.
+- **Cancellations and changes**: when a customer cancels a booking online, sends a change request (shows the current and the wanted time) or withdraws one.
 
 Each email has the booking code, status, customer name and phone, the studio, the date and time, the hours, the total and how it is paid. The screenshot itself is not attached; open it in admin. Nothing is sent for **Pay later**, for a hold that expired, or for anything staff do in admin.
 
@@ -299,13 +313,14 @@ If `SMTP_USER` or `SMTP_PASS` is empty, all emails are skipped and nothing else 
 - Changing the cleaning time does not move or cancel existing bookings. Back-to-back pairs that are now too close show up as a warning on the admin Schedule.
 - The server makes the final check inside a transaction, so double bookings can't happen even when two people book at once.
 - Mobile numbers are stored as `09XXXXXXXXX`; `+63`, spaces and dashes are accepted on input.
-- **Cancel and reschedule online** close `cancel_cutoff_hours` before the start (Admin → Settings → "Online cancellation and rescheduling close", default 48). The same number is written into the policy pop-up and the cancellation line in the house rules, so what customers read is what the server enforces.
+- **Change requests** (see [Reschedule requests](#reschedule-requests)): a customer's request keeps the same room and paid hours and is checked like a new booking (opening hours, lead time, cleaning gap, no overlap). While it is pending and its hold has not run out, the requested time **counts as busy**, so nobody else can book it, and it shows as taken in the public availability and month calendar. The booking's current time stays held too. One pending request per booking. A GCash booking still waiting for its first screenshot **cannot send a request** (the customer must finish paying, or cancel and book again).
+- **Cancel and reschedule online** close `cancel_cutoff_hours` before the start (Admin → Settings → "Online cancellation and rescheduling close", default 48). The cutoff applies to **sending** a request (and to cancelling); staff can still approve a request after it. The same number is written into the policy pop-up and the cancellation line in the house rules, so what customers read is what the server enforces.
 - **Policy before the QR**: the server will not hand out the GCash QR unless the page says the customer agreed (`policyAccepted: true`; otherwise it answers `policy_required`). The first agreement per booking is written to the booking's history as `policy_accepted` with the hours shown. The pop-up text is in `frontend/src/config/policy.js`.
 - **Email**: required for bookings made on the website; optional when staff enter a booking in admin.
 
 ### Default settings
 
-A brand new database starts with the values in `DEFAULT_SETTINGS` in `backend/db.js`: open 10:00 to 22:00, minimum 2 hours, maximum 6 hours, lead time 0 hours, 60 days ahead, cleaning 30 minutes, cancel and reschedule cutoff 48 hours, auto-confirm off, promo on (2 hours, 1 free), GCash on (still needs a QR), hold 30 minutes, receipts kept 60 days, no closed days, all three studio email alerts on.
+A brand new database starts with the values in `DEFAULT_SETTINGS` in `backend/db.js`: open 10:00 to 22:00, minimum 2 hours, maximum 6 hours, lead time 0 hours, 60 days ahead, cleaning 30 minutes, cancel and reschedule cutoff 48 hours, a change request holds the new time for 24 hours, auto-confirm off, promo on (2 hours, 1 free), GCash on (still needs a QR), hold 30 minutes, receipts kept 60 days, no closed days, all three studio email alerts on.
 
 **Changing a default in the code does not change a studio that is already running.** Once a setting is stored in the database (the first start saves them all), the stored value wins. To change a live studio, use **Admin → Settings**. Edit `DEFAULT_SETTINGS` only for new installs and tests.
 
@@ -315,8 +330,8 @@ A brand new database starts with the values in `DEFAULT_SETTINGS` in `backend/db
 frontend/             Vite + React (site at :5173 in dev)
   src/
     config/           site.js (default studio content and the SHOW_* / PAY_AT_STUDIO flags), copy.js (editable site text and its defaults), policy.js (cancellation and rescheduling policy text)
-    pages/            Home, Book, PayBooking (GCash pay page), BookingDone, CheckBooking, admin/* (incl. Content.jsx and CopyEditors.jsx for the Studio page, GcashPayments.jsx)
-    components/       ScheduleBoard, Waveform, PaymentNote, PolicyDialog (policy pop-up before the QR), HowToBook, dialogs, form parts
+    pages/            Home, Book, PayBooking (GCash pay page), BookingDone, CheckBooking, admin/* (incl. Content.jsx and CopyEditors.jsx for the Studio page, GcashPayments.jsx, RescheduleRequests.jsx for the change requests)
+    components/       ScheduleBoard, Waveform, PaymentNote, PolicyDialog (policy pop-up before the QR), RescheduleDialog (the customer's "Change date or time"), HowToBook, dialogs, form parts
     lib/              receipt-reader.js (OCR in the browser), receipt-ocr.js (reads the reference and amount from text)
     styles/           base, board, site, booking, admin
   scripts/
@@ -326,10 +341,10 @@ backend/              Express API (:4000), serves frontend/dist in production
   index.js            Express app (API, /media photos, built site, hold and receipt cleanup timers)
   guard.js            startup check: refuses to start without --dev when the admin password is missing, default or short
   db.js               schema, default settings, contact details, gallery rows, GCash QR, seed rooms
-  routes/public.js    site data, availability, create/lookup/cancel booking, GCash QR, screenshot upload, release
-  routes/admin.js     login, overview, bookings, schedule, blocks, rooms, settings, GCash payments and QR, Studio page (contact, gallery, FAQ, house rules and site text via PUT /content/copy)
+  routes/public.js    site data, availability, create/lookup/cancel booking, change request and withdraw, GCash QR, screenshot upload, release
+  routes/admin.js     login, overview, bookings, change requests (approve / decline), schedule, blocks, rooms, settings, GCash payments and QR, Studio page (contact, gallery, FAQ, house rules and site text via PUT /content/copy)
   lib/                time zone, scheduling rules, auth tokens, validation, photo checks and upload folder,
-                      emv.js (QR with amount), payments.js (GCash states and receipt hints), receipts.js (private screenshots), mailer.js, throttle.js,
+                      emv.js (QR with amount), payments.js (GCash states and receipt hints, closing and expiring change requests), reschedule.js (customer change requests: create, withdraw, approve, decline, the admin list), receipts.js (private screenshots), mailer.js, throttle.js,
                       startup-checks.js (admin password and token secret rules, shared with check:env)
 deploy/               scripts for running the site
   check-env.mjs       npm run check:env (PASS / WARN / FAIL checklist)

@@ -8,7 +8,7 @@ import { useAvailability } from '../lib/useAvailability.js';
 import { startOptions } from '../lib/schedule.js';
 import { addDays, bookingEnd, bookingStart, dateLabel, hourLabel, hoursText, rangeLabel, splitStart } from '../lib/format.js';
 
-/** Move a booking to another date or start time. Room and paid hours stay the same. */
+/** Ask the studio for another date or start time. The booking keeps its current time until staff approve. */
 export function RescheduleDialog({ open, onOpenChange, booking, phone, settings, today, onMoved }) {
   const [date, setDate] = useState(booking.date);
   const [startHour, setStartHour] = useState(null);
@@ -44,7 +44,7 @@ export function RescheduleDialog({ open, onOpenChange, booking, phone, settings,
     try {
       const { startHour: h, startMinute: m } = splitStart(picked.hour);
       const r = await api.rescheduleBooking(booking.code, phone, date, h, m);
-      toast.success('Booking moved');
+      toast.success('Request sent. The studio will confirm.');
       onMoved(r.booking);
       onOpenChange(false);
     } catch (err) {
@@ -58,7 +58,7 @@ export function RescheduleDialog({ open, onOpenChange, booking, phone, settings,
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Pick a new time"
+      title="Request a new time"
       description={`${booking.room?.name}, ${hoursText(booking.paidHours)}. Now: ${dateLabel(booking.date)}, ${rangeLabel(bookingStart(booking), bookingEnd(booking))}`}
       footer={
         <>
@@ -66,7 +66,7 @@ export function RescheduleDialog({ open, onOpenChange, booking, phone, settings,
             Keep current time
           </button>
           <button type="button" className="btn btn-primary" disabled={!picked || saving} onClick={save}>
-            {saving ? 'Moving…' : 'Move booking'}
+            {saving ? 'Sending…' : 'Send request'}
           </button>
         </>
       }
@@ -74,7 +74,7 @@ export function RescheduleDialog({ open, onOpenChange, booking, phone, settings,
       <div className="resched-body">
         {settings.cancel_cutoff_hours !== undefined && (
           <p className="bk-note">
-            You can move this booking up to {settings.cancel_cutoff_hours} hours before it starts. After that, message the studio.
+            The studio will confirm your new time. Your current time stays until then. You can ask for a change up to {settings.cancel_cutoff_hours} hours before it starts. After that, message the studio.
           </p>
         )}
         <label className="field">

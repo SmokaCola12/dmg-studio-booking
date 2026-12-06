@@ -48,9 +48,9 @@ export function StatusBadge({ status }) {
   return <span className={clsx('badge', `badge-${status}`)}>{STATUS_LABELS[status] || status}</span>;
 }
 
-export function Switch({ checked, onChange, label, id }) {
+export function Switch({ checked, onChange, label, id, disabled }) {
   return (
-    <BaseSwitch.Root id={id} className="switch" checked={checked} onCheckedChange={onChange} aria-label={label}>
+    <BaseSwitch.Root id={id} className="switch" checked={checked} onCheckedChange={onChange} aria-label={label} disabled={disabled}>
       <BaseSwitch.Thumb className="switch-thumb" />
     </BaseSwitch.Root>
   );

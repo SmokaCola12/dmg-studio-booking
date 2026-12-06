@@ -268,16 +268,66 @@ export function sweepExpiredHolds() {
     for (const r of rows) {
       expire.run(r.id);
       logEvent(r.id, { actor: 'system', action: 'hold_expired' });
+      closePendingRequest(r.id, 'expired', { actor: 'system', note: 'the GCash hold ended' });
     }
     return rows;
   })();
 }
 
-/** Sweeps, then emails each customer whose hold ended (when they gave an email). Never throws. */
+// ---------- Reschedule requests: closing and expiry ----------
+// Creating, approving and declining live in lib/reschedule.js. These two are here because the hold sweep, cancels and
+// staff edits all need them, and lib/reschedule.js already imports this file.
+
+/** Time of a request as "2026-12-24 15:30", for audit notes. */
+export const requestSlotText = (r) => `${r.date} ${r.start_hour}:${r.start_minute === 30 ? '30' : '00'}`;
+
+/**
+ * Closes the pending reschedule request of a booking, if there is one, as `status` (withdrawn | superseded | expired)
+ * and writes a reschedule_<status> event. Call it inside the transaction that cancels, finishes or moves the booking.
+ * Returns the closed request row (as it was before), or null when nothing was pending.
+ */
+export function closePendingRequest(bookingId, status, { actor, staffName = '', note = '' }) {
+  const r = db.prepare("SELECT * FROM reschedule_requests WHERE booking_id = ? AND status = 'pending'").get(bookingId);
+  if (!r) return null;
+  db.prepare('UPDATE reschedule_requests SET status = ?, decided_by = ?, decided_at = ? WHERE id = ?').run(
+    status, cleanText(staffName, 40), nowIso(), r.id
+  );
+  logEvent(bookingId, { actor, staffName, action: `reschedule_${status}`, note: [requestSlotText(r), note].filter(Boolean).join(', ') });
+  return r;
+}
+
+/**
+ * Marks pending reschedule requests whose hold ran out as `expired` (their slot is already free: requestHoldWhere
+ * ignores them). Safe inside another transaction. Returns [{ request, booking }] for the rows it expired.
+ */
+export function sweepExpiredRequests() {
+  return db.transaction(() => {
+    const rows = db.prepare("SELECT * FROM reschedule_requests WHERE status = 'pending' AND expires_at <= ?").all(nowIso());
+    const out = [];
+    for (const r of rows) {
+      db.prepare("UPDATE reschedule_requests SET status = 'expired', decided_at = ? WHERE id = ? AND status = 'pending'").run(nowIso(), r.id);
+      logEvent(r.booking_id, { actor: 'system', action: 'reschedule_expired', note: requestSlotText(r) });
+      out.push({ request: r, booking: getBooking(r.booking_id) });
+    }
+    return out;
+  })();
+}
+
+/** Emails each customer whose reschedule request ran out (after the commit). */
+export function notifyExpiredRequests(items) {
+  for (const { request, booking } of items) {
+    if (booking?.email && ['pending', 'confirmed'].includes(booking.status)) {
+      void notify('rescheduleExpired', booking, { wantedWhen: describe(request).when });
+    }
+  }
+}
+
+/** Sweeps holds and reschedule requests, then emails each customer whose hold or request ended. Never throws. */
 export function sweepAndNotify() {
   try {
     const rows = sweepExpiredHolds();
     for (const r of rows) if (r.email) void notify('holdExpired', r);
+    notifyExpiredRequests(sweepExpiredRequests());
     return rows;
   } catch (err) {
     console.error(`[payments] sweep failed: ${err.code || err.message}`);
@@ -301,16 +351,21 @@ function describe(b) {
   return { room, when: `${day}, ${hm(b.start_hour, m)} to ${hm(b.end_hour, m)}` };
 }
 
+/** "Thu, Dec 24, 3:00 PM to 5:00 PM" for a booking or reschedule request row, as customer emails write it. */
+export const customerWhen = (row) => describe(row).when;
+
 function siteUrl() {
   const u = (process.env.PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
   return /^https?:\/\//i.test(u) ? u : '';
 }
 
 /**
- * Sends one payment email (template: confirmed | notReceived | holdExpired) and records the result in the audit trail.
- * Fire and forget: it never throws and never blocks the action that triggered it. No-op without an email address.
+ * Sends one customer email (template: confirmed | notReceived | holdExpired | rescheduleApproved | rescheduleDeclined |
+ * rescheduleExpired) and records the result in the audit trail. `extra` is merged into the template data (reschedule
+ * emails: oldWhen, wantedWhen, note). Fire and forget: it never throws and never blocks the action that triggered it.
+ * No-op without an email address or when mail is not set up.
  */
-export async function notify(template, b) {
+export async function notify(template, b, extra = {}) {
   if (!b.email || !mailer.enabled) return { skipped: true };
   try {
     const { room, when } = describe(b);
@@ -323,6 +378,7 @@ export async function notify(template, b) {
       balanceDue: balanceDue(b),
       holdMinutes: getSettings().gcash_hold_minutes,
       siteUrl: siteUrl(),
+      ...extra,
     });
     if (!result.skipped) {
       logEvent(b.id, { actor: 'system', action: result.sent ? 'email_sent' : 'email_failed', note: template });
@@ -378,9 +434,10 @@ function staffPayment(b) {
   return `${plan}, ${peso(b.paid_amount)} received${left > 0 ? `, ${peso(left)} balance at the studio` : ''}`;
 }
 
-function staffData(b, { kind, was, reupload, receipts } = {}) {
+function staffData(b, { kind, was, wanted, reupload, receipts } = {}) {
   const url = siteUrl();
   return {
+    wantedWhen: wanted ? staffWhen(wanted) : '',
     code: b.code,
     status: staffStatus(b),
     name: oneLine(b.customer_name),
@@ -420,7 +477,8 @@ export function mailStatus(s = getSettings()) {
  * Emails the studio inbox about something a customer did online (template: staffNewBooking | staffPaymentProof |
  * staffCustomerChange). Call it after the transaction committed, with `void`: it never throws, never blocks the
  * customer's request, and does nothing when the owner switched that email off, mail is not set up, or there is no
- * address to send to. `extra`: { kind: 'cancelled' | 'rescheduled', was: the row before the move, reupload }.
+ * address to send to. `extra`: { kind: 'cancelled' | 'rescheduled' | 'reschedule_requested' | 'reschedule_withdrawn',
+ * was: the row before the move, wanted: the reschedule request row, reupload }.
  */
 export async function notifyStaff(template, b, extra = {}) {
   try {
@@ -528,6 +586,7 @@ export function releaseHold(bookingId) {
     }
     db.prepare("UPDATE bookings SET status = 'cancelled', hold_expires_at = NULL, updated_at = datetime('now') WHERE id = ?").run(b.id);
     logEvent(b.id, { actor: 'customer', action: 'released' });
+    closePendingRequest(b.id, 'withdrawn', { actor: 'customer', note: 'the booking was released' });
     return { ok: true };
   })();
 }

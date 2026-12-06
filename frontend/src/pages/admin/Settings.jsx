@@ -72,7 +72,9 @@ export default function Settings() {
     setError('');
     setFieldErrors({});
     try {
-      const r = await adminApi.saveSettings(form);
+      // Send only what was changed here, so a stale page can't undo a setting edited elsewhere (e.g. "Show FAQ" on the Studio page).
+      const changed = Object.fromEntries(Object.entries(form).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(saved?.[k])));
+      const r = await adminApi.saveSettings(changed);
       setForm(r.settings);
       setSaved(r.settings);
       if (r.mail) setMail(r.mail);
@@ -187,6 +189,11 @@ export default function Settings() {
           <Field label="Online cancellation and rescheduling close" hint="Hours before the start time. The studio policy is 48.">
             {(p) => (
               <input {...p} className="input tnum" type="number" inputMode="numeric" min={0} value={form.cancel_cutoff_hours} onChange={num('cancel_cutoff_hours')} />
+            )}
+          </Field>
+          <Field label="Hold a requested time for (hours)" hint="When a customer asks to move their booking, the new time is held for them this long (1 to 72). If you don't answer by then, the request expires and they keep their current time.">
+            {(p) => (
+              <input {...p} className="input tnum" type="number" inputMode="numeric" min={1} max={72} value={form.reschedule_hold_hours ?? ''} onChange={num('reschedule_hold_hours')} />
             )}
           </Field>
           <Field label="Cleaning time after each booking" hint="The studio stays free after every booking so staff can clean and set up. Customers can't book into it; staff can.">

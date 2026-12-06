@@ -12,6 +12,7 @@ import { BookingRow } from './BookingRow.jsx';
 import { BookingDialog } from './BookingDialog.jsx';
 import { NewBookingDialog } from './EntryDialogs.jsx';
 import { gcashLink, needsPaymentCheck } from './payment-shared.jsx';
+import { RescheduleDecisionDialog, RescheduleRequestsSection } from './RescheduleRequests.jsx';
 
 export function boardItems(day) {
   const items = {};
@@ -90,6 +91,7 @@ export default function Overview() {
   const [newDefaults, setNewDefaults] = useState(null);
   const [newOpen, setNewOpen] = useState(false);
   const [confirming, setConfirming] = useState(null);
+  const [decision, setDecision] = useState(null); // { request, mode }
 
   const items = useMemo(() => (day.data ? boardItems(day.data) : {}), [day.data]);
   const dayWaiting = day.data ? day.data.bookings.filter((b) => b.status === 'pending') : [];
@@ -134,6 +136,10 @@ export default function Overview() {
           <Plus /> New booking
         </button>
       </PageHead>
+
+      {d?.rescheduleCount > 0 && (
+        <RescheduleRequestsSection requests={d.rescheduleRequests} onDecide={(request, mode) => setDecision({ request, mode })} />
+      )}
 
       <dl className="stats">
         <div>
@@ -283,6 +289,7 @@ export default function Overview() {
         )}
       </section>
 
+      <RescheduleDecisionDialog target={decision} onClose={() => setDecision(null)} />
       <BookingDialog booking={open} open={dialogOpen} onOpenChange={setDialogOpen} />
       <NewBookingDialog open={newOpen} onOpenChange={setNewOpen} defaults={newDefaults} />
     </div>

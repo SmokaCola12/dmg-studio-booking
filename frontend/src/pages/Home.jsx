@@ -45,6 +45,7 @@ export default function Home() {
 
   const settings = siteData?.settings;
   const rooms = siteData?.rooms || [];
+  const showFaq = settings ? settings.show_faq !== false : false; // hidden until the site data says otherwise, so it never flashes
 
   // The tour no longer opens by itself on Home; "How to book" on the board still opens it.
   const [tourOpen, setTourOpen] = useState(false);
@@ -223,7 +224,7 @@ export default function Home() {
       </section>
 
       <section className="section" aria-labelledby="rules-title">
-        <div className="wrap two-col">
+        <div className={showFaq ? 'wrap two-col' : 'wrap two-col two-col--one'}>
           <div>
             <h2 id="rules-title" className="section-title">{t['home.rulesTitle']}</h2>
             <ul className="rules">
@@ -232,22 +233,24 @@ export default function Home() {
               ))}
               {settings && (
                 <li>
-                  You may cancel or reschedule your booking online up to {settings.cancel_cutoff_hours} hours before your scheduled session using your booking code and registered mobile number.
+                  You may cancel your booking online, or send a request to reschedule, up to {settings.cancel_cutoff_hours} hours before your scheduled session using your booking code and registered mobile number. A reschedule is confirmed by the studio; your current time stays until then.
                 </li>
               )}
             </ul>
           </div>
-          <div>
-            <h2 className="section-title">{t['home.faqTitle']}</h2>
-            <div className="faq">
-              {faqs.map((f, i) => (
-                <details key={i}>
-                  <summary>{f.q}</summary>
-                  <p>{f.a}</p>
-                </details>
-              ))}
+          {showFaq && (
+            <div>
+              <h2 className="section-title">{t['home.faqTitle']}</h2>
+              <div className="faq">
+                {faqs.map((f, i) => (
+                  <details key={i}>
+                    <summary>{f.q}</summary>
+                    <p>{f.a}</p>
+                  </details>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
 

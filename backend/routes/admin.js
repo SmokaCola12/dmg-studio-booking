@@ -8,11 +8,15 @@ import { GALLERY_DIR, MAX_UPLOAD_BYTES, MAX_PHOTOS, imageExtension, galleryPath 
 import { checkPassword, issueToken, requireAdmin, loginThrottle } from '../lib/auth.js';
 import { studioNow, isValidDate, addDays, weekday } from '../lib/time.js';
 import { planBooking, planErrorBody, roomBusy, overlaps, isValidMonth, BUFFER_CHOICES } from '../lib/scheduling.js';
-import { normalizePhone, cleanText, isEmail, bookingCode, toInt, toStartMinute } from '../lib/validate.js';
+import { normalizePhone, cleanText, cleanLine, isEmail, bookingCode, toInt, toStartMinute } from '../lib/validate.js';
 import {
   paymentView, receiptChecks, listProofs, listEvents, logEvent, sweepAndNotify, confirmDeposit, markNotReceived, recordBalance, recordRefund, notify, willEmail,
-  getMailer, staffRecipient, mailStatus, sendTestEmail,
+  getMailer, staffRecipient, mailStatus, sendTestEmail, closePendingRequest, notifyExpiredRequests, customerWhen,
 } from '../lib/payments.js';
+import {
+  REQUEST_STATUSES, adminRequestView, pendingRequestsFor, approveRequest, declineRequest, noteInput, requestItem, listRequests,
+  pendingRequestCount,
+} from '../lib/reschedule.js';
 import { testEmailLimiter } from '../lib/throttle.js';
 import { RECEIPT_TYPES, MAX_RECEIPT_BYTES, receiptType, saveReceipt, receiptPath, removeReceipt } from '../lib/receipts.js';
 import { validateStaticQr, withAmount, pesoText, maskSummary } from '../lib/emv.js';
@@ -35,7 +39,9 @@ router.use((req, res, next) => {
   next();
 });
 
-function adminBooking(b, receiptCheck) {
+/** `request`: the booking's live pending reschedule request row, null for none, undefined to look it up. */
+function adminBooking(b, receiptCheck, request) {
+  const pending = request === undefined ? pendingRequestsFor([b.id]).get(b.id) : request;
   return {
     id: b.id,
     code: b.code,
@@ -62,6 +68,7 @@ function adminBooking(b, receiptCheck) {
     source: b.source,
     adminNotes: b.admin_notes,
     payment: paymentView(b, { admin: true, receiptCheck }),
+    rescheduleRequest: adminRequestView(pending || null),
     createdAt: b.created_at,
     updatedAt: b.updated_at,
   };
@@ -77,7 +84,23 @@ const getBooking = (id) => db.prepare(`${BOOKING_SELECT} WHERE b.id = ?`).get(id
 /** adminBooking for a list, with the receipt checks looked up once for the whole list. */
 function adminBookings(rows) {
   const checks = receiptChecks(rows);
-  return rows.map((r) => adminBooking(r, checks.get(r.id)));
+  const requests = pendingRequestsFor(rows.map((r) => r.id));
+  return rows.map((r) => adminBooking(r, checks.get(r.id), requests.get(r.id) || null));
+}
+
+/**
+ * 409 body for a failed staff plan. When the only thing in the way is a slot held by a customer's reschedule request,
+ * the message names that request so staff know to decline it first.
+ */
+function staffPlanError(plan) {
+  if (!plan.heldBy) return planErrorBody(plan);
+  const code = db.prepare('SELECT code FROM bookings WHERE id = ?').get(plan.heldBy.bookingId)?.code || 'another booking';
+  return {
+    error: `That time is held by a reschedule request from ${code}. Decline that request first, then try again.`,
+    code: 'reschedule_hold',
+    requestId: plan.heldBy.requestId,
+    bookingCode: code,
+  };
 }
 
 function monthEnd(dateStr) {
@@ -122,7 +145,8 @@ router.get('/overview', (req, res) => {
   // One receipt check for the three lists together (a booking can be in more than one of them).
   const byId = new Map([...todayRows, ...pendingRows, ...upcomingRows].map((r) => [r.id, r]));
   const checks = receiptChecks([...byId.values()]);
-  const view = (rows) => rows.map((r) => adminBooking(r, checks.get(r.id)));
+  const requests = pendingRequestsFor([...byId.keys()]);
+  const view = (rows) => rows.map((r) => adminBooking(r, checks.get(r.id), requests.get(r.id) || null));
 
   res.json({
     now,
@@ -133,6 +157,9 @@ router.get('/overview', (req, res) => {
     week: { from: weekStart, to: weekEnd, ...revenue(weekStart, weekEnd) },
     month: { from: monthStart, to: monthEnd(today), ...revenue(monthStart, monthEnd(today)) },
     upcoming: view(upcomingRows),
+    // Customer reschedule requests waiting for a decision, the one whose hold ends first at the top.
+    rescheduleRequests: listRequests({ status: 'pending', limit: 20 }),
+    rescheduleCount: pendingRequestCount(),
   });
 });
 
@@ -194,7 +221,7 @@ router.post('/bookings', (req, res) => {
   const b = req.body || {};
   const startMinute = toStartMinute(b.startMinute);
   if (Number.isNaN(startMinute)) return res.status(400).json({ error: 'Start times are on the hour or half hour.' });
-  const name = cleanText(b.name, 80);
+  const name = cleanLine(b.name, 80);
   const phone = b.phone ? normalizePhone(b.phone) : '';
   const email = cleanText(b.email, 120);
   if (!name) return res.status(400).json({ error: 'Enter a name for this booking.' });
@@ -225,7 +252,7 @@ router.post('/bookings', (req, res) => {
       )
       .run(
         code, plan.room.id, b.date, plan.startHour, plan.startMinute, plan.paidHours, plan.freeHours, plan.endHour,
-        name, cleanText(b.bandName, 80), phone || '', email, Math.max(toInt(b.headcount) || 1, 1),
+        name, cleanLine(b.bandName, 80), phone || '', email, Math.max(toInt(b.headcount) || 1, 1),
         cleanText(b.notes, 500), b.paymentMethod === 'gcash' ? 'gcash' : 'pay_at_studio',
         cleanText(b.paymentRef, 40), plan.hourlyRate, plan.total, cleanText(b.adminNotes, 500),
         refDigits(cleanText(b.paymentRef, 40))
@@ -233,7 +260,7 @@ router.post('/bookings', (req, res) => {
     return { ok: true, id: info.lastInsertRowid, bufferWarning: plan.bufferWarning };
   });
   const result = create();
-  if (!result.ok) return res.status(409).json(planErrorBody(result));
+  if (!result.ok) return res.status(409).json(staffPlanError(result));
   res.status(201).json({ booking: adminBooking(getBooking(result.id)), bufferWarning: result.bufferWarning });
 });
 
@@ -299,7 +326,7 @@ router.patch('/bookings/:id', (req, res) => {
         ignoreLeadTime: true,
         overrideBuffer: body.overrideBuffer === true,
       });
-      if (!plan.ok) return { ok: false, status: 409, body: planErrorBody(plan) };
+      if (!plan.ok) return { ok: false, status: 409, body: staffPlanError(plan) };
       bufferWarning = plan.bufferWarning;
       Object.assign(next, {
         room_id: plan.room.id,
@@ -341,6 +368,16 @@ router.patch('/bookings/:id', (req, res) => {
       next.hold_expires_at ?? null, next.refund_status || '', id
     );
 
+    // Staff edits stay instant. A pending reschedule request no longer makes sense once staff cancel or finish the
+    // booking, or move it themselves (room, date, start or hours), so it is closed as superseded in this transaction.
+    const slotChanged = ['room_id', 'date', 'start_hour', 'start_minute', 'paid_hours'].some(
+      (k) => (next[k] || 0) !== (current[k] || 0)
+    );
+    if (slotChanged || !HOLDING.includes(next.status)) {
+      const why = !HOLDING.includes(next.status) ? `booking ${next.status.replace('_', ' ')} by staff` : 'booking moved by staff';
+      closePendingRequest(id, 'superseded', { actor: 'staff', staffName: cleanText(body.staffName, 40), note: why });
+    }
+
     if (current.payment_plan) {
       const staffName = cleanText(body.staffName, 40);
       if (next.status !== current.status) {
@@ -361,6 +398,38 @@ router.patch('/bookings/:id', (req, res) => {
   if (!result.ok) return res.status(result.status).json(result.body || { error: result.error });
   res.json({ booking: adminBooking(getBooking(id)), bufferWarning: result.bufferWarning });
 });
+
+// ---------- Customer reschedule requests ----------
+
+// ?status=pending (default) | approved | declined | withdrawn | expired | superseded | all
+router.get('/reschedule-requests', (req, res) => {
+  const status = req.query.status === undefined || req.query.status === '' ? 'pending' : String(req.query.status);
+  if (status !== 'all' && !REQUEST_STATUSES.includes(status)) return res.status(400).json({ error: 'Unknown status.' });
+  const limit = Math.min(Math.max(toInt(req.query.limit) || 100, 1), 200);
+  res.json({ requests: listRequests({ status, limit }) });
+});
+
+/** POST /reschedule-requests/:id/approve and /decline. Body: { staffName?, note? }. Answers { request, booking }. */
+function decideRequest(approve) {
+  return (req, res) => {
+    const id = toInt(req.params.id);
+    const body = req.body || {};
+    const note = noteInput(body.note);
+    if (note.error) return res.status(400).json({ error: note.error });
+    const staffName = cleanText(body.staffName, 40);
+    const result = (approve ? approveRequest : declineRequest)(id, { staffName, note: note.value });
+    // Requests the decision's own sweep ran out (committed even when the decision is refused) still get their email.
+    notifyExpiredRequests(result.expired || []);
+    if (!result.ok) return res.status(result.status).json(result.body);
+    const booking = getBooking(result.request.booking_id);
+    if (approve) void notify('rescheduleApproved', booking, { oldWhen: customerWhen(result.was) });
+    else void notify('rescheduleDeclined', booking, { wantedWhen: customerWhen(result.request), note: note.value });
+    res.json({ request: requestItem(id), booking: adminBooking(booking) });
+  };
+}
+
+router.post('/reschedule-requests/:id/approve', decideRequest(true));
+router.post('/reschedule-requests/:id/decline', decideRequest(false));
 
 // ---------- Day schedule & blocks ----------
 
@@ -437,8 +506,8 @@ router.post('/blocks', (req, res) => {
   const create = db.transaction(() => {
     const rooms = roomId === null ? db.prepare('SELECT id FROM rooms WHERE active = 1').all() : [{ id: roomId }];
     for (const r of rooms) {
-      const busy = roomBusy(r.id, b.date).filter((x) => x.kind === 'booking');
-      if (overlaps(busy, start * 60, end * 60)) return { ok: false };
+      const clashing = roomBusy(r.id, b.date).filter((x) => x.kind === 'booking' && overlaps([x], start * 60, end * 60));
+      if (clashing.length) return { ok: false, held: clashing.every((x) => x.requestId) ? clashing[0] : null };
     }
     const info = db
       .prepare('INSERT INTO blocks (room_id, date, start_hour, end_hour, reason) VALUES (?, ?, ?, ?, ?)')
@@ -446,6 +515,9 @@ router.post('/blocks', (req, res) => {
     return { ok: true, id: info.lastInsertRowid };
   });
   const result = create();
+  if (!result.ok && result.held) {
+    return res.status(409).json(staffPlanError({ heldBy: { requestId: result.held.requestId, bookingId: result.held.id } }));
+  }
   if (!result.ok) {
     return res.status(409).json({ error: 'There is a booking in that time. Move or cancel it first, then block the time.' });
   }
@@ -549,6 +621,11 @@ router.put('/settings', (req, res) => {
           fields: { notify_email: 'Enter one email address like studio@gmail.com, or leave it blank to use the sending address.' },
         });
       }
+    } else if (key === 'show_faq') {
+      if (typeof input[key] !== 'boolean') {
+        return res.status(400).json({ error: 'Some details need fixing.', fields: { show_faq: 'Choose on or off.' } });
+      }
+      next[key] = input[key];
     } else if (typeof def === 'boolean') next[key] = !!input[key];
     else if (typeof def === 'number') next[key] = toInt(input[key]);
     else if (Array.isArray(def)) next[key] = Array.isArray(input[key]) ? input[key].map(toInt).filter((n) => n >= 0 && n <= 6) : def;
@@ -567,6 +644,9 @@ router.put('/settings', (req, res) => {
   }
   if (!Number.isInteger(merged.receipt_retention_days) || merged.receipt_retention_days < 7 || merged.receipt_retention_days > 365) {
     return res.status(400).json({ error: 'Keep payment screenshots for 7 to 365 days.' });
+  }
+  if (!Number.isInteger(merged.reschedule_hold_hours) || merged.reschedule_hold_hours < 1 || merged.reschedule_hold_hours > 72) {
+    return res.status(400).json({ error: 'A reschedule request can hold the new time for 1 to 72 hours.' });
   }
   if (merged.open_hour >= merged.close_hour || merged.close_hour > 24) {
     return res.status(400).json({ error: 'Closing time has to be after opening time.' });

@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { adminApi } from '../../lib/api.js';
 import { site, SHOW_HOW_TO_GUIDE } from '../../config/site.js';
 import { COPY_FIELDS, COPY_GROUPS, FAQ_LIMITS, RULE_LIMITS } from '../../config/copy.js';
-import { ConfirmDialog, Field } from '../../components/ui.jsx';
+import { ConfirmDialog, Field, Switch } from '../../components/ui.jsx';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -90,6 +90,63 @@ function SectionActions({ s, dirty, saveLabel, hasSaved, onSave }) {
   );
 }
 
+/** "Show FAQ on the website": saves on its own, right away. Independent of the question list's unsaved changes. */
+function FaqVisibility() {
+  const [shown, setShown] = useState(null); // null until the saved value has loaded
+  const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let live = true;
+    setLoadError('');
+    adminApi
+      .settings()
+      .then((r) => live && setShown(r.settings?.show_faq !== false))
+      .catch((e) => live && setLoadError(e.message));
+    return () => {
+      live = false;
+    };
+  }, [attempt]);
+
+  const toggle = async (next) => {
+    const prev = shown;
+    setShown(next); // optimistic
+    setBusy(true);
+    try {
+      const r = await adminApi.saveSettings({ show_faq: next });
+      if (typeof r?.settings?.show_faq === 'boolean') setShown(r.settings.show_faq);
+      toast.success(next ? 'FAQ is showing on the website' : 'FAQ is hidden from the website');
+    } catch (e) {
+      setShown(prev);
+      toast.error(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="cp-visibility">
+      <label className="switch-row">
+        <Switch checked={shown === true} onChange={toggle} label="Show FAQ on the website" disabled={shown === null || busy} />
+        <span>
+          <strong>Show FAQ on the website</strong>
+          <span className="a-hint cp-visibility-hint">
+            {loadError
+              ? `Couldn’t load this setting: ${loadError}`
+              : 'Your questions are kept when it’s hidden. Saves right away.'}
+          </span>
+        </span>
+      </label>
+      {loadError && (
+        <button type="button" className="btn btn-outline btn-sm" onClick={() => setAttempt((n) => n + 1)}>
+          Try again
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** FAQ items or house rules: a list you can add to, delete from and reorder. */
 function ListEditor({ kind, saved, onSaved }) {
   const isFaq = kind === 'faqs';
@@ -167,6 +224,7 @@ function ListEditor({ kind, saved, onSaved }) {
           <Plus /> {isFaq ? 'Add a question' : 'Add a rule'}
         </button>
       </div>
+      {isFaq && <FaqVisibility />}
       <p className="a-hint">
         {isFaq
           ? 'Shows under “Questions” on the home page, in this order. Plain text only.'

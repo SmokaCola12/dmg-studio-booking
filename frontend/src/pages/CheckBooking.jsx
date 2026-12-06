@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { AlertCircle, CalendarClock, CalendarPlus, Info, MessageCircle, QrCode } from 'lucide-react';
+import { AlertCircle, CalendarClock, CalendarPlus, CheckCircle2, Hourglass, Info, MessageCircle, QrCode } from 'lucide-react';
 import { RescheduleDialog } from '../components/RescheduleDialog.jsx';
 import { paymentStage } from '../components/PaymentNote.jsx';
 import { api } from '../lib/api.js';
 import { BookingTicket } from '../components/BookingTicket.jsx';
 import { ConfirmDialog, Field } from '../components/ui.jsx';
 import { downloadIcs } from '../lib/ics.js';
-import { bookingEnd, bookingStart, dateLabel, rangeLabel } from '../lib/format.js';
+import { bookingEnd, bookingStart, dateLabel, instantLabel, rangeLabel } from '../lib/format.js';
 import { useCopy, useSite, useStudioInfo } from '../lib/site-data.jsx';
 import { HowToBook, claimTour } from '../components/HowToBook.jsx';
 import { SHOW_HOW_TO_GUIDE } from '../config/site.js';
@@ -26,6 +26,8 @@ export default function CheckBooking() {
   const [loading, setLoading] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const [withdrawing, setWithdrawing] = useState(false);
 
   // First visit without a code in the link: show a short animated walkthrough.
   const [tourOpen, setTourOpen] = useState(false);
@@ -83,6 +85,22 @@ export default function CheckBooking() {
     }
   };
 
+  const withdraw = async () => {
+    setWithdrawing(true);
+    try {
+      const r = await api.withdrawReschedule(booking.code, phone);
+      setBooking(r.booking);
+      setWithdrawOpen(false);
+      toast.success('Request withdrawn. Your booking stays as it is.');
+    } catch (err) {
+      toast.error(err.message);
+      setWithdrawOpen(false);
+      refreshBooking();
+    } finally {
+      setWithdrawing(false);
+    }
+  };
+
   // Animated walkthrough for moving a booking; opens the first time the button is used.
   const [moveTourOpen, setMoveTourOpen] = useState(false);
   const [reschedOpen, setReschedOpen] = useState(false);
@@ -114,6 +132,9 @@ export default function CheckBooking() {
   const payStage = booking ? paymentStage(booking) : '';
   const paidOnline = ['deposit_received', 'paid', 'proof_submitted', 'not_received'].includes(payStage);
   const isActive = booking ? ['pending', 'confirmed'].includes(booking.status) : false;
+  const req = booking?.rescheduleRequest || null;
+  const reqPending = req?.status === 'pending';
+  const currentSlot = booking ? `${dateLabel(booking.date, { long: true })}, ${rangeLabel(bookingStart(booking), bookingEnd(booking))}` : '';
 
   return (
     <div className="page wrap narrow">
@@ -180,6 +201,34 @@ export default function CheckBooking() {
       {booking && (
         <>
           <BookingTicket booking={booking} serverTime={serverTime} onPaymentExpire={refreshBooking} />
+          {reqPending && (
+            <section className="change-card" aria-labelledby="change-title">
+              <h2 id="change-title" className="change-title">
+                <Hourglass aria-hidden="true" /> Change requested
+              </h2>
+              <p className="change-when tnum">
+                {dateLabel(req.date, { long: true })}, {rangeLabel(bookingStart(req), bookingEnd(req))}
+              </p>
+              <p className="change-line">Waiting for the studio. Your current time stays until they confirm.</p>
+              {req.expiresAt && <p className="change-line">Held for you until {instantLabel(req.expiresAt)}.</p>}
+              {booking.canWithdrawRequest && (
+                <button type="button" className="btn btn-outline change-btn" onClick={() => setWithdrawOpen(true)}>
+                  Withdraw request
+                </button>
+              )}
+            </section>
+          )}
+          {req && ['approved', 'declined', 'expired'].includes(req.status) && (
+            <div className={`notice ${req.status === 'approved' ? 'notice-ok' : ''}`} style={{ marginTop: 16 }} role="status">
+              {req.status === 'approved' ? <CheckCircle2 /> : <Info />}
+              <span>
+                {req.status === 'approved' && 'Your booking was moved to the new time.'}
+                {req.status === 'declined' && `The studio could not move your booking. You keep ${currentSlot}.`}
+                {req.status === 'expired' && `Your request expired. You keep ${currentSlot}.`}
+                {req.staffNote && <span className="break"> Studio note: {req.staffNote}</span>}
+              </span>
+            </div>
+          )}
           <div className="done-actions">
             {booking.status === 'pending' && ['awaiting_proof', 'not_received'].includes(payStage) && (
               <Link className="btn btn-primary" to={`/booking/${booking.code}/pay`} state={{ booking, phone: booking.phone || phone, serverTime }}>
@@ -191,7 +240,7 @@ export default function CheckBooking() {
                 <CalendarPlus /> Add to calendar
               </button>
             )}
-            {(booking.canReschedule ?? booking.canCancel) && siteData && (
+            {!reqPending && (booking.canReschedule ?? booking.canCancel) && siteData && (
               <button type="button" className="btn btn-outline" onClick={startResched}>
                 <CalendarClock /> Change date or time
               </button>
@@ -223,10 +272,20 @@ export default function CheckBooking() {
             <div className="notice" style={{ marginTop: 16 }}>
               <Info />
               <span>
-                Changing or cancelling online closes {cutoff} hours before the start time. To change or cancel now, message the studio.
+                Requesting a change or cancelling online closes {cutoff} hours before the start time. To change or cancel now, message the studio.
               </span>
             </div>
           )}
+          <ConfirmDialog
+            open={withdrawOpen}
+            onOpenChange={setWithdrawOpen}
+            title="Withdraw this request?"
+            description={`Your booking stays on ${currentSlot}. The held new time opens up for other bands.`}
+            confirmLabel={withdrawing ? 'Withdrawing…' : 'Withdraw request'}
+            cancelLabel="Keep request"
+            onConfirm={withdraw}
+            busy={withdrawing}
+          />
           <HowToBook variant="resched" open={moveTourOpen} onOpenChange={onMoveTourChange} />
           {siteData && reschedOpen && (
             <RescheduleDialog

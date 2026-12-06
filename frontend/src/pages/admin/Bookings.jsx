@@ -8,6 +8,7 @@ import { LoadError, PageHead, useAdmin, useLoader } from './admin-shared.jsx';
 import { BookingRow } from './BookingRow.jsx';
 import { BookingDialog } from './BookingDialog.jsx';
 import { NewBookingDialog } from './EntryDialogs.jsx';
+import { RescheduleDecisionDialog, requestFromBooking } from './RescheduleRequests.jsx';
 
 const STATUS_FILTERS = [
   ['', 'All'],
@@ -39,6 +40,7 @@ export default function Bookings() {
   const [open, setOpen] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
+  const [decision, setDecision] = useState(null);
 
   const setParam = (k, v) => {
     const next = new URLSearchParams(params);
@@ -143,7 +145,24 @@ export default function Bookings() {
         <>
           <ul className={clsx('b-list', list.loading && 'is-refreshing')}>
             {data.bookings.map((b) => (
-              <BookingRow key={b.id} booking={b} today={today} onOpen={openBooking} />
+              <BookingRow
+                key={b.id}
+                booking={b}
+                today={today}
+                onOpen={openBooking}
+                action={
+                  b.rescheduleRequest?.status === 'pending' ? (
+                    <span className="b-row-decide">
+                      <button type="button" className="btn btn-dark btn-sm" onClick={() => setDecision({ request: requestFromBooking(b), mode: 'approve' })}>
+                        Approve
+                      </button>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setDecision({ request: requestFromBooking(b), mode: 'decline' })}>
+                        Decline
+                      </button>
+                    </span>
+                  ) : undefined
+                }
+              />
             ))}
           </ul>
           {data.total > data.bookings.length && (
@@ -156,6 +175,7 @@ export default function Bookings() {
         </>
       )}
 
+      <RescheduleDecisionDialog target={decision} onClose={() => setDecision(null)} />
       <BookingDialog booking={open} open={dialogOpen} onOpenChange={setDialogOpen} />
       <NewBookingDialog
         open={newOpen}

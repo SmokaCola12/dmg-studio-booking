@@ -7,9 +7,14 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 ## [Unreleased]
 
 ### Added
+- "Change date or time" on My booking is now a request the studio approves or declines: the booking keeps its time, the new time is held (new setting `reschedule_hold_hours`, 1 to 72, default 24), the customer can withdraw, and staff get a "Change requests" list with Approve and Decline plus emails to both sides. New `POST /api/bookings/reschedule/withdraw` and `GET /api/admin/reschedule-requests` with `.../:id/approve` and `/decline`; `POST /api/bookings/reschedule` now creates a pending request; see `docs/API.md`.
+- New studio setting `show_faq` (default on) lets the owner hide the FAQ section on the public site from the admin page; the saved FAQ text is kept. It is returned in `settings` from `GET /api/site` and saved with `PUT /api/admin/settings` (must be `true` or `false`, else `400` with a `show_faq` field error); see `docs/API.md`.
 - Before the GCash QR appears, customers now get a pop-up with the Schedule Cancellation Policy and the Rescheduling Policy and must tick "I have read and agree" to continue (or go Back). The number of hours in the text is the "Online cancellation and rescheduling close" setting, so it always matches the rule the server enforces (set it to 48 in Admin → Settings for the 48 hour policy). The server also refuses the QR unless the page sends `policyAccepted: true` (`409`, `code: "policy_required"`), and records one `policy_accepted` entry per booking in the GCash audit trail (shown to staff as "Agreed to the cancellation and rescheduling policy"). `POST /api/bookings/payment-qr` now needs `policyAccepted: true`; see `docs/API.md`.
 - The ten project agents in `.claude/agents/` are now tracked in git, so every machine gets the same team (the rest of `.claude/` stays local).
 - Admin → Studio page can now edit the FAQ (add, delete, reorder), the house rules and the site-wide text (home, header and footer, booking pages, how-to-book steps), each with its own Save and "Reset to default". Nothing changes on the public site until something is saved; anything left blank keeps the built-in wording. New `PUT /api/admin/content/copy`; `copy` is added to `GET /api/admin/content` and to `content` in `GET /api/site`.
+
+### Changed
+- Customer wording now says a change of date or time is a request the studio confirms (default FAQ answer, the house rule on Home, and the note on the review step); the booking keeps its current time until then.
 
 ### Removed
 - The sentence "Then, enter your booking details on the next page." under the home heading is gone.
@@ -38,7 +43,10 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 - Book page on phones: removed the large empty gap between the summary and the footer. The bottom bar now sticks while booking and rests above the footer at the end of the page.
 
 ### Changed
-- One-time reset on server start: a studio that had saved the old cutoff (24 hours) and lead time (1 hour) moves to the defaults, 48 hours and 0 hours, so the first slot today is the next :00 or :30. It runs once (marker setting `defaults_reset_48h_lead0`); later changes in Admin → Settings are kept.
+- A customer's name and band name are now kept on one line (line breaks and control characters become spaces), so the "Hi <name>," line in customer emails cannot be split into extra lines.
+- The Home link to My booking now reads "Need to reschedule? Click here" (was "Move your booking").
+- Booking page: "Pick a start time" now reads "Select a preferred time" (booking card, summary, bottom bar, day view and the server's error message), and the Evening group of start times begins at 6 PM (was 5 PM).
+- One-time reset on server start: a studio that had saved the old cutoff (24 hours) and lead time (1 hour) moves to the defaults, 48 hours and 0 hours, so the first slot today is the next :00 or :30. It runs once (marker setting `defaults_reset_48h_lead0`) and only touches those two old values; any other saved value, and later changes in Admin → Settings, are kept.
 - The cancellation and rescheduling cutoff now defaults to 48 hours (was 24) for a new database, matching the studio policy. A studio that already saved a value keeps it until it is changed in Admin → Settings, where the field is now called "Online cancellation and rescheduling close". The house rule on the home page and the note on the booking review step now say "cancel or reschedule".
 - The "Book 2 hours, get the next hour free" offer moved from a band below the schedule to a compact card right under the home heading, so customers see it before they pick a time.
 - Phone polish pass (checked at 375 px wide): every link and button in the header, footer and booking steps now has a full 44 px tap target (logo, "Visit", "Open in Maps", phone, email, Messenger, Facebook, "My booking", "Staff login", the step buttons) with a quick press fade; the red small text on dark ("Select Your Booking Duration", the chosen day) is a lighter red (about 6:1 contrast instead of 3.8:1, new `--accent-text`); the booking form asks the keyboard for capitals on names, a "Next" key and no autocorrect on the email.

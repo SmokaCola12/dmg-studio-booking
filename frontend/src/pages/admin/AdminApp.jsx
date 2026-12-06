@@ -59,9 +59,11 @@ export default function AdminApp() {
 function AdminShell({ onLogout }) {
   const [pendingCount, setPendingCount] = useState(0);
   const [paymentsWaiting, setPaymentsWaiting] = useState(0);
+  const [rescheduleCount, setRescheduleCount] = useState(0);
   const [version, setVersion] = useState(0); // bump to make pages reload after a change elsewhere
   const lastCount = useRef(null);
   const lastPayments = useRef(null);
+  const lastResched = useRef(null);
 
   const refreshPending = useCallback(() => {
     adminApi
@@ -84,6 +86,14 @@ function AdminShell({ onLogout }) {
         }
         lastPayments.current = waiting;
         setPaymentsWaiting(waiting);
+
+        const resched = d.rescheduleCount || 0;
+        if (lastResched.current !== null && resched > lastResched.current) {
+          toast('New change request', { description: 'Open Today or Bookings to approve or decline.' });
+          setVersion((v) => v + 1);
+        }
+        lastResched.current = resched;
+        setRescheduleCount(resched);
       })
       .catch(() => {});
   }, []);
@@ -106,7 +116,7 @@ function AdminShell({ onLogout }) {
   };
 
   return (
-    <AdminContext.Provider value={{ pendingCount, paymentsWaiting, changed, version }}>
+    <AdminContext.Provider value={{ pendingCount, paymentsWaiting, rescheduleCount, changed, version }}>
       <div className="admin">
         <aside className="a-side">
           <Link to="/admin" className="wordmark a-wordmark">
@@ -114,13 +124,13 @@ function AdminShell({ onLogout }) {
           </Link>
           <nav className="a-nav" aria-label="Admin">
             {NAV.map(({ to, label, icon: Icon, end, badge }) => {
-              const count = badge === 'pending' ? pendingCount : badge === 'payments' ? paymentsWaiting : 0;
+              const count = badge === 'pending' ? pendingCount + rescheduleCount : badge === 'payments' ? paymentsWaiting : 0;
               return (
                 <NavLink key={to} to={to} end={end} className="a-nav-link">
                   <Icon aria-hidden="true" />
                   <span>{label}</span>
                   {count > 0 && (
-                    <span className="a-count" aria-label={`${count} ${badge === 'payments' ? 'receipts to check' : 'waiting for approval'}`}>
+                    <span className="a-count" aria-label={`${count} ${badge === 'payments' ? 'receipts to check' : 'waiting for you'}`}>
                       {count}
                     </span>
                   )}
@@ -169,7 +179,7 @@ function AdminShell({ onLogout }) {
 
         <nav className="a-tabbar" aria-label="Admin">
           {NAV.filter((n) => !n.desktopOnly).map(({ to, label, short, icon: Icon, end, badge }) => {
-            const count = badge === 'pending' ? pendingCount : badge === 'payments' ? paymentsWaiting : 0;
+            const count = badge === 'pending' ? pendingCount + rescheduleCount : badge === 'payments' ? paymentsWaiting : 0;
             return (
               <NavLink key={to} to={to} end={end} className="a-tab">
                 <span className="a-tab-icon">

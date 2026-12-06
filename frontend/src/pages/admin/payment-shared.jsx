@@ -86,6 +86,7 @@ export function useProofImage(proofId) {
     let live = true;
     let created = '';
     setState({ url: '', error: false });
+    if (proofId == null) return undefined; // nothing to load (the viewer is closed)
     adminApi
       .proofImageUrl(proofId)
       .then((url) => {

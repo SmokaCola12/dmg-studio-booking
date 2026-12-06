@@ -69,7 +69,7 @@ function SimpleDay({ settings, rooms, openHour, closeHour, items, earliest, isPu
               {room.name}
             </h3>
             {rows.length === 0 ? (
-              <p className="simple-empty">{pickOnly ? 'Pick a start time above to see it here.' : 'Nothing open for the rest of the day.'}</p>
+              <p className="simple-empty">{pickOnly ? 'Select a preferred time above to see it here.' : 'Nothing open for the rest of the day.'}</p>
             ) : (
               <ul className="simple-rows">
                 {rows.map((row) => (

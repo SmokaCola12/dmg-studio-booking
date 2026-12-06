@@ -376,10 +376,13 @@ test('public views and server logs never carry the hints or the check', async ()
     qrRefused: (await srv.api('POST', '/bookings/payment-qr', creds)).text,
     qr: (await srv.api('POST', '/bookings/payment-qr', { ...freshCreds, policyAccepted: true })).text,
     reschedule: (await srv.api('POST', '/bookings/reschedule', { ...creds, date: freshDay(), startHour: 12 })).text,
+    lookupPending: (await srv.api('POST', '/bookings/lookup', creds)).text, // with a pending reschedule request
+    withdraw: (await srv.api('POST', '/bookings/reschedule/withdraw', creds)).text,
     lookupAfter: (await srv.api('POST', '/bookings/lookup', creds)).text,
     cancel: (await srv.api('POST', '/bookings/cancel', creds)).text,
     cancelFresh: (await srv.api('POST', '/bookings/cancel', freshCreds)).text,
   };
+  assert.match(surfaces.lookupPending, /"rescheduleRequest":\{"status":"pending"/, 'the reschedule request really was sent');
   for (const [name, text] of Object.entries(surfaces)) {
     assert.ok(!PRIVATE_KEYS.test(text), `${name} has no private keys: ${text.slice(0, 300)}`);
     assert.ok(!text.includes(ref), `${name} has no OCR ref`);

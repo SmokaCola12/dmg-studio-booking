@@ -20,6 +20,9 @@ function holdRules(d) {
   return `A GCash booking holds its slot for ${d.holdMinutes} minutes while we wait for your receipt screenshot. Once a screenshot is uploaded, the slot is held until the studio checks the payment.`;
 }
 
+/** Text on one line, so a note cannot fake extra lines in the email. */
+const oneLineText = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
+
 function bookingBlock(d) {
   return [`Booking code: ${d.code}`, `Studio: ${d.room}`, `When: ${d.when}`].join('\n');
 }
@@ -47,6 +50,52 @@ function staffBlock(d) {
 
 const staffFooter = (d, label) => (d.adminUrl ? ['', `${label}: ${d.adminUrl}`] : []);
 
+// Staff email about something a customer did online, by `kind`. 'rescheduled' is the old instant move, kept for
+// compatibility; customers now send a reschedule request instead.
+const CUSTOMER_CHANGES = {
+  reschedule_requested: (d) => ({
+    subject: `Reschedule request ${d.code} · wants ${d.wantedWhen}`,
+    text: [
+      'The customer asked to move this booking. Approve or decline the request on the admin page.',
+      'The booking keeps its current time until you approve, and the time they want is held for them meanwhile.',
+      '',
+      `Now: ${d.when}`,
+      `Wants: ${d.wantedWhen}`,
+      '',
+      staffBlock(d),
+      ...staffFooter(d, 'Open the admin page'),
+    ].join('\n'),
+  }),
+  reschedule_withdrawn: (d) => ({
+    subject: `Reschedule request ${d.code} withdrawn by customer`,
+    text: [
+      'The customer withdrew their reschedule request. The booking stays at its current time and the time they asked for is free again.',
+      '',
+      `Now: ${d.when}`,
+      `Had asked for: ${d.wantedWhen}`,
+      '',
+      staffBlock(d),
+      ...staffFooter(d, 'Open the admin page'),
+    ].join('\n'),
+  }),
+  rescheduled: (d) => ({
+    subject: `Booking ${d.code} rescheduled by customer · ${d.when}`,
+    text: [
+      'The customer moved this booking online.',
+      '',
+      `Was: ${d.oldWhen}`,
+      `Now: ${d.when}`,
+      '',
+      staffBlock(d),
+      ...staffFooter(d, 'Open the admin page'),
+    ].join('\n'),
+  }),
+  cancelled: (d) => ({
+    subject: `Booking ${d.code} cancelled by customer`,
+    text: ['The customer cancelled this booking online. The slot is free again.', '', staffBlock(d), ...staffFooter(d, 'Open the admin page')].join('\n'),
+  }),
+};
+
 export const TEMPLATES = {
   staffNewBooking: (d) => ({
     subject: `New booking ${d.code} · ${d.when} · ${d.room}`,
@@ -64,24 +113,7 @@ export const TEMPLATES = {
       ...staffFooter(d, 'Check the receipt'),
     ].join('\n'),
   }),
-  staffCustomerChange: (d) =>
-    d.kind === 'rescheduled'
-      ? {
-          subject: `Booking ${d.code} rescheduled by customer · ${d.when}`,
-          text: [
-            'The customer moved this booking online.',
-            '',
-            `Was: ${d.oldWhen}`,
-            `Now: ${d.when}`,
-            '',
-            staffBlock(d),
-            ...staffFooter(d, 'Open the admin page'),
-          ].join('\n'),
-        }
-      : {
-          subject: `Booking ${d.code} cancelled by customer`,
-          text: ['The customer cancelled this booking online. The slot is free again.', '', staffBlock(d), ...staffFooter(d, 'Open the admin page')].join('\n'),
-        },
+  staffCustomerChange: (d) => (CUSTOMER_CHANGES[d.kind] || CUSTOMER_CHANGES.cancelled)(d),
   test: (d) => ({
     subject: `${STUDIO}: test email`,
     text: [
@@ -132,6 +164,47 @@ export const TEMPLATES = {
       '',
       'If you already paid, please message the studio with your GCash receipt and we will sort it out. Otherwise you are welcome to book again on the website.',
       '',
+      lookupLine(d),
+    ].join('\n'),
+  }),
+  rescheduleApproved: (d) => ({
+    subject: `${STUDIO}: your booking ${d.code} was moved`,
+    text: [
+      `Hi ${d.name},`,
+      '',
+      'The studio approved your reschedule request. Your booking is now:',
+      '',
+      bookingBlock(d),
+      d.oldWhen ? `Was: ${d.oldWhen}` : '',
+      '',
+      'Anything you already paid stays with the booking.',
+      lookupLine(d),
+    ].join('\n'),
+  }),
+  rescheduleDeclined: (d) => ({
+    subject: `${STUDIO}: your reschedule request for ${d.code} was not approved`,
+    text: [
+      `Hi ${d.name},`,
+      '',
+      `The studio could not move your booking to ${d.wantedWhen}. Your booking stays at its current time:`,
+      '',
+      bookingBlock(d),
+      d.note ? `\nNote from the studio: ${oneLineText(d.note)}` : '',
+      '',
+      'If you need a different time, message the studio.',
+      lookupLine(d),
+    ].join('\n'),
+  }),
+  rescheduleExpired: (d) => ({
+    subject: `${STUDIO}: your reschedule request for ${d.code} ran out`,
+    text: [
+      `Hi ${d.name},`,
+      '',
+      `The studio did not get to your request to move to ${d.wantedWhen} in time, so it ran out and that time is free again. Your booking stays at its current time:`,
+      '',
+      bookingBlock(d),
+      '',
+      'If you still want to move it, message the studio.',
       lookupLine(d),
     ].join('\n'),
   }),

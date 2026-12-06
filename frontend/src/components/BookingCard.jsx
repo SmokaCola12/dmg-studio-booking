@@ -193,7 +193,7 @@ export function BookingCard({ rooms, settings, today }) {
               ? `${room.name}, ${dateLabel(shownDate)}, ${rangeLabel(chosen.hour, chosen.hour + hours + chosen.free)}${
                   chosen.free > 0 ? ` (${hoursText(hours)} + ${hoursText(chosen.free)} free)` : ''
                 } · ${peso(total)}`
-              : 'Pick a start time to continue'}
+              : 'Select a preferred time to continue'}
           </p>
         </div>
       </div>

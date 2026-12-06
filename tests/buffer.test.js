@@ -410,30 +410,44 @@ test('month availability: a booking ending at closing, its buffer past closing c
 
 // ---------- customer reschedule ----------
 
+// A customer reschedule is a request that staff approve. The request is checked against the buffer when it is sent;
+// a successful one is approved here so the booking really moves before the next step.
 test('customer reschedule respects the buffer and ignores its own old slot', async () => {
   const d = day(21);
   await seed(d, 14, 1); // 14-15 held by someone else
   const mine = await bookPublic(d, 10, 1);
   assert.equal(mine.status, 201);
   const code = mine.body.booking.code;
-  const move = (startHour, startMinute) =>
+  const ask = (startHour, startMinute) =>
     pub('POST', '/bookings/reschedule', { code, phone: PHONE, date: d, startHour, ...(startMinute === undefined ? {} : { startMinute }) });
+  const id = (await admin('GET', `/bookings?q=${code}`)).body.bookings.find((b) => b.code === code).id;
+  async function approve() {
+    const rid = (await admin('GET', `/bookings/${id}`)).body.booking.rescheduleRequest.id;
+    const r = await admin('POST', `/reschedule-requests/${rid}/approve`, {});
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    return r.body.booking;
+  }
 
   // overlapping its own old slot (10:30-11:30) is fine
-  const own = await move(10, 30);
+  const own = await ask(10, 30);
   assert.equal(own.status, 200, JSON.stringify(own.body));
-  assert.equal(own.body.booking.startMinute, 30);
+  assert.equal(own.body.booking.startMinute, 0, 'the booking does not move until staff approve');
+  assert.equal(own.body.booking.rescheduleRequest.startMinute, 30);
+  assert.equal((await approve()).startMinute, 30);
 
   // 13:00-14:00 touches the other booking
-  const tight = await move(13);
+  const tight = await ask(13);
   assert.equal(tight.status, 409);
   assert.equal(tight.body.code, 'buffer');
   assert.equal(tight.body.gapMinutes, 0);
   // 12:30-13:30 leaves exactly 30 minutes
-  const exact = await move(12, 30);
+  const exact = await ask(12, 30);
   assert.equal(exact.status, 200, JSON.stringify(exact.body));
+  const moved = await approve();
+  assert.equal(moved.startHour, 12);
+  assert.equal(moved.startMinute, 30);
   // 13:30 start leaves a 0 gap after... would overlap? 13:30-14:30 overlaps 14-15
-  const overlap = await move(13, 30);
+  const overlap = await ask(13, 30);
   assert.equal(overlap.status, 409);
   assert.equal(overlap.body.code, undefined);
 });

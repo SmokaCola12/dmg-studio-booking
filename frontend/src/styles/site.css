@@ -943,6 +943,10 @@
   gap: 48px 72px;
 }
 
+.two-col--one {
+  grid-template-columns: minmax(0, 720px);
+}
+
 @media (max-width: 860px) {
   .two-col {
     grid-template-columns: 1fr;

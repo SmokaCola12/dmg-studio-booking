@@ -6,6 +6,7 @@ import { adminApi } from '../../lib/api.js';
 import { ConfirmDialog, Dialog, Field } from '../../components/ui.jsx';
 import { bookingEnd, bookingStart, dateLabel, formatPhone, instantLabel, PLAN_LABELS, peso, rangeLabel } from '../../lib/format.js';
 import { LoadError, PageHead, useAdmin, useLoader } from './admin-shared.jsx';
+import { ChangeRequestedChip } from './RescheduleRequests.jsx';
 import { BalanceActions, PaymentStageBadge, ProofLightbox, ProofThumb, ReceiptCheck, balanceOpen, paymentErrorText, stageOf } from './payment-shared.jsx';
 
 const FILTERS = [
@@ -36,6 +37,12 @@ const EVENT_LABELS = {
   refunded: 'Refund recorded',
   cancelled: 'Cancelled',
   rescheduled: 'Rescheduled',
+  reschedule_requested: 'Customer asked for a new time',
+  reschedule_withdrawn: 'Customer withdrew the change request',
+  reschedule_approved: 'Change request approved',
+  reschedule_declined: 'Change request declined',
+  reschedule_expired: 'Change request expired',
+  reschedule_superseded: 'Change request closed by a staff edit',
   email_sent: 'Email sent',
   email_failed: 'Email could not be sent',
 };
@@ -193,6 +200,7 @@ function PaymentCard({ b, onOpenProof, onChanged }) {
         </div>
         <div className="gp-status">
           {!legacy && <PaymentStageBadge stage={stage} plan={p.plan} />}
+          {b.rescheduleRequest?.status === 'pending' && <ChangeRequestedChip />}
           <span className="gp-total tnum">{peso(b.total)}</span>
         </div>
       </div>

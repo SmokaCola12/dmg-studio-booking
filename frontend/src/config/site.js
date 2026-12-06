@@ -69,7 +69,7 @@ export const site = {
     },
     {
       q: 'Can I cancel or move my booking?',
-      a: 'Yes. Open My booking, enter your booking code and mobile number, then tap Change date or time or Cancel. This works until the deadline in the cancellation policy, shown before the GCash QR. After that, message the studio. To cancel a booking you already paid for, message the studio too. Late changes may forfeit the slot and partial payment.',
+      a: 'Yes. Open My booking, enter your booking code and mobile number. You can cancel online until the deadline in the cancellation policy, shown before the GCash QR. To move your booking, tap Change date or time and send a request. The studio confirms it, and your current time stays until then. After the deadline, message the studio. To cancel a booking you already paid for, message the studio too. Late changes may forfeit the slot and partial payment.',
     },
   ],
 

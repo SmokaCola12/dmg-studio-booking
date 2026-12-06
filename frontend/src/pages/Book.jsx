@@ -473,7 +473,7 @@ function BookingFlow({ siteData }) {
                 </div>
                 <div>
                   <dt>Time</dt>
-                  <dd className="tnum">{selected ? rangeLabel(selected.hour, endHour) : 'Pick a start time'}</dd>
+                  <dd className="tnum">{selected ? rangeLabel(selected.hour, endHour) : 'Select a preferred time'}</dd>
                 </div>
               </dl>
               {step > 0 && step < 3 && (
@@ -544,7 +544,7 @@ function BookingFlow({ siteData }) {
       <div className="book-bar">
         <div className="book-bar-info">
           <span className={clsx('book-bar-time tnum', barNote && 'is-note')}>
-            {barNote || (selected ? `${dateLabel(date)}, ${rangeLabel(selected.hour, endHour)}` : 'Pick a start time')}
+            {barNote || (selected ? `${dateLabel(date)}, ${rangeLabel(selected.hour, endHour)}` : 'Select a preferred time')}
           </span>
           <span className="book-bar-amount">
             {/* GCash: the bar shows what is paid now (same as the button) and the total; pay at the studio: the total */}
@@ -866,7 +866,7 @@ function ReviewStep({ room, date, start, end, paidHours, freeHours, details, pay
       <div className="notice">
         <Info />
         <span>
-          You can cancel or reschedule online up to {settings.cancel_cutoff_hours} hours before your slot. After that, message the studio. Late changes are not accepted and may forfeit the slot and partial payment. The full cancellation and rescheduling policy is shown before the QR.
+          You can cancel online, or send a request to reschedule, up to {settings.cancel_cutoff_hours} hours before your slot. The studio confirms a reschedule; your current time stays until then. After that, message the studio. Late changes are not accepted and may forfeit the slot and partial payment. The full cancellation and rescheduling policy is shown before the QR.
         </span>
       </div>
     </>

@@ -160,6 +160,8 @@ export const api = {
   // startMinute is 0 or 30. Public routes never send overrideBuffer; only staff can.
   rescheduleBooking: (code, phone, date, startHour, startMinute = 0) =>
     request('POST', '/bookings/reschedule', { code, phone, date, startHour, startMinute }),
+  // Withdraws a pending change request; the booking keeps its current time.
+  withdrawReschedule: (code, phone) => request('POST', '/bookings/reschedule/withdraw', { code, phone }),
   // GCash payment. The QR comes back as an SVG string with the exact amount inside.
   // Only called after the customer agreed to the cancellation and rescheduling policy (the server refuses without it).
   paymentQr: (code, phone) => request('POST', '/bookings/payment-qr', { code, phone, policyAccepted: true }),
@@ -188,6 +190,9 @@ export const adminApi = {
   // payload/patch may carry startMinute (0 or 30) and, after a 409 with code 'buffer' was confirmed, overrideBuffer: true.
   createBooking: (payload) => a('POST', '/admin/bookings', payload),
   updateBooking: (id, patch) => a('PATCH', `/admin/bookings/${id}`, patch),
+  rescheduleRequests: (status = 'pending') => a('GET', `/admin/reschedule-requests${query({ status })}`),
+  approveReschedule: (id, body = {}) => a('POST', `/admin/reschedule-requests/${id}/approve`, body),
+  declineReschedule: (id, body = {}) => a('POST', `/admin/reschedule-requests/${id}/decline`, body),
   schedule: (date) => a('GET', `/admin/schedule${query({ date })}`),
   calendar: (month) => a('GET', `/admin/calendar${query({ month })}`),
   createBlock: (payload) => a('POST', '/admin/blocks', payload),

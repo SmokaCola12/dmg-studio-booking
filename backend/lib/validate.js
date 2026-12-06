@@ -13,6 +13,11 @@ export function cleanText(v, max = 200) {
   return String(v ?? '').trim().slice(0, max);
 }
 
+/** Like cleanText, but for a single-line field (a name): line breaks and other control characters become spaces. */
+export function cleanLine(v, max = 200) {
+  return String(v ?? '').replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').trim().slice(0, max);
+}
+
 export function isEmail(v) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 }

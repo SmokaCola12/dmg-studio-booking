@@ -4,7 +4,8 @@ import { toast } from 'sonner';
 import { MessageSquare, Phone, Mail } from 'lucide-react';
 import { adminApi } from '../../lib/api.js';
 import { ConfirmDialog, Dialog, Field, StatusBadge } from '../../components/ui.jsx';
-import { bookingEnd, bookingStart, dateLabel, formatPhone, hourLabel, hoursText, paymentLabel, peso, rangeLabel, splitStart } from '../../lib/format.js';
+import { ChangeRequestedChip, RescheduleDecisionDialog, requestFromBooking, slotText } from './RescheduleRequests.jsx';
+import { bookingEnd, bookingStart, dateLabel, formatPhone, hourLabel, instantLabel, hoursText, paymentLabel, peso, rangeLabel, splitStart } from '../../lib/format.js';
 import { useAdmin } from './admin-shared.jsx';
 import { BalanceActions, PaymentStageBadge, ProofLightbox, ProofThumb, ReceiptCheck, balanceOpen, gcashLink, needsPaymentCheck, stageOf } from './payment-shared.jsx';
 
@@ -20,6 +21,7 @@ export function BookingDialog({ booking, open, onOpenChange, onSaved }) {
   // Set when the server says the change only clashes with another booking's cleaning time (409, code 'buffer').
   const [bufferAsk, setBufferAsk] = useState(null); // { body, message, text }
   const [proof, setProof] = useState(null); // a screenshot open in the lightbox
+  const [decision, setDecision] = useState(null); // { request, mode } for a pending change request
 
   useEffect(() => {
     if (booking) {
@@ -61,6 +63,7 @@ export function BookingDialog({ booking, open, onOpenChange, onSaved }) {
   };
 
   const who = b.bandName || b.name;
+  const pendingReq = requestFromBooking(b);
   const active = b.status === 'pending' || b.status === 'confirmed';
   const pay = b.payment?.plan ? b.payment : null; // new-style GCash booking
   const payStage = stageOf(b);
@@ -138,6 +141,25 @@ export function BookingDialog({ booking, open, onOpenChange, onSaved }) {
               </button>
             )}
           </div>
+
+          {pendingReq && (
+            <div className="bd-request">
+              <ChangeRequestedChip />
+              <p className="rq-times tnum">
+                <span className="rq-label">Wants</span>
+                <span>{slotText(pendingReq.requested)}</span>
+              </p>
+              {pendingReq.expiresAt && <p className="rq-hold">Held for them until {instantLabel(pendingReq.expiresAt)}</p>}
+              <div className="rq-actions">
+                <button type="button" className="btn btn-outline" onClick={() => setDecision({ request: pendingReq, mode: 'decline' })}>
+                  Decline
+                </button>
+                <button type="button" className="btn btn-dark" onClick={() => setDecision({ request: pendingReq, mode: 'approve' })}>
+                  Approve
+                </button>
+              </div>
+            </div>
+          )}
 
           {moving && (
             <MoveForm
@@ -294,6 +316,15 @@ export function BookingDialog({ booking, open, onOpenChange, onSaved }) {
           </div>
         </div>
       </Dialog>
+
+      <RescheduleDecisionDialog
+        target={decision}
+        onClose={() => setDecision(null)}
+        onDone={(nb) => {
+          if (nb) setCurrent(nb);
+          onSaved?.(nb);
+        }}
+      />
 
       <ProofLightbox proof={proof} onOpenChange={(o) => !o && setProof(null)} />
 

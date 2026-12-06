@@ -1612,3 +1612,168 @@
     margin-left: auto;
   }
 }
+
+/* FAQ "show on the website" switch at the top of the FAQ card */
+.cp-visibility {
+  margin: 4px 0 8px;
+  padding: 4px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cp-visibility .switch-row {
+  min-height: 48px;
+}
+
+.cp-visibility-hint {
+  display: block;
+  margin-top: 2px;
+}
+
+.cp-visibility .switch[data-disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Customer change requests (reschedule): chip, cards on Today, decision dialog */
+.badge-change {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.a-count-inline {
+  display: inline-block;
+  min-width: 22px;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  text-align: center;
+}
+
+.rq-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rq-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--warn);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+
+.rq-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.rq-code {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.rq-name {
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.rq-room {
+  margin: 0;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+
+.rq-times {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.rq-times p {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+  font-size: var(--t-sm);
+}
+
+.rq-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.rq-label svg {
+  width: 14px;
+  height: 14px;
+}
+
+.rq-wants span:last-child {
+  font-weight: 700;
+}
+
+.rq-hold {
+  margin: 0;
+  font-size: var(--t-xs);
+  color: var(--warn);
+}
+
+.rq-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.rq-actions .btn {
+  min-height: 48px;
+}
+
+.rq-dialog {
+  display: grid;
+  gap: 12px;
+}
+
+/* Change request inside the booking dialog */
+.bd-request {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--warn);
+  border-radius: var(--radius-m);
+  background: var(--warn-bg);
+}
+
+.bd-request .rq-actions {
+  margin-top: 0;
+}
+
+.b-row-decide {
+  display: grid;
+  gap: 6px;
+}
+
+.b-row-decide .btn {
+  min-height: 44px;
+}

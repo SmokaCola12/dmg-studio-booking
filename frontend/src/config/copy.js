@@ -44,9 +44,9 @@ export const TOUR_DEFAULTS = {
     { title: 'Tap Find booking', line: 'See your booking, or cancel it if plans change.' },
   ],
   resched: [
-    { title: 'Find your booking, tap Change time', line: 'Same studio, same hours. Only the day and start move.' },
-    { title: 'Pick a new day and start time', line: 'Open times only. Your own slot is shown as yours.' },
-    { title: 'Done, it is moved', line: 'Same booking code. Add the new time to your calendar.' },
+    { title: 'Find your booking, tap Change date or time', line: 'Same studio, same hours. Only the day and start can change.' },
+    { title: 'Pick a new day and start time', line: 'Open times only. Your current time stays until the studio confirms.' },
+    { title: 'Request sent', line: 'The studio confirms your new time. Same booking code.' },
   ],
 };
 
@@ -78,7 +78,7 @@ export const COPY_FIELDS = [
   e('homeTop', 'home.heroLeadStrong', 'Lead, bold part', 'rehearsal date & time', S),
   e('homeTop', 'home.intro', 'Studio intro (booking card)', site.intro, L),
   e('homeTop', 'home.boardHint', 'Schedule board hint', 'The live board. Tap an open hour to start booking it.', L),
-  e('homeTop', 'home.rescheduleNudge', 'Reschedule link', 'Need to reschedule? Move your booking', S),
+  e('homeTop', 'home.rescheduleNudge', 'Reschedule link', 'Need to reschedule? Click here', S),
   e('homeTop', 'home.promoNote', 'Promo note', 'Added to your booking automatically whenever the next hour is open.', L),
 
   // Home sections

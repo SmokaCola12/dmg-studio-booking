@@ -30,23 +30,55 @@ export const BUFFER_CHOICES = [0, 30, 60, 90, 120];
 const startMinutes = (b) => b.start_hour * 60 + (b.start_minute || 0);
 const endMinutes = (b) => b.end_hour * 60 + (b.start_minute || 0);
 
-/** Bookings that hold a time slot (pending or confirmed) plus blocks, for one date. */
+/**
+ * The rule for "this reschedule request holds its requested slot": it is pending and its hold has not run out (even if
+ * the sweep has not marked it expired yet). Slot queries also require the booking itself to hold its slot.
+ */
+export function requestHoldWhere(alias = '') {
+  const p = alias ? `${alias}.` : '';
+  return { sql: `(${p}status = 'pending' AND ${p}expires_at > ?)`, params: [nowIso()] };
+}
+
+/** Slots held by pending reschedule requests between two dates (inclusive), with the booking each belongs to. */
+function requestHolds(from, to) {
+  const rq = requestHoldWhere('r');
+  const bk = holdingWhere('b');
+  return db
+    .prepare(
+      `SELECT r.id AS request_id, r.booking_id, r.room_id, r.date, r.start_hour, r.start_minute, r.end_hour
+       FROM reschedule_requests r JOIN bookings b ON b.id = r.booking_id
+       WHERE r.date BETWEEN ? AND ? AND ${rq.sql} AND ${bk.sql}`
+    )
+    .all(from, to, ...rq.params, ...bk.params);
+}
+
+/**
+ * Bookings that hold a time slot (pending or confirmed) plus blocks, for one date. `holds` are the slots held by
+ * pending reschedule requests ({ request_id, booking_id, room_id, date, start_hour, start_minute, end_hour }).
+ */
 export function busyForDate(date) {
   const hold = holdingWhere();
   const bookings = db
     .prepare(`SELECT * FROM bookings WHERE date = ? AND ${hold.sql} ORDER BY start_hour, start_minute`)
     .all(date, ...hold.params);
   const blocks = db.prepare('SELECT * FROM blocks WHERE date = ? ORDER BY start_hour').all(date);
-  return { bookings, blocks };
+  return { bookings, blocks, holds: requestHolds(date, date) };
 }
 
-/** Busy intervals for one room on one date, in minutes: [{ start, end, kind, id? }] (booking bodies, no buffer). */
+/**
+ * Busy intervals for one room on one date, in minutes: [{ start, end, kind, id?, requestId? }] (booking bodies, no
+ * buffer). A slot held by a reschedule request counts as a booking with the id of the booking that asked for it, so
+ * excludeBookingId also ignores that booking's own hold; it carries `requestId`.
+ */
 export function roomBusy(roomId, date, { excludeBookingId } = {}) {
-  const { bookings, blocks } = busyForDate(date);
+  const { bookings, blocks, holds } = busyForDate(date);
   return [
     ...bookings
       .filter((b) => b.room_id === roomId && b.id !== excludeBookingId)
       .map((b) => ({ start: startMinutes(b), end: endMinutes(b), kind: 'booking', id: b.id })),
+    ...holds
+      .filter((h) => h.room_id === roomId && h.booking_id !== excludeBookingId)
+      .map((h) => ({ start: startMinutes(h), end: endMinutes(h), kind: 'booking', id: h.booking_id, requestId: h.request_id })),
     ...blocks
       .filter((b) => b.room_id === null || b.room_id === roomId)
       .map((b) => ({ start: b.start_hour * 60, end: b.end_hour * 60, kind: 'block' })),
@@ -158,6 +190,7 @@ export function monthAvailability(month) {
     byDate.get(date).push(row);
   };
   for (const b of bookings) add(b.date, { kind: 'booking', room_id: b.room_id, start: startMinutes(b), end: endMinutes(b) });
+  for (const h of requestHolds(first, last)) add(h.date, { kind: 'booking', room_id: h.room_id, start: startMinutes(h), end: endMinutes(h) });
   for (const b of blocks) add(b.date, { kind: 'block', room_id: b.room_id, start: b.start_hour * 60, end: b.end_hour * 60 });
 
   const days = dates.map((date) => {
@@ -185,6 +218,15 @@ export function monthAvailability(month) {
   });
 
   return { month, now: studioNow(), days };
+}
+
+/**
+ * `{ heldBy: { requestId, bookingId } }` when every clashing interval is a slot held by a reschedule request (so
+ * declining that request would free the time), otherwise {}. Only staff routes show it; planErrorBody leaves it out.
+ */
+function heldBy(clashing) {
+  if (!clashing.length || !clashing.every((b) => b.requestId)) return {};
+  return { heldBy: { requestId: clashing[0].requestId, bookingId: clashing[0].id } };
 }
 
 /** JSON body for a failed plan: { error } plus { code, bufferMinutes, gapMinutes } when the cleaning buffer is the reason. */
@@ -220,7 +262,7 @@ export function planBooking({
 
   if (!Number.isInteger(paidHours) || paidHours < s.min_hours || paidHours > s.max_hours)
     return { ok: false, error: `Bookings are ${s.min_hours} to ${s.max_hours} hours long.` };
-  if (!Number.isInteger(startHour)) return { ok: false, error: 'Pick a start time.' };
+  if (!Number.isInteger(startHour)) return { ok: false, error: 'Select a preferred time.' };
   if (startMinute !== 0 && startMinute !== 30) return { ok: false, error: 'Start times are on the hour or half hour.' };
 
   const win = dateWindow(date, { ignoreLeadTime });
@@ -234,8 +276,9 @@ export function planBooking({
 
   const busy = roomBusy(room.id, date, { excludeBookingId });
   const buffer = s.buffer_minutes;
-  if (overlaps(busy, start, paidEnd))
-    return { ok: false, error: 'Someone already has part of that time. Pick another start time.' };
+  const clashing = busy.filter((b) => start < b.end && paidEnd > b.start);
+  if (clashing.length)
+    return { ok: false, error: 'Someone already has part of that time. Pick another start time.', ...heldBy(clashing) };
 
   let bufferWarning = null;
   const paidHits = bufferHits(busy, start, paidEnd, buffer);
@@ -248,6 +291,7 @@ export function planBooking({
         error: `That time is too close to another booking. ${buffer} minutes are kept after each session for cleaning.`,
         bufferMinutes: buffer,
         gapMinutes,
+        ...heldBy(paidHits),
       };
     }
     bufferWarning = {
@@ -289,6 +333,19 @@ export function canCustomerChange(booking) {
   const s = getSettings();
   if (!ACTIVE_STATUSES.includes(booking.status)) return false;
   return hoursUntil(booking.date, booking.start_hour + (booking.start_minute || 0) / 60) >= s.cancel_cutoff_hours;
+}
+
+/** A GCash booking still waiting for its first receipt screenshot (its short hold is running). */
+export function awaitingFirstPayment(booking) {
+  return !!booking.payment_plan && booking.status === 'pending' && booking.payment_status === 'awaiting_proof';
+}
+
+/**
+ * Customers may SEND a reschedule request while the booking is active, before the cutoff, not waiting for its first
+ * GCash payment, and with no request already pending (`pendingRequest`: the live pending request row, or null).
+ */
+export function canRequestReschedule(booking, pendingRequest) {
+  return canCustomerChange(booking) && !pendingRequest && !awaitingFirstPayment(booking);
 }
 
 /** Payment states in which money may already have been sent: a screenshot is on file, or the payment was received. */

@@ -136,9 +136,13 @@ const kind = (m) =>
         ? 'cancelled'
         : /rescheduled by customer/.test(m.subject)
           ? 'rescheduled'
-          : m.subject === 'DMG Studio: test email'
-            ? 'test'
-            : `other(${m.subject})`;
+          : /^Reschedule request .* withdrawn by customer$/.test(m.subject)
+            ? 'withdrawn'
+            : m.subject.startsWith('Reschedule request ')
+              ? 'requested'
+              : m.subject === 'DMG Studio: test email'
+                ? 'test'
+                : `other(${m.subject})`;
 
 // ---------- settings contract ----------
 
@@ -614,51 +618,73 @@ test('customer cancel: "Booking <code> cancelled by customer" with the booking d
   hasLine(mg, `Payment: GCash 50%, ${peso(g.payment.amountDue)} due now by GCash`);
 });
 
-test('customer reschedule: the subject has the new time, the body has Was and Now', async () => {
+// A customer reschedule is a request staff approve. The staff email is about the request; the approval itself (a staff
+// action) emails only the customer.
+test('customer reschedule request: the subject has the wanted time, the body has Now and Wants', async () => {
   smtp.clear();
   const d1 = freshDay();
   const d2 = freshDay();
-  const b = await book(srv, d1, 10, { paidHours: 2, name: 'Remy Resched' });
+  const b = await book(srv, d1, 10, { paidHours: 2, name: 'Remy Resched', email: CUSTOMER });
   await arrived(smtp, 1);
   smtp.clear();
   const r = await srv.api('POST', '/bookings/reschedule', { ...creds(b), date: d2, startHour: 18, startMinute: 30 });
   assert.equal(r.status, 200, r.text);
-  const moved = r.body.booking;
-  assert.equal(moved.date, d2);
-  assert.equal(moved.startMinute, 30);
-  const was = whenOf(b);
-  const now = whenOf(moved);
-  assert.notEqual(was, now);
-  assert.match(now, new RegExp(` 6:30${DASH}9:30 PM$`));
+  assert.equal(r.body.booking.date, d1, 'the booking does not move until staff approve');
+  const wanted = r.body.booking.rescheduleRequest;
+  assert.equal(wanted.date, d2);
+  assert.equal(wanted.startMinute, 30);
+  const now = whenOf(b);
+  const wants = whenOf(wanted);
+  assert.notEqual(now, wants);
+  assert.match(wants, new RegExp(` 6:30${DASH}9:30 PM$`));
   const [m] = await arrived(smtp, 1);
   assert.deepEqual(m.to, [STUDIO]);
-  assert.equal(m.subject, `Booking ${b.code} rescheduled by customer ${DOT} ${now}`);
-  assert.equal(lines(m)[0], 'The customer moved this booking online.');
-  hasLine(m, `Was: ${was}`);
+  assert.equal(m.subject, `Reschedule request ${b.code} ${DOT} wants ${wants}`);
+  assert.equal(lines(m)[0], 'The customer asked to move this booking. Approve or decline the request on the admin page.');
   hasLine(m, `Now: ${now}`);
+  hasLine(m, `Wants: ${wants}`);
   hasLine(m, `When: ${now}`);
   hasLine(m, `Booking code: ${b.code}`);
   hasLine(m, 'Status: Pending, waiting for your approval');
   hasLine(m, 'Customer: Remy Resched');
-  assert.ok(lines(m).indexOf(`Was: ${was}`) < lines(m).indexOf(`Now: ${now}`));
+  assert.ok(lines(m).indexOf(`Now: ${now}`) < lines(m).indexOf(`Wants: ${wants}`));
 
-  // same day, :30 back to :00 across noon
+  // staff approve: the booking moves, and only the customer is emailed
+  smtp.clear();
+  const id = await idOf(srv, b);
+  const rid = (await srv.admin('GET', `/bookings/${id}`)).body.booking.rescheduleRequest.id;
+  const ok = await srv.admin('POST', `/reschedule-requests/${rid}/approve`, {});
+  assert.equal(ok.status, 200, ok.text);
+  const moved = ok.body.booking;
+  assert.equal(whenOf(moved), wants);
+  const [c] = await arrived(smtp, 1);
+  assert.deepEqual(c.to, [CUSTOMER]);
+  assert.equal(c.subject, `DMG Studio: your booking ${b.code} was moved`);
+
+  // a second request, :30 back to :00 across noon, then withdrawn
   smtp.clear();
   const r2 = await srv.api('POST', '/bookings/reschedule', { ...creds(b), date: d2, startHour: 10 });
   assert.equal(r2.status, 200, r2.text);
   const [m2] = await arrived(smtp, 1);
-  const now2 = whenOf(r2.body.booking);
-  assert.match(now2, new RegExp(` 10:00 AM${DASH}1:00 PM$`));
-  assert.equal(m2.subject, `Booking ${b.code} rescheduled by customer ${DOT} ${now2}`);
-  hasLine(m2, `Was: ${now}`);
-  hasLine(m2, `Now: ${now2}`);
+  const wants2 = whenOf(r2.body.booking.rescheduleRequest);
+  assert.match(wants2, new RegExp(` 10:00 AM${DASH}1:00 PM$`));
+  assert.equal(m2.subject, `Reschedule request ${b.code} ${DOT} wants ${wants2}`);
+  hasLine(m2, `Now: ${wants}`);
+  hasLine(m2, `Wants: ${wants2}`);
+  smtp.clear();
+  assert.equal((await srv.api('POST', '/bookings/reschedule/withdraw', creds(b))).status, 200);
+  const [w] = await arrived(smtp, 1);
+  assert.deepEqual(w.to, [STUDIO]);
+  assert.equal(w.subject, `Reschedule request ${b.code} withdrawn by customer`);
+  hasLine(w, `Now: ${wants}`);
+  hasLine(w, `Had asked for: ${wants2}`);
 });
 
 // ---------- switches ----------
 
 test('each switch off silences only its own event', async () => {
-  const EVENTS = { notify_new_booking: ['new'], notify_payment_proof: ['proof'], notify_customer_changes: ['cancelled', 'rescheduled'] };
-  const everything = ['new', 'new', 'proof', 'rescheduled', 'cancelled'];
+  const EVENTS = { notify_new_booking: ['new'], notify_payment_proof: ['proof'], notify_customer_changes: ['cancelled', 'requested'] };
+  const everything = ['new', 'new', 'proof', 'requested', 'cancelled'];
   async function run() {
     const d = freshDay();
     const g = await gcash(srv, d, 10);
@@ -808,13 +834,13 @@ test('with notify_email set every staff email goes there instead of SMTP_USER, a
     withDb(srv.dbPath, (db) => db.prepare('UPDATE bookings SET hold_expires_at = ? WHERE code = ?').run(new Date(Date.now() - 60_000).toISOString(), lapsing.code));
     await srv.api('POST', '/bookings/lookup', creds(lapsing));
 
-    // staff: 3 new + 2 receipts + moved + cancelled = 7; customer: not received + confirmed + released = 3
+    // staff: 3 new + 2 receipts + reschedule request + cancelled = 7; customer: not received + confirmed + released = 3
     const got = await arrived(smtp, 10, { settle: 600 });
     for (const m of got) assert.equal(m.to.length, 1, 'one recipient per message');
     assert.equal(got.filter((m) => m.to[0] === STUDIO).length, 0, 'nothing to the SMTP_USER address any more');
     const staff = got.filter((m) => m.to[0] === OWNER);
     const customer = got.filter((m) => m.to[0] === CUSTOMER);
-    assert.deepEqual(staff.map(kind).sort(), ['cancelled', 'new', 'new', 'new', 'proof', 'proof', 'rescheduled']);
+    assert.deepEqual(staff.map(kind).sort(), ['cancelled', 'new', 'new', 'new', 'proof', 'proof', 'requested']);
     for (const m of staff) {
       assert.equal(m.headers.to, OWNER);
       assert.equal(m.from, STUDIO);
@@ -856,7 +882,7 @@ test('PUBLIC_SITE_URL adds /admin links (/admin/gcash for receipts); customer em
     assert.equal((await s.admin('POST', `/payments/${await idOf(s, g)}/confirm`, {})).status, 200);
     const got = await arrived(box, 6);
     const staff = got.filter((m) => m.to[0] === STUDIO);
-    assert.deepEqual(staff.map(kind).sort(), ['cancelled', 'new', 'new', 'proof', 'rescheduled']);
+    assert.deepEqual(staff.map(kind).sort(), ['cancelled', 'new', 'new', 'proof', 'requested']);
     for (const m of staff) {
       const last = lines(m).at(-1);
       if (kind(m) === 'proof') assert.equal(last, 'Check the receipt: https://studio.example.test/admin/gcash');
@@ -906,7 +932,8 @@ test('a mail server that refuses or hangs up never breaks the customer request; 
       const p = await book(s, d, 14, { name: 'Zed Mailtest' });
       const moved = await s.api('POST', '/bookings/reschedule', { ...creds(p), date: d, startHour: 18 });
       assert.equal(moved.status, 200, moved.text);
-      assert.equal(moved.body.booking.startHour, 18);
+      assert.equal(moved.body.booking.rescheduleRequest.startHour, 18);
+      assert.equal(moved.body.booking.rescheduleRequest.status, 'pending');
       const cancelled = await s.api('POST', '/bookings/cancel', creds(p));
       assert.equal(cancelled.status, 200, cancelled.text);
       assert.equal(cancelled.body.booking.status, 'cancelled');
@@ -982,7 +1009,7 @@ test('every email of this run: one recipient, plain text, no attachment, no QR t
       for (const secret of [PAYLOAD, FAKE_ACCOUNT, SMTP_PASS]) assert.ok(!m.raw.includes(secret) && !m.text.includes(secret), m.subject);
       for (const f of stored) assert.ok(!m.text.includes(f) && !m.text.includes(path.parse(f).name), `no file name: ${m.subject}`);
       // staff templates only ever reach a staff address, customer templates only the customer
-      const isStaff = /^(New booking |GCash receipt to check |Booking BK-|DMG Studio: test email$)/.test(m.subject);
+      const isStaff = /^(New booking |GCash receipt to check |Booking BK-|Reschedule request BK-|DMG Studio: test email$)/.test(m.subject);
       assert.equal(m.to[0] === CUSTOMER, !isStaff, `${m.to[0]} got "${m.subject}"`);
     }
   }

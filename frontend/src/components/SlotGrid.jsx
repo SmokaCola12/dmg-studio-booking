@@ -2,8 +2,8 @@ import { hourLabel, rangeLabel } from '../lib/format.js';
 
 const GROUPS = [
   { key: 'morning', label: 'Morning', test: (h) => h < 12 },
-  { key: 'afternoon', label: 'Afternoon', test: (h) => h >= 12 && h < 17 },
-  { key: 'evening', label: 'Evening', test: (h) => h >= 17 },
+  { key: 'afternoon', label: 'Afternoon', test: (h) => h >= 12 && h < 18 },
+  { key: 'evening', label: 'Evening', test: (h) => h >= 18 },
 ];
 
 /** Smooth scroll that respects reduced motion. Waits a frame so layout has settled. */

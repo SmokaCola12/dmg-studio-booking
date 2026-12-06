@@ -1483,3 +1483,55 @@ button.step-btn {
     padding-right: 10px;
   }
 }
+
+/* My booking: a change request waiting for the studio */
+.change-card {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--warn);
+  border-radius: var(--radius-m);
+  background: var(--warn-bg);
+  color: var(--ink);
+}
+
+.change-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--t-md);
+  font-weight: 720;
+  color: var(--warn);
+}
+
+.change-title svg {
+  width: 18px;
+  height: 18px;
+}
+
+.change-when {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.change-line {
+  margin: 0;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+
+.change-btn {
+  min-height: 44px;
+  margin-top: 6px;
+  width: 100%;
+}
+
+@media (min-width: 560px) {
+  .change-btn {
+    width: auto;
+    justify-self: start;
+  }
+}

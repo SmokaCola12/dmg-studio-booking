@@ -3,13 +3,16 @@ import QRCode from 'qrcode';
 import { db, getSettings, parseRoom, getContent, getCopy, listGallery, getGcashQr } from '../db.js';
 import { studioNow, isValidDate, STUDIO_TZ } from '../lib/time.js';
 import {
-  dateWindow, planBooking, planErrorBody, roomBusyHours, canCustomerCancel, canCustomerChange,
+  dateWindow, planBooking, planErrorBody, roomBusyHours, canCustomerCancel, canRequestReschedule,
   monthAvailability, isValidMonth, nowIso,
 } from '../lib/scheduling.js';
-import { normalizePhone, cleanText, isEmail, bookingCode, toInt, toStartMinute } from '../lib/validate.js';
+import {
+  livePendingRequest, latestRequest, requestView, requestBlocker, createRequest, withdrawRequest,
+} from '../lib/reschedule.js';
+import { normalizePhone, cleanText, cleanLine, isEmail, bookingCode, toInt, toStartMinute } from '../lib/validate.js';
 import {
   PAYMENT_PLANS, depositAmount, paymentView, logEvent, sweepExpiredHolds, sweepAndNotify, recordProof, receiptHints, releaseHold,
-  canUploadProof, proofCountFor, notifyStaff,
+  canUploadProof, proofCountFor, notifyStaff, closePendingRequest, notifyExpiredRequests,
 } from '../lib/payments.js';
 import {
   RECEIPT_TYPES, MAX_RECEIPT_BYTES, MAX_PROOFS_PER_BOOKING, receiptType, saveReceipt, removeReceipt,
@@ -22,7 +25,7 @@ const router = Router();
 const PUBLIC_SETTING_KEYS = [
   'open_hour', 'close_hour', 'min_hours', 'max_hours', 'lead_time_hours', 'max_days_ahead',
   'buffer_minutes', 'cancel_cutoff_hours', 'auto_confirm', 'promo_enabled', 'promo_buy_hours', 'promo_free_hours',
-  'gcash_enabled', 'gcash_hold_minutes', 'closed_weekdays',
+  'gcash_enabled', 'gcash_hold_minutes', 'closed_weekdays', 'show_faq',
 ];
 
 /** Online GCash is on only when the owner switched it on AND uploaded the studio QR. */
@@ -30,6 +33,7 @@ const gcashAvailable = (s = getSettings()) => !!s.gcash_enabled && !!getGcashQr(
 
 export function publicBooking(b) {
   const room = db.prepare('SELECT id, name, color FROM rooms WHERE id = ?').get(b.room_id);
+  const pending = livePendingRequest(b.id);
   return {
     code: b.code,
     room,
@@ -51,7 +55,11 @@ export function publicBooking(b) {
     total: b.total,
     status: b.status,
     canCancel: canCustomerCancel(b),
-    canReschedule: canCustomerChange(b),
+    // canReschedule: the customer can SEND a reschedule request now (staff approve it before the booking moves).
+    canReschedule: canRequestReschedule(b, pending),
+    canWithdrawRequest: !!pending,
+    // The latest request: pending, or decided (or expired) in the last 7 days; otherwise null.
+    rescheduleRequest: requestView(latestRequest(b.id)),
     payment: paymentView(b),
     createdAt: b.created_at,
   };
@@ -98,7 +106,7 @@ router.post('/bookings', (req, res) => {
   const b = req.body || {};
   const s = getSettings();
 
-  const name = cleanText(b.name, 80);
+  const name = cleanLine(b.name, 80);
   const phone = normalizePhone(b.phone);
   const email = cleanText(b.email, 120);
   const headcount = toInt(b.headcount ?? 1);
@@ -150,7 +158,7 @@ router.post('/bookings', (req, res) => {
       )
       .run(
         code, plan.room.id, b.date, plan.startHour, plan.startMinute, plan.paidHours, plan.freeHours, plan.endHour,
-        name, cleanText(b.bandName, 80), phone, email, headcount, cleanText(b.notes, 500),
+        name, cleanLine(b.bandName, 80), phone, email, headcount, cleanText(b.notes, 500),
         gcash ? 'gcash' : 'pay_at_studio', plan.hourlyRate, plan.total,
         gcash ? 'pending' : s.auto_confirm ? 'confirmed' : 'pending',
         gcash ? paymentPlan : '', amountDue, gcash ? 'awaiting_proof' : '', holdUntil
@@ -221,23 +229,21 @@ router.post('/bookings/cancel', (req, res) => {
       const proofs = db.prepare('SELECT COUNT(*) AS n FROM payment_proofs WHERE booking_id = ?').get(row.id).n;
       logEvent(row.id, { actor: 'customer', action: 'cancelled', note: proofs ? 'a screenshot was already uploaded' : '' });
     }
+    closePendingRequest(row.id, 'withdrawn', { actor: 'customer', note: 'the booking was cancelled' });
   })();
   void notifyStaff('staffCustomerChange', freshBooking(row.id), { kind: 'cancelled' });
   res.json(bookingResponse(row.id));
 });
 
-// Same room and same paid hours; only the date and start time move. Same cutoff as cancelling. A GCash payment
-// carries over, and an unfinished hold keeps its original timer.
+// A reschedule REQUEST: same room and same paid hours, a new date and start time. The booking itself does not move;
+// the new slot is held until staff approve or decline, or the hold runs out (lib/reschedule.js). Same cutoff as
+// cancelling, counted from the booking's current start, and only for sending: staff may approve later.
 router.post('/bookings/reschedule', (req, res) => {
   sweepAndNotify();
   const row = customerBooking(req, res, req.body?.code, req.body?.phone);
   if (!row) return;
-  if (!canCustomerChange(row)) {
-    const s = getSettings();
-    return res.status(409).json({
-      error: `This booking can no longer be changed online. Bookings can be moved up to ${s.cancel_cutoff_hours} hours before the start time — message the studio instead.`,
-    });
-  }
+  const blocked = requestBlocker(row);
+  if (blocked) return res.status(blocked.status).json(blocked.body);
   if (!isValidDate(req.body?.date)) return res.status(400).json({ error: 'Pick a new date.' });
   const date = req.body.date;
   const startHour = toInt(req.body.startHour);
@@ -247,29 +253,22 @@ router.post('/bookings/reschedule', (req, res) => {
     return res.status(400).json({ error: 'That is the time you already have. Pick a different one.' });
   }
 
-  const move = db.transaction(() => {
-    const fresh = db.prepare('SELECT * FROM bookings WHERE id = ?').get(row.id);
-    if (!canCustomerChange(fresh)) return { ok: false, error: 'This booking can no longer be changed online.' };
-    const plan = planBooking({
-      roomId: fresh.room_id,
-      date,
-      startHour,
-      startMinute: startMinute ?? 0,
-      paidHours: fresh.paid_hours,
-      excludeBookingId: fresh.id,
-    });
-    if (!plan.ok) return plan;
-    db.prepare(
-      `UPDATE bookings SET date = ?, start_hour = ?, start_minute = ?, free_hours = ?, end_hour = ?, updated_at = datetime('now') WHERE id = ?`
-    ).run(date, plan.startHour, plan.startMinute, plan.freeHours, plan.endHour, fresh.id);
-    if (fresh.payment_plan) logEvent(fresh.id, { actor: 'customer', action: 'rescheduled', note: `${date} ${plan.startHour}:${plan.startMinute === 30 ? '30' : '00'}` });
-    return { ok: true, freeNote: plan.freeNote, was: fresh };
-  });
-
-  const result = move();
-  if (!result.ok) return res.status(409).json(planErrorBody(result));
-  void notifyStaff('staffCustomerChange', freshBooking(row.id), { kind: 'rescheduled', was: result.was });
+  const result = createRequest(row.id, { date, startHour, startMinute: startMinute ?? 0 });
+  notifyExpiredRequests(result.expired);
+  if (!result.ok) return res.status(result.status).json(result.body);
+  void notifyStaff('staffCustomerChange', freshBooking(row.id), { kind: 'reschedule_requested', wanted: result.request });
   res.json(bookingResponse(row.id, { freeNote: result.freeNote }));
+});
+
+// The customer takes back a pending reschedule request. The booking stays where it is and the held slot is free again.
+router.post('/bookings/reschedule/withdraw', (req, res) => {
+  sweepAndNotify();
+  const row = customerBooking(req, res, req.body?.code, req.body?.phone);
+  if (!row) return;
+  const result = withdrawRequest(row.id);
+  if (!result.ok) return res.status(result.status).json(result.body);
+  void notifyStaff('staffCustomerChange', freshBooking(row.id), { kind: 'reschedule_withdrawn', wanted: result.request });
+  res.json(bookingResponse(row.id));
 });
 
 // ---------- GCash payment pages ----------
