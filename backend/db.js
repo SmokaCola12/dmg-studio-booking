@@ -201,6 +201,18 @@ export const DEFAULT_SETTINGS = {
 const insertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
 for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) insertSetting.run(k, JSON.stringify(v));
 
+// One-time reset so a studio that saved the old values (24-hour cutoff, 1-hour lead time) moves to the new defaults.
+// A marker row makes it run once; after that, values saved in Admin → Settings are left alone.
+const DEFAULTS_RESET_KEY = 'defaults_reset_48h_lead0';
+if (!db.prepare('SELECT 1 FROM settings WHERE key = ?').get(DEFAULTS_RESET_KEY)) {
+  const setValue = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
+  db.transaction(() => {
+    setValue.run('cancel_cutoff_hours', JSON.stringify(DEFAULT_SETTINGS.cancel_cutoff_hours));
+    setValue.run('lead_time_hours', JSON.stringify(DEFAULT_SETTINGS.lead_time_hours));
+    setValue.run(DEFAULTS_RESET_KEY, JSON.stringify(true));
+  })();
+}
+
 export function getSettings() {
   const rows = db.prepare('SELECT key, value FROM settings').all();
   const out = { ...DEFAULT_SETTINGS };
