@@ -316,7 +316,7 @@ function BookingFlow({ siteData }) {
                           {peso(r.hourlyRate)}
                           <small>/hr</small>
                         </span>
-                        <span className="room-option-meta">Up to {r.capacity} people</span>
+                        <span className="room-option-meta">Up to {r.capacity} band members</span>
                       </button>
                     ))}
                   </div>
@@ -636,7 +636,7 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
       <section className="book-block" aria-labelledby="who">
         <h2 id="who" className="block-title">{t['book.whoTitle']}</h2>
         <div className="form-grid">
-          <Field label="Your name" error={errors.name}>
+          <Field label="Name" error={errors.name}>
             {(p) => (
               <input
                 {...p}
@@ -700,20 +700,20 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
           </Field>
           <div className="field">
             <span className="field-label" id="headcount-label">
-              How many people
+              Number of band members
             </span>
             <Stepper
-              label="People"
+              label="Band members"
               value={details.headcount}
               onChange={(v) => setDetails((d) => ({ ...d, headcount: v }))}
               min={1}
               max={room?.capacity || 10}
-              format={(v) => `${v} ${v === 1 ? 'person' : 'people'}`}
+              format={(v) => (v === 1 ? 'Solo' : String(v))}
             />
             {errors.headcount ? (
               <span className="field-error">{errors.headcount}</span>
             ) : (
-              <span className="field-hint">{room?.name} fits up to {room?.capacity}.</span>
+              <span className="field-hint">{room?.name} fits up to {room?.capacity} band members.</span>
             )}
           </div>
           <Field label="Anything we should prepare?" optional className="span-2">
@@ -843,7 +843,7 @@ function ReviewStep({ room, date, start, end, paidHours, freeHours, details, pay
             </div>
           )}
           <div>
-            <dt>People</dt>
+            <dt>Band members</dt>
             <dd>{details.headcount}</dd>
           </div>
           <div>

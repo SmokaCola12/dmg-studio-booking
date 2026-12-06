@@ -105,5 +105,5 @@ export function withBufferClips(roomItems, buffer) {
 export function promoText(settings) {
   if (!settings?.promo_enabled) return '';
   const { promo_buy_hours: buy, promo_free_hours: free } = settings;
-  return `Book ${buy} ${buy === 1 ? 'hour' : 'hours'}, get ${free === 1 ? 'the next hour' : `${free} more hours`} free`;
+  return `Book ${buy} ${buy === 1 ? 'hour' : 'hours'}, get ${free === 1 ? 'the next hour' : `${free} more hours`} FREE!`;
 }

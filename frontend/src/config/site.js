@@ -23,12 +23,12 @@ export const site = {
     'Backlined studios with a drum kit, amps and PA already up. Bring guitars, sticks and cables, and play. Pick an open hour on the board below and book it from your phone.',
 
   // Where people find you. The owner can override the contact details below in /admin/content; these are the defaults.
-  address: ['JXWH+J4J, Baltazar St', 'Grace Park West, Caloocan, Metro Manila'],
+  address: ['10-U-A Baltazar St. Grace Park West, Caloocan, 1405 Metro Manila'],
   landmark: 'Near 5th Avenue LRT Station',
   // Used for the embedded map and the "Get directions" link. A plain address or place name works.
   mapsQuery: '14.6465996,120.9777696',
   // Where "Open in Maps" and "Get directions" go: the studio's own Google Maps link.
-  mapsLink: 'https://maps.app.goo.gl/s4b9nN47RTX6WbNa9',
+  mapsLink: 'https://maps.app.goo.gl/duA5ygyrf8aVAiRHA?g_st=afm',
 
   // How people reach you
   phone: '0955 950 0088',

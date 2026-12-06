@@ -43,6 +43,8 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 - Book page on phones: removed the large empty gap between the summary and the footer. The bottom bar now sticks while booking and rests above the footer at the end of the page.
 
 ### Changed
+- Wording: the promo reads "Book 2 hours, get the next hour FREE!" with a new note that the complimentary hour is added automatically when the following hour is available; the booking form's "Your name" field is now "Name" and it asks for the "Number of band members" ("Solo", 2 to 8) and rooms say "Up to 8 band members"; the default address is "10-U-A Baltazar St. Grace Park West, Caloocan, 1405 Metro Manila" (a studio that saved its own address in Admin → Studio page keeps that one).
+- The studio's Google Maps link ("Open in Google Maps", "Get directions", the address on the booking card) now points to the new link.
 - A customer's name and band name are now kept on one line (line breaks and control characters become spaces), so the "Hi <name>," line in customer emails cannot be split into extra lines.
 - The Home link to My booking now reads "Need to reschedule? Click here" (was "Move your booking").
 - Booking page: "Pick a start time" now reads "Select a preferred time" (booking card, summary, bottom bar, day view and the server's error message), and the Evening group of start times begins at 6 PM (was 5 PM).

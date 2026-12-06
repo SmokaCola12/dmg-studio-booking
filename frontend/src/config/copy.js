@@ -79,7 +79,7 @@ export const COPY_FIELDS = [
   e('homeTop', 'home.intro', 'Studio intro (booking card)', site.intro, L),
   e('homeTop', 'home.boardHint', 'Schedule board hint', 'The live board. Tap an open hour to start booking it.', L),
   e('homeTop', 'home.rescheduleNudge', 'Reschedule link', 'Need to reschedule? Click here', S),
-  e('homeTop', 'home.promoNote', 'Promo note', 'Added to your booking automatically whenever the next hour is open.', L),
+  e('homeTop', 'home.promoNote', 'Promo note', 'If the following hour is available, the complimentary hour will automatically be added to your confirmed booking.', L),
 
   // Home sections
   e('homeSections', 'home.galleryTitle', 'Gallery title', 'The studio', S),
