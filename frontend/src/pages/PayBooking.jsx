@@ -10,6 +10,7 @@ import { bookingEnd, bookingStart, clockText, dateLabel, peso, rangeLabel, sizeT
 import { ConfirmDialog, Field } from '../components/ui.jsx';
 import { PaymentNote, paymentStage } from '../components/PaymentNote.jsx';
 import { CodeCardStandalone } from '../components/CodeCard.jsx';
+import { MyBookingGuide } from '../components/MyBookingGuide.jsx';
 import { PolicyDialog } from '../components/PolicyDialog.jsx';
 import { policyAlreadyAccepted, rememberPolicyAccepted } from '../config/policy.js';
 
@@ -362,6 +363,7 @@ function PayView({ booking, phone, serverTime, holdMinutes, messenger, onBooking
                 Take a screenshot or tap Copy code. You’ll need it, together with your mobile number, to check your booking or cancel it later.
               </p>
               <CodeCardStandalone code={booking.code} color={booking.room?.color} />
+              <MyBookingGuide show />
             </>
           )}
           <PaymentNote booking={booking} serverTime={serverTime} />

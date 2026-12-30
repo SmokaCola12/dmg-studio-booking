@@ -6,6 +6,7 @@ import './styles/base.css';
 import './styles/board.css';
 import './styles/site.css';
 import './styles/booking.css';
+import './styles/motion.css';
 
 // After a deploy the hashed chunk names change; reload once so an open tab picks up the new files.
 window.addEventListener('vite:preloadError', (event) => {

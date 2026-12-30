@@ -1,0 +1,488 @@
+/* ---------------------------------------------------------------
+   Interaction kit: Sheet, HourWheel, fader caps, press springs,
+   page transitions and scroll reveal. Uses the shared motion tokens
+   from base.css (--spring, --spring-firm, --dur-*, --material*, --lift-*,
+   --radius-sheet, --lit, --armed). Everything here is switched off under
+   prefers-reduced-motion at the bottom of the file.
+---------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------
+   Sheet (components/Sheet.jsx, Base UI Drawer)
+   Phones and tablets: bottom sheet that springs up and drags down to close.
+   Desktop (>= 1024px): centred panel with the same spring.
+---------------------------------------------------------------- */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  min-height: 100dvh;
+  background: rgb(10 10 12 / 0.5);
+  -webkit-backdrop-filter: blur(3px) saturate(120%);
+  backdrop-filter: blur(3px) saturate(120%);
+  /* Lightens as the sheet is dragged away. */
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--dur-m) var(--spring-firm);
+}
+
+.sheet-backdrop[data-starting-style],
+.sheet-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.sheet-backdrop[data-swiping] {
+  transition-duration: 0ms;
+}
+
+.sheet-backdrop[data-ending-style] {
+  transition-duration: calc(var(--drawer-swipe-strength, 1) * var(--dur-m));
+}
+
+.sheet-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sheet {
+  /* The sheet runs a little past the bottom edge so the spring's overshoot never shows a gap. */
+  --bleed: 3rem;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  max-height: calc(100dvh - 24px + var(--bleed));
+  margin-bottom: calc(-1 * var(--bleed));
+  padding: 14px 18px calc(20px + env(safe-area-inset-bottom, 0px) + var(--bleed));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--material-thick);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  color: var(--ink);
+  box-shadow: var(--lift-2), inset 0 1px 0 var(--material-edge);
+  outline: 0;
+  transform: translateY(var(--drawer-swipe-movement-y, 0px));
+  transition:
+    transform var(--dur-l) var(--spring),
+    opacity var(--dur-s) var(--spring-firm);
+}
+
+.sheet.sheet--wide {
+  max-width: 720px;
+}
+
+.sheet.sheet--narrow {
+  max-width: 480px;
+}
+
+.sheet[data-starting-style],
+.sheet[data-ending-style] {
+  transform: translateY(calc(100% - var(--bleed) + 2px));
+}
+
+.sheet[data-ending-style] {
+  transition-timing-function: var(--spring-firm);
+  transition-duration: calc(var(--drawer-swipe-strength, 1) * var(--dur-m));
+}
+
+.sheet[data-swiping] {
+  transition-duration: 0ms;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.sheet:not(.sheet--fixed) {
+  padding-top: 10px;
+}
+
+.sheet.sheet--fixed {
+  padding-top: 24px;
+}
+
+.sheet-grabber {
+  width: 40px;
+  height: 5px;
+  margin: 0 auto 14px;
+  border-radius: 3px;
+  background: var(--line-strong);
+}
+
+.sheet-content {
+  display: block;
+  width: 100%;
+  min-height: 0;
+}
+
+/* The sheet is the panel: drop the old dialog box look inside it. */
+.sheet .dialog-head {
+  margin-bottom: 18px;
+}
+
+@media (min-width: 1024px) {
+  .sheet-viewport {
+    align-items: center;
+    padding: 32px;
+  }
+  .sheet {
+    width: min(560px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 64px);
+    margin-bottom: 0;
+    padding: 24px;
+    border-radius: var(--radius-sheet);
+    transform: translateY(var(--drawer-swipe-movement-y, 0px));
+  }
+  .sheet.sheet--wide {
+    width: min(720px, calc(100vw - 32px));
+  }
+  .sheet.sheet--narrow {
+    width: min(440px, calc(100vw - 32px));
+  }
+  .sheet.sheet--fixed,
+  .sheet:not(.sheet--fixed) {
+    padding-top: 24px;
+  }
+  .sheet[data-starting-style],
+  .sheet[data-ending-style] {
+    opacity: 0;
+    transform: translateY(36px) scale(0.96);
+  }
+  .sheet-grabber {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   HourWheel (components/HourWheel.jsx): phones only, in place of the slot grid.
+   Rows sit on a cylinder (transforms set from JS per frame); the band in the middle
+   is armed (red outline) while waiting and lit (solid red) once a time is picked.
+---------------------------------------------------------------- */
+.hw {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: inherit;
+}
+
+.hw-frame {
+  position: relative;
+  height: calc(var(--hw-row) * var(--hw-rows));
+  border-radius: 18px;
+  background:
+    linear-gradient(to bottom, rgb(0 0 0 / 0.22), transparent 30%, transparent 70%, rgb(0 0 0 / 0.22)),
+    color-mix(in srgb, currentColor 5%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--material-edge),
+    inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent),
+    inset 0 10px 24px rgb(0 0 0 / 0.18);
+  overflow: hidden;
+}
+
+.hw-frame:has(.hw-scroller:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.hw-scroller {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  padding: 0; /* the ghost rows above and below fill the well, not padding */
+  list-style: none;
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  outline: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 34%, #000 66%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 34%, #000 66%, transparent);
+}
+
+.hw-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.hw-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: var(--hw-row);
+  font-size: 1.25rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  scroll-snap-align: center;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  transition: color var(--dur-s) var(--spring-firm);
+}
+
+/* Taken: dimmed, not a snap stop, not pickable. */
+.hw-row.is-off {
+  scroll-snap-align: none;
+  color: color-mix(in srgb, currentColor 38%, transparent);
+  cursor: default;
+}
+
+.hw-row.is-off > .tnum {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* Half hours before the first time and after the last: there for the shape of the wheel only. */
+.hw-row.hw-ghost {
+  scroll-snap-align: none;
+  color: color-mix(in srgb, currentColor 22%, transparent);
+  cursor: default;
+  pointer-events: none;
+}
+
+.hw-tag {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hw-band {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 10px;
+  right: 10px;
+  height: var(--hw-row);
+  margin-top: calc(var(--hw-row) / -2);
+  border: 1.5px solid var(--armed);
+  border-radius: 11px;
+  background: transparent;
+  pointer-events: none;
+  transition:
+    background-color var(--dur-s) var(--spring-firm),
+    border-color var(--dur-s) var(--spring-firm),
+    box-shadow var(--dur-m) var(--spring-firm);
+}
+
+.hw.is-picked .hw-band {
+  border-color: var(--lit);
+  background: var(--lit);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.06) inset,
+    0 6px 22px color-mix(in srgb, var(--lit) 45%, transparent);
+}
+
+.hw.is-picked .hw-row.is-center {
+  color: var(--lit-ink, #fff);
+}
+
+.hw.is-picked .hw-row.is-center .bk-left {
+  background: rgb(0 0 0 / 0.2);
+  color: var(--lit-ink, #fff);
+}
+
+.hw-period {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 22px;
+  translate: 0 -50%;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+  pointer-events: none;
+  transition: color var(--dur-s) var(--spring-firm);
+}
+
+.hw.is-picked .hw-period {
+  color: rgb(255 255 255 / 0.82);
+}
+
+/* Wheel | List switch above the times (phones). Look comes from .segmented in base.css. */
+.slot-picker {
+  display: grid;
+  gap: 12px;
+}
+
+.time-view-toggle {
+  justify-self: start;
+  min-width: 200px;
+}
+
+/* List view: taken times stay in place, dimmed and marked, so what is left reads at a glance. */
+.bk-slot.is-taken {
+  flex-direction: column;
+  gap: 0;
+  border-style: dashed;
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bk-slot.is-taken > .tnum {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.bk-slot-taken {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+/* ---------------------------------------------------------------
+   Fader caps (progress). Layout and look belong to the site styles;
+   this is only the motion: the current cap slides up and lights.
+---------------------------------------------------------------- */
+.faders > li {
+  transition:
+    translate var(--dur-m) var(--spring),
+    background-color var(--dur-s) var(--spring-firm),
+    box-shadow var(--dur-s) var(--spring-firm);
+}
+
+.faders > li.is-active {
+  translate: 0 -6px;
+  background: var(--lit);
+}
+
+/* ---------------------------------------------------------------
+   Press springs: buttons, chips and slots give a little under the thumb.
+   :where() keeps these at zero weight so component styles win any clash.
+---------------------------------------------------------------- */
+:where(.btn, .bk-slot, .bk-chip, .time-chip, .room-option, .seg-btn, .day-btn, .step-btn, .simple-act, .stepper button, .dialog-close, .map-card-btn) {
+  transition:
+    scale var(--dur-s) var(--spring),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease;
+}
+
+:where(.btn, .bk-slot, .bk-chip, .time-chip, .room-option, .seg-btn, .day-btn, .step-btn, .simple-act, .stepper button, .dialog-close, .map-card-btn):active:not(:disabled) {
+  scale: 0.97;
+  transition-duration: 90ms, 150ms, 150ms, 150ms, 150ms, 150ms;
+}
+
+/* ---------------------------------------------------------------
+   Page transitions (View Transitions API, started from App.jsx).
+   A quick cut: ~280ms cross-fade with an 8px rise of the page body;
+   the header stays put. Browsers without the API just swap pages.
+---------------------------------------------------------------- */
+html[data-vt] #main {
+  view-transition-name: page;
+}
+
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+::view-transition-old(page) {
+  animation: vt-page-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(page) {
+  animation: vt-page-in 280ms var(--spring-firm) both;
+}
+
+::view-transition-group(page) {
+  animation-duration: 280ms;
+}
+
+@keyframes vt-page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------------------------------------------------------------
+   Scroll reveal for the home sections (CSS scroll-driven animations).
+   Only where supported; elsewhere the sections simply show.
+---------------------------------------------------------------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    #main > .section > .wrap {
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+    scale: 0.985;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Reduced motion: no springs, no slides, no reveals.
+---------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet[data-starting-style],
+  .sheet[data-ending-style] {
+    transform: translateY(var(--drawer-swipe-movement-y, 0px)) !important;
+    transition: opacity 120ms linear !important;
+  }
+  .sheet[data-starting-style],
+  .sheet[data-ending-style] {
+    opacity: 0;
+  }
+  .sheet-backdrop {
+    transition-duration: 120ms;
+  }
+  .hw-row {
+    will-change: auto;
+  }
+  .hw-scroller {
+    scroll-behavior: auto;
+  }
+  .hw-band,
+  .faders > li {
+    transition: none;
+  }
+  :where(.btn, .bk-slot, .bk-chip, .time-chip, .room-option, .seg-btn, .day-btn, .step-btn, .simple-act, .stepper button, .dialog-close, .map-card-btn):active:not(:disabled) {
+    scale: none;
+  }
+  html[data-vt] #main {
+    view-transition-name: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

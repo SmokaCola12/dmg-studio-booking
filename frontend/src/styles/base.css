@@ -29,13 +29,13 @@
   --plum-300: #a9a49b;
   --plum-100: #f2efe9;
 
-  --marigold: #e0322b;
+  --marigold: #d63d19;
   /* The same red for SMALL text on the dark surfaces: --marigold is only 3.8:1 there, this is about 6:1. */
-  --accent-text: #ff6a5f;
-  --marigold-strong: #c42a24;
+  --accent-text: #f2562f;
+  --marigold-strong: #b8330f;
   --marigold-ink: #ffffff;
   --teal: #a9a49b;
-  --rec: #e0322b;
+  --rec: #d63d19;
 
   /* Light surfaces */
   --page: #f2efe9;
@@ -46,7 +46,7 @@
   --ink-3: #5e5a53;
   --line: #d6d1c7;
   --line-strong: #bdb7ab;
-  --focus: #c42a24;
+  --focus: #b8330f;
 
   --ok: #1f7a4d;
   --ok-bg: #e3f4ea;
@@ -80,6 +80,48 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   --shadow-pop: 0 0 0 1px var(--line-strong), 0 3px 0 rgb(17 18 20 / 0.28);
+
+  /* "Red light over the door" system. Rec Red is a SIGNAL, not decoration:
+       lit   = the room is taken (confirmed booking, the current/selected hour)
+       armed = waiting (pending approval, a pick not yet confirmed): red outline, no fill
+       unlit = free (dark/neutral, no red at all) */
+  --lit: #d63d19;
+  --lit-ink: #ffffff;
+  --armed: #d63d19;
+  --unlit: transparent;
+  --meter-warn: #e8a33d; /* few left: a meter close to clipping */
+  --font-tight: 62%;  /* Archivo wdth for poster-scale headings */
+  --font-wide: 112%;
+  --t-poster: clamp(3rem, 9vw, 6.5rem);
+
+  /* Motion: physical, settles instead of sliding at a constant speed.
+     --spring: soft overshoot for sheets, picks and toggles. --spring-firm: no overshoot. */
+  --spring: linear(0, 0.06, 0.22 6%, 0.47 12%, 0.72 19%, 0.88 26%, 0.97 34%, 1.012 43%, 1.016 52%, 1.005 66%, 1);
+  --spring-firm: linear(0, 0.1, 0.32 8%, 0.6 16%, 0.82 25%, 0.94 35%, 0.985 47%, 1);
+  --dur-s: 220ms;
+  --dur-m: 420ms;
+  --dur-l: 640ms;
+
+  /* Materials: layers over content (sticky bars, sheets). Use with backdrop-filter: var(--blur). */
+  --material: rgb(247 244 238 / 0.72);
+  --material-thick: rgb(247 244 238 / 0.9);
+  --material-edge: rgb(17 18 20 / 0.08);
+  --blur: saturate(180%) blur(20px);
+  --lift-1: 0 1px 2px rgb(17 18 20 / 0.06), 0 4px 12px rgb(17 18 20 / 0.06);
+  --lift-2: 0 2px 6px rgb(17 18 20 / 0.08), 0 18px 48px rgb(17 18 20 / 0.16);
+  --radius-sheet: 22px;
+  /* Customer-site shapes: capsules for controls, one continuous-curve radius for the few real surfaces */
+  --r-ctl: 14px;
+  --r-card: 22px;
+  --r-pill: 999px;
+  --sheen: inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --seg-thumb: #ffffff;
+  --armed-text: #b8330f;
+  /* Poster type: wide, heavy Archivo, like the DMG wordmark and the promo reel */
+  --font-poster: 125%;
+  --track-label: 0.2em; /* wide-spaced small caps labels, like the poster */
+  --material-dark: rgb(17 18 20 / 0.72);
+  --material-dark-edge: rgb(255 255 255 / 0.08);
   --gutter: clamp(16px, 4vw, 40px);
   --max: 1180px;
 }
@@ -104,7 +146,48 @@
     --bad-bg: #3d1c1c;
     --muted-bg: #26272b;
     --shadow-pop: 0 0 0 1px var(--line-strong), 0 3px 0 rgb(0 0 0 / 0.5);
+    --meter-warn: #f2b14f;
+    --material: rgb(26 27 30 / 0.72);
+    --material-thick: rgb(26 27 30 / 0.92);
+    --material-edge: rgb(255 255 255 / 0.08);
+    --lift-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.25);
+    --lift-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 48px rgb(0 0 0 / 0.5);
+    --sheen: inset 0 1px 0 rgb(255 255 255 / 0.07);
+    --seg-thumb: var(--plum-700);
+    --armed-text: var(--accent-text);
   }
+}
+
+/* The customer site is dark by default, even when the OS is in light mode: a rehearsal room after dark.
+   Scoped with :has(#main) so the admin app (which has no #main) keeps following the OS scheme. */
+:root:has(#main) {
+  color-scheme: dark;
+  --page: #111214;
+  --surface: #1a1b1e;
+  --surface-2: #232428;
+  --ink: #f2efe9;
+  --ink-2: #cfcbc3;
+  --ink-3: #a9a49b;
+  --line: #2b2c31;
+  --line-strong: #3d3e44;
+  --focus: var(--marigold);
+  --ok: #6fd3a0;
+  --ok-bg: #173527;
+  --warn: #f2c46b;
+  --warn-bg: #3a2c10;
+  --bad: #ff8a80;
+  --bad-bg: #3d1c1c;
+  --muted-bg: #26272b;
+  --shadow-pop: 0 0 0 1px var(--line-strong), 0 3px 0 rgb(0 0 0 / 0.5);
+  --meter-warn: #f2b14f;
+  --material: rgb(26 27 30 / 0.72);
+  --material-thick: rgb(26 27 30 / 0.92);
+  --material-edge: rgb(255 255 255 / 0.08);
+  --lift-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.25);
+  --lift-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 48px rgb(0 0 0 / 0.5);
+  --sheen: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --seg-thumb: var(--plum-700);
+  --armed-text: var(--accent-text);
 }
 
 /* ---------------------------------------------------------------
@@ -194,7 +277,6 @@ button,
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: var(--radius-s);
 }
 
 /* Always-dark surfaces need the marigold ring in light mode too */
@@ -419,7 +501,7 @@ section[id] {
 .select {
   appearance: none;
   padding-right: 36px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23736b80' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a9a49b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
 }
@@ -806,5 +888,453 @@ section[id] {
 @media (prefers-reduced-motion: reduce) {
   .skeleton {
     animation: none;
+  }
+}
+
+/* ===============================================================
+   Customer-site pass: depth, capsules, real shadows.
+   Red is a signal (lit = taken / selected, armed = waiting). Buttons are neutral
+   except the ONE main booking call to action (.btn-rec, or a large primary).
+   =============================================================== */
+
+/* Surfaces that are always dark (header, hero, promo, footer, ticket head): neutral buttons flip to paper */
+.site-header,
+.hero,
+.promo,
+.site-footer,
+.ticket-top,
+.bk {
+  --ink: #f2efe9;
+  --page: #111214;
+}
+
+/* Wide poster heading, like the wordmark: heavy, extended, uppercase, tight leading */
+.poster {
+  font-weight: 850;
+  font-stretch: var(--font-poster);
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 0.96;
+}
+
+.poster em,
+.poster .rec {
+  display: block;
+  font-style: normal;
+  color: var(--lit);
+}
+
+/* Console label with the poster's wide tracking */
+.label {
+  letter-spacing: var(--track-label);
+}
+
+/* Buttons: capsules with a little physical weight */
+.btn {
+  --btn-bg: var(--surface-2);
+  border-radius: var(--r-pill);
+  padding: 0 1.35em;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  box-shadow: var(--sheen);
+  transition:
+    transform var(--dur-s) var(--spring-firm),
+    background-color var(--dur-s) ease,
+    border-color var(--dur-s) ease,
+    box-shadow var(--dur-s) ease,
+    opacity var(--dur-s) ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+}
+
+.btn-primary {
+  --btn-bg: var(--ink);
+  --btn-fg: var(--page);
+  font-weight: 750;
+  box-shadow: var(--lift-1);
+}
+
+/* The one main booking CTA */
+.btn-rec,
+.btn-primary.btn-lg {
+  --btn-bg: var(--lit);
+  --btn-fg: var(--lit-ink);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: var(--lift-1), inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+
+.btn-dark {
+  --btn-bg: var(--surface-2);
+  --btn-fg: var(--ink);
+}
+
+.btn-outline {
+  --btn-bg: transparent;
+  --btn-border: var(--line-strong);
+  box-shadow: none;
+}
+
+.btn-ghost {
+  box-shadow: none;
+}
+
+.btn-lg {
+  min-height: 54px;
+  padding: 0 1.8em;
+  border-radius: var(--r-pill);
+}
+
+.btn-sm {
+  border-radius: var(--r-pill);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    --btn-bg: var(--line-strong);
+    transform: translateY(-1px);
+    box-shadow: var(--lift-1);
+  }
+  .btn-primary:hover:not(:disabled) {
+    --btn-bg: var(--ink);
+    opacity: 0.9;
+  }
+  .btn-rec:hover:not(:disabled),
+  .btn-primary.btn-lg:hover:not(:disabled) {
+    --btn-bg: var(--lit);
+    filter: brightness(1.08);
+    box-shadow: var(--lift-2);
+  }
+  .btn-dark:hover:not(:disabled),
+  .btn-outline:hover:not(:disabled),
+  .btn-ghost:hover:not(:disabled) {
+    --btn-bg: var(--surface-2);
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn-dark {
+    --btn-bg: var(--surface-2);
+    --btn-fg: var(--ink);
+  }
+}
+
+/* Forms: soft wells, a crisp ring on focus */
+.field-label {
+  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.input,
+.select,
+.textarea {
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--r-ctl);
+  background-color: var(--surface-2);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.18);
+  transition: border-color var(--dur-s) ease, box-shadow var(--dur-s) ease, background-color var(--dur-s) ease;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--ink-3);
+  opacity: 0.75;
+}
+
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible {
+  border-color: var(--ink-3);
+  background-color: var(--surface);
+  box-shadow: 0 0 0 2px var(--page), 0 0 0 4px var(--focus);
+}
+
+.input[aria-invalid='true'],
+.textarea[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+/* Stepper: an inset capsule with raised round keys */
+.stepper {
+  gap: 4px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--seg-thumb);
+  box-shadow: var(--lift-1);
+  transition: transform var(--dur-s) var(--spring-firm), opacity var(--dur-s) ease;
+}
+
+.stepper button:active:not(:disabled) {
+  background: var(--seg-thumb);
+  transform: scale(0.92);
+}
+
+.stepper button:disabled {
+  color: var(--ink-3);
+  opacity: 0.4;
+  box-shadow: none;
+}
+
+.stepper output {
+  min-width: 7ch;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.005em;
+}
+
+/* Switch: iOS proportions, spring thumb */
+.switch {
+  width: 51px;
+  height: 31px;
+  padding: 2px;
+  background: var(--line-strong);
+  transition: background-color var(--dur-s) ease;
+  position: relative;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  inset: -7px -4px;
+}
+
+.switch-thumb {
+  width: 27px;
+  height: 27px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.3);
+  transition: transform var(--dur-m) var(--spring);
+}
+
+.switch-thumb[data-checked] {
+  transform: translateX(20px);
+}
+
+/* Segmented control: sliding thumb. Works for any 2 to 6 equal buttons marked aria-pressed or aria-checked. */
+.segmented,
+.day-view .seg {
+  --n: 2;
+  --i: 0;
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+.segmented:has(> :nth-child(3)) { --n: 3; }
+.segmented:has(> :nth-child(4)) { --n: 4; }
+.segmented:has(> :nth-child(5)) { --n: 5; }
+.segmented:has(> :nth-child(6)) { --n: 6; }
+.segmented:has(> :nth-child(2):is([aria-pressed='true'], [aria-checked='true'])),
+.day-view .seg:has(> :nth-child(2)[aria-pressed='true']) { --i: 1; }
+.segmented:has(> :nth-child(3):is([aria-pressed='true'], [aria-checked='true'])) { --i: 2; }
+.segmented:has(> :nth-child(4):is([aria-pressed='true'], [aria-checked='true'])) { --i: 3; }
+.segmented:has(> :nth-child(5):is([aria-pressed='true'], [aria-checked='true'])) { --i: 4; }
+.segmented:has(> :nth-child(6):is([aria-pressed='true'], [aria-checked='true'])) { --i: 5; }
+
+.segmented::before,
+.day-view .seg::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--n));
+  border-radius: var(--r-pill);
+  background: var(--seg-thumb);
+  box-shadow: var(--lift-1);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform var(--dur-m) var(--spring);
+}
+
+.segmented > *,
+.day-view .seg-btn {
+  position: relative;
+  z-index: 1;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: color var(--dur-s) ease;
+}
+
+.segmented > :is([aria-pressed='true'], [aria-checked='true']),
+.day-view .seg-btn[aria-pressed='true'] {
+  background: transparent;
+  color: var(--ink);
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .segmented > *,
+  .day-view .seg-btn {
+    min-height: 44px;
+  }
+}
+
+/* Status badges: pills. Pending = armed (red outline), confirmed = lit, cancelled = struck through, neutral. */
+.badge {
+  border-radius: var(--r-pill);
+  padding: 2px 11px 2px 9px;
+  letter-spacing: 0.1em;
+}
+
+.badge::before {
+  border-radius: 50%;
+}
+
+.badge-pending {
+  background: transparent;
+  color: var(--armed-text);
+  box-shadow: inset 0 0 0 1.5px var(--armed);
+}
+
+/* Confirmed reads as "good to go": green, not the red signal. */
+.badge-confirmed {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.badge-cancelled,
+.badge-no_show {
+  background: var(--muted-bg);
+  color: var(--ink-2);
+  text-decoration: line-through;
+}
+
+/* Notices: soft rounded blocks */
+.notice {
+  padding: 14px 16px;
+  border-radius: var(--r-ctl);
+}
+
+/* Dialogs: the one place a surface truly floats over the page */
+.dialog-backdrop {
+  background: rgb(8 8 10 / 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.dialog-popup {
+  border-radius: var(--radius-sheet);
+  background: var(--surface);
+  box-shadow: var(--lift-2), inset 0 0 0 1px var(--material-edge);
+}
+
+.dialog-title {
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.005em;
+}
+
+.dialog-close {
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+
+@media (max-width: 600px) {
+  .dialog-popup,
+  .dialog-wide,
+  .dialog-narrow {
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  }
+}
+
+.skeleton {
+  border-radius: var(--r-ctl);
+}
+
+/* Continuous-curve corners where the browser supports them */
+@supports (corner-shape: squircle) {
+  .dialog-popup,
+  .input,
+  .select,
+  .textarea,
+  .notice {
+    corner-shape: squircle;
+  }
+}
+
+/* Fader-cap indicator (the promo reel's progress dots). Markup: <ul class="faders"><li class="is-active"></li>...</ul>
+   Rows of small Paper caps in a slot; the active one is raised and red. */
+.faders {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faders li {
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--ink-3);
+  opacity: 0.7;
+  transition:
+    height var(--dur-m) var(--spring),
+    background-color var(--dur-s) ease,
+    opacity var(--dur-s) ease;
+}
+
+.faders li.is-done {
+  background: var(--ink);
+  opacity: 1;
+}
+
+.faders li.is-active {
+  height: 22px;
+  background: var(--lit);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn:hover:not(:disabled),
+  .segmented::before,
+  .day-view .seg::before,
+  .switch-thumb,
+  .faders li {
+    transition-duration: 1ms;
+    transform: none;
+  }
+  .segmented::before,
+  .day-view .seg::before {
+    transform: translateX(calc(var(--i) * 100%));
+  }
+  .switch-thumb[data-checked] {
+    transform: translateX(20px);
   }
 }

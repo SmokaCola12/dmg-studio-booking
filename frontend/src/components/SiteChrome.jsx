@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { MapPin, Phone, Mail, MessageCircle } from 'lucide-react';
+import { ChevronDown, MapPin, Phone, Mail, MessageCircle, Ticket, Wrench } from 'lucide-react';
 import { site } from '../config/site.js';
 import { useCopy, useStudioInfo } from '../lib/site-data.jsx';
+import { openRepairPromo } from './RepairPromo.jsx';
 
 /** The DMG logo and the word "Studio". Takes its text colour from where it sits. */
 export function BrandMark() {
@@ -34,6 +36,95 @@ export function Wordmark() {
   );
 }
 
+/** "More" in the header: a small menu with Visit and the repair service. */
+function MoreMenu({ visitLabel, myBookingLabel }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const btnRef = useRef(null);
+  const { pathname, hash } = useLocation();
+
+  // Any page change closes it.
+  useEffect(() => setOpen(false), [pathname, hash]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    // Visible items only: "My booking" is hidden in the menu on wider screens.
+    const items = () =>
+      Array.from(rootRef.current?.querySelectorAll('[role="menuitem"]') || []).filter((el) => el.offsetParent !== null);
+    items()[0]?.focus();
+    const onDown = (e) => {
+      if (!rootRef.current?.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        btnRef.current?.focus();
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const list = items();
+        const i = list.indexOf(document.activeElement);
+        const next = e.key === 'ArrowDown' ? (i + 1) % list.length : (i - 1 + list.length) % list.length;
+        list[next]?.focus();
+      }
+      if (e.key === 'Tab') setOpen(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="more-menu" ref={rootRef}>
+      <button
+        ref={btnRef}
+        type="button"
+        className="nav-link more-btn"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls="more-menu-list"
+        onClick={() => setOpen((o) => !o)}
+      >
+        More
+        <ChevronDown className="more-chev" aria-hidden="true" />
+      </button>
+      {open && (
+        <div id="more-menu-list" className="more-pop" role="menu" aria-label="More">
+          {/* On phones "My booking" lives here instead of in the header row. */}
+          <Link to="/check" role="menuitem" className="more-item more-only-sm">
+            <Ticket aria-hidden="true" />
+            <span>{myBookingLabel}</span>
+          </Link>
+          <Link to="/#visit" role="menuitem" className="more-item">
+            <MapPin aria-hidden="true" />
+            <span>{visitLabel}</span>
+          </Link>
+          <button
+            type="button"
+            role="menuitem"
+            className="more-item"
+            aria-haspopup="dialog"
+            onClick={() => {
+              setOpen(false);
+              openRepairPromo(btnRef.current);
+            }}
+          >
+            <Wrench aria-hidden="true" />
+            <span>
+              Repair &amp; restoration
+              <small>Guitars and bass</small>
+            </span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function SiteHeader() {
   const { pathname } = useLocation();
   const onBooking = pathname.startsWith('/book');
@@ -43,8 +134,8 @@ export function SiteHeader() {
       <div className="wrap site-header-inner">
         <Wordmark />
         <nav className="site-nav" aria-label="Main">
-          <Link to="/#visit" className="nav-link nav-hide-sm">{t['nav.visit']}</Link>
-          <NavLink to="/check" className="nav-link">{t['nav.myBooking']}</NavLink>
+          <MoreMenu visitLabel={t['nav.visit']} myBookingLabel={t['nav.myBooking']} />
+          <NavLink to="/check" className="nav-link nav-hide-sm">{t['nav.myBooking']}</NavLink>
           {!onBooking && (
             <Link to="/book" className="btn btn-primary btn-sm nav-cta">
               {t['nav.book']}
@@ -64,7 +155,6 @@ export function SiteFooter() {
       <div className="wrap footer-grid">
         <div className="footer-brand">
           <Wordmark />
-          <p>{t['footer.tagline']}</p>
         </div>
         <div className="footer-col">
           <h2>{t['footer.findUs']}</h2>

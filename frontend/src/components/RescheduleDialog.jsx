@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import clsx from 'clsx';
 import { toast } from 'sonner';
 import { Info } from 'lucide-react';
-import { Dialog } from './ui.jsx';
+import { Sheet } from './Sheet.jsx';
 import { api } from '../lib/api.js';
 import { useAvailability } from '../lib/useAvailability.js';
 import { startOptions } from '../lib/schedule.js';
@@ -55,7 +55,7 @@ export function RescheduleDialog({ open, onOpenChange, booking, phone, settings,
   };
 
   return (
-    <Dialog
+    <Sheet
       open={open}
       onOpenChange={onOpenChange}
       title="Request a new time"
@@ -149,6 +149,6 @@ export function RescheduleDialog({ open, onOpenChange, booking, phone, settings,
           </div>
         )}
       </div>
-    </Dialog>
+    </Sheet>
   );
 }

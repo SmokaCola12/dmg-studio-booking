@@ -96,7 +96,7 @@ export default function Bookings() {
             enterKeyHint="search"
           />
         </label>
-        <div className="seg" role="group" aria-label="Dates">
+        <div className="a-seg" role="group" aria-label="Dates">
           {WHEN.map(([v, label]) => (
             <button key={v} type="button" className="seg-btn" aria-pressed={when === v} onClick={() => setParam('when', v === 'upcoming' ? '' : v)}>
               {label}
@@ -143,6 +143,15 @@ export default function Bookings() {
 
       {data && data.bookings.length > 0 && (
         <>
+          <div className="b-table-wrap">
+          <div className="b-table-head" aria-hidden="true">
+            <span>When</span>
+            <span>Booking</span>
+            <span>
+              <span>Status</span>
+              <span>Total</span>
+            </span>
+          </div>
           <ul className={clsx('b-list', list.loading && 'is-refreshing')}>
             {data.bookings.map((b) => (
               <BookingRow
@@ -165,6 +174,7 @@ export default function Bookings() {
               />
             ))}
           </ul>
+          </div>
           {data.total > data.bookings.length && (
             <div className="more">
               <button type="button" className="btn btn-outline" onClick={() => setLimit((l) => l + PAGE)} disabled={list.loading}>

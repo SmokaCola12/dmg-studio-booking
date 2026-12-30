@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 /**
@@ -180,7 +181,10 @@ export function Gallery({ items }) {
         ))}
       </div>
 
-      {current && (
+      {/* On <body>: the section around the gallery animates in with a transform, which would
+          pin this fixed viewer to the section instead of the screen. */}
+      {current &&
+        createPortal(
         <div
           ref={lbRef}
           className={`lb${landed ? ' is-open' : ''}${phase === 'to' ? ' is-closing' : ''}`}
@@ -247,8 +251,9 @@ export function Gallery({ items }) {
               )}
             </p>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   );
 }

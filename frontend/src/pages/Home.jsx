@@ -9,6 +9,8 @@ import { DayView } from '../components/DayView.jsx';
 import { BookingCard } from '../components/BookingCard.jsx';
 import { Gallery } from '../components/Gallery.jsx';
 import { HowToBook } from '../components/HowToBook.jsx';
+import { PromoPopup } from '../components/PromoPopup.jsx';
+import { RepairSection } from '../components/RepairPromo.jsx';
 import { addDays, dateLabel, hourLabel, hoursSentence, relativeDay, rangeLabel } from '../lib/format.js';
 import { bufferMinutes, promoText, withBufferClips } from '../lib/schedule.js';
 
@@ -94,22 +96,14 @@ export default function Home() {
             </p>
           </div>
 
-          {/* The offer sits right under the heading so it is seen before the customer picks a time. */}
+          {/* The offer pops up once per visit, then lives as a small chip right under the heading. */}
           {promo && (
-            <aside className="promo promo--top" aria-label="Promo">
-              <div className="promo-inner">
-                <div className="promo-graphic" aria-hidden="true">
-                  {Array.from({ length: settings.promo_buy_hours }, (_, i) => (
-                    <span key={i} />
-                  ))}
-                  {Array.from({ length: settings.promo_free_hours }, (_, i) => (
-                    <span key={`f${i}`} className="free" />
-                  ))}
-                </div>
-                <p className="promo-text">{promo}</p>
-                <p className="promo-note">{t['home.promoNote']}</p>
-              </div>
-            </aside>
+            <PromoPopup
+              text={promo}
+              note={t['home.promoNote']}
+              buy={settings.promo_buy_hours}
+              free={settings.promo_free_hours}
+            />
           )}
 
           {settings && rooms.length > 0 && today && <BookingCard rooms={rooms} settings={settings} today={today} />}
@@ -217,13 +211,26 @@ export default function Home() {
             items={
               photos.length > 0
                 ? photos.map((g) => ({ key: g.id ?? g.src, src: g.src, alt: g.alt }))
-                : site.galleryPlaceholders.map((label) => ({ key: label, label }))
+                : site.defaultGallery
             }
           />
+          <div className="backline">
+            <h3 className="backline-title">{site.backlineTitle}</h3>
+            <dl className="backline-list">
+              {site.backline.map((b) => (
+                <div key={b.what} className="backline-row">
+                  <dt>{b.what}</dt>
+                  <dd>{b.gear}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="rules-title">
+      <RepairSection />
+
+      <section className="section section-alt" aria-labelledby="rules-title">
         <div className={showFaq ? 'wrap two-col' : 'wrap two-col two-col--one'}>
           <div>
             <h2 id="rules-title" className="section-title">{t['home.rulesTitle']}</h2>
@@ -254,7 +261,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section-alt" id="visit" aria-labelledby="visit-title">
+      <section className="section" id="visit" aria-labelledby="visit-title">
         <div className="wrap visit">
           <div className="visit-info">
             <h2 id="visit-title" className="section-title">{t['home.visitTitle']}</h2>
@@ -291,7 +298,7 @@ export default function Home() {
             {/* Covers Google's own info card so "Open in Maps" always goes to the studio's saved Google Maps link. */}
             <a className="map-card" href={site.mapsLink} target="_blank" rel="noreferrer">
               <strong>{site.name}</strong>
-              <span>{info.address[info.address.length - 1]}</span>
+              <span>{[...info.address].reverse().find((l) => !/^https?:\/\//i.test(l.trim())) || ''}</span>
               <span className="map-card-btn">Open in Maps</span>
             </a>
           </div>
