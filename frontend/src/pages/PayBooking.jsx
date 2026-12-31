@@ -638,7 +638,7 @@ function Uploader({ file, preview, inputRef, onPick, error, refValue, onRef, ocr
         </p>
       )}
       {file && <ReceiptRead ocr={ocr} amountDue={amountDue} />}
-      <Field label="GCash reference number" optional hint="Filled in from your screenshot when we can read it. Helps the studio find your payment faster.">
+      <Field label="GCash reference number" hint="Filled in from your screenshot when we can read it. Helps the studio find your payment faster.">
         {(p) => <input {...p} className="input tnum" inputMode="numeric" autoComplete="off" value={refValue} onChange={(e) => onRef(e.target.value)} maxLength={40} />}
       </Field>
     </div>

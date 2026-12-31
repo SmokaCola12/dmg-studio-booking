@@ -656,7 +656,7 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
               />
             )}
           </Field>
-          <Field label="Band name" optional>
+          <Field label="Band name">
             {(p) => (
               <input
                 {...p}
@@ -722,7 +722,7 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
               <span className="field-hint">{room?.name} fits up to {room?.capacity} band members.</span>
             )}
           </div>
-          <Field label="Anything we should prepare?" optional className="span-2">
+          <Field label="Anything we should prepare?" className="span-2">
             {(p) => (
               <textarea
                 {...p}

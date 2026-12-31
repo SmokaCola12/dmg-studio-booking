@@ -11,6 +11,7 @@ import { startOptions } from '../lib/schedule.js';
 import { addDays, dateLabel, hoursSentence, hoursText, peso, rangeLabel } from '../lib/format.js';
 import { MonthCalendar } from './MonthCalendar.jsx';
 import { SlotGrid, glideTo } from './SlotGrid.jsx';
+import { NoTimesHelp } from './NoTimesHelp.jsx';
 
 /**
  * The plain booking card at the top of Home: room, hours, date, start time, then /book.
@@ -177,12 +178,30 @@ export function BookingCard({ rooms, settings, today }) {
                 <div key={i} className="skeleton bk-slot-skel" />
               ))}
             </div>
-          ) : closedReason ? (
-            <p className="bk-empty">{closedReason} Pick another day.</p>
-          ) : chips.length === 0 ? (
-            <p className="bk-empty">
-              Nothing open for {hoursText(hours)} in {room.name} on this day. Try fewer hours, another studio or another day.
-            </p>
+          ) : closedReason || chips.length === 0 ? (
+            <NoTimesHelp
+              avail={avail}
+              rooms={rooms}
+              room={room}
+              settings={settings}
+              hours={hours}
+              date={shownDate}
+              maxDate={maxDate}
+              closedReason={closedReason}
+              onPickHours={(h, s) => {
+                setHours(h);
+                setStart(s);
+              }}
+              onPickRoom={(id, s) => {
+                setRoomId(id);
+                setStart(s);
+              }}
+              onPickDate={(d, s) => {
+                setDate(d);
+                setMonth(d.slice(0, 7));
+                setStart(s);
+              }}
+            />
           ) : (
             <SlotGrid
               slots={startRows.map((c) => ({

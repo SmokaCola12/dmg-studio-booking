@@ -2994,3 +2994,14 @@ html.splash-open {
     grid-template-columns: 1fr;
   }
 }
+
+/* No time fits the picked hours: suggestions (shorter session, another studio, next open day). */
+.ntx { display: grid; gap: 14px; }
+.ntx .bk-empty { margin: 0; color: var(--ink-2); }
+.ntx-group { display: grid; gap: 8px; }
+.ntx-label { margin: 0; font-size: var(--t-sm); color: var(--ink-3); }
+.ntx-wait { animation: ntx-pulse 1.2s ease-in-out infinite alternate; }
+.ntx-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ntx-none { margin: 0; font-size: var(--t-sm); color: var(--ink-2); }
+@keyframes ntx-pulse { from { opacity: 0.5; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ntx-wait { animation: none; } }

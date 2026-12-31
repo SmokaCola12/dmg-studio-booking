@@ -11,27 +11,8 @@ import { Gallery } from '../components/Gallery.jsx';
 import { HowToBook } from '../components/HowToBook.jsx';
 import { PromoPopup } from '../components/PromoPopup.jsx';
 import { RepairSection } from '../components/RepairPromo.jsx';
-import { addDays, dateLabel, hourLabel, hoursSentence, relativeDay, rangeLabel } from '../lib/format.js';
+import { addDays, dateLabel, hoursSentence, relativeDay, rangeLabel } from '../lib/format.js';
 import { bufferMinutes, promoText, withBufferClips } from '../lib/schedule.js';
-
-/** "Room A is open until 6 PM" style summary of the current hour, for today only. */
-function nowSummary(rooms, avail, settings) {
-  if (!avail || avail.date !== avail.now.date) return null;
-  const now = avail.now.hour + avail.now.minute / 60;
-  if (now < settings.open_hour) return `Opens at ${hourLabel(settings.open_hour)} today.`;
-  if (now >= settings.close_hour) return 'Closed for today. Book a slot for tomorrow.';
-  const parts = rooms.map((room) => {
-    const busy = avail.rooms.find((r) => r.id === room.id)?.busy || [];
-    const current = busy.find((b) => now >= b.start && now < b.end);
-    if (current) return `${room.name} is in use until ${hourLabel(current.end)}`;
-    // Right after a booking the room is being cleaned and can't be started yet.
-    const cleaning = busy.find((b) => b.kind !== 'block' && b.bufferEnd && now >= b.end && now < b.bufferEnd);
-    if (cleaning) return `${room.name} is being cleaned until ${hourLabel(cleaning.bufferEnd)}`;
-    const next = busy.filter((b) => b.start > now).sort((a, b) => a.start - b.start)[0];
-    return `${room.name} is open${next ? ` until ${hourLabel(next.start)}` : ' for the rest of the day'}`;
-  });
-  return `Right now: ${parts.join('. ')}.`;
-}
 
 export default function Home() {
   const { data: siteData, status } = useSite();
@@ -110,15 +91,10 @@ export default function Home() {
 
           <div className="hero-board">
             <div className="board-bar">
-              <div>
-                <h2 className="board-title">
-                  {shownDate ? `${relativeDay(shownDate, today)}${shownDate !== today ? '' : `, ${dateLabel(shownDate)}`}` : 'Today'}
-                </h2>
-                <p className="board-status" aria-live="polite">
-                  {(avail && settings && nowSummary(rooms, avail, settings)) ||
-                    (avail && !avail.window.open ? avail.window.reason : t['home.boardHint'])}
-                </p>
-              </div>
+              {/* The day buttons say which day is shown; the heading stays for screen readers only. */}
+              <h2 className="sr-only">
+                {shownDate ? `${relativeDay(shownDate, today)}${shownDate !== today ? '' : `, ${dateLabel(shownDate)}`}` : 'Today'}
+              </h2>
               {today && (
                 <div className="day-switch" role="group" aria-label="Choose a day">
                   {[0, 1, 2].map((n) => {
@@ -214,17 +190,6 @@ export default function Home() {
                 : site.defaultGallery
             }
           />
-          <div className="backline">
-            <h3 className="backline-title">{site.backlineTitle}</h3>
-            <dl className="backline-list">
-              {site.backline.map((b) => (
-                <div key={b.what} className="backline-row">
-                  <dt>{b.what}</dt>
-                  <dd>{b.gear}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
         </div>
       </section>
 
