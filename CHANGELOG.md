@@ -38,6 +38,7 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 - The "DMG Studio" title and description at the top of the booking card on the home page are hidden for now. Switch `SHOW_BOOKING_CARD_HEADER` in `frontend/src/config/site.js` to bring them back.
 
 ### Fixed
+- Changing page no longer flashes the next page for a split second before the loading screen covers it.
 - The map card on the Visit section no longer prints a maps URL as the address.
 - Payment page: after the receipt is sent, the big booking code card and the "Save your booking code" note now show there too (not on the QR page, where the customer is still paying).
 - Home booking card: the "pick a start time" hint is a calm neutral line instead of red, and the summary now shows the free promo hour (for example "2-5 PM (2 hours + 1 hour free)") exactly as the Book page does, only when it applies.
