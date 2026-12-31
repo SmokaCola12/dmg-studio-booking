@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { MessageSquare, Phone, Mail } from 'lucide-react';
 import { adminApi } from '../../lib/api.js';
-import { ConfirmDialog, Dialog, Field, StatusBadge } from '../../components/ui.jsx';
+import { ConfirmDialog, Field, StatusBadge } from '../../components/ui.jsx';
+import { Sheet } from '../../components/Sheet.jsx';
 import { ChangeRequestedChip, RescheduleDecisionDialog, requestFromBooking, slotText } from './RescheduleRequests.jsx';
 import { bookingEnd, bookingStart, dateLabel, formatPhone, hourLabel, instantLabel, hoursText, paymentLabel, peso, rangeLabel, splitStart } from '../../lib/format.js';
 import { useAdmin } from './admin-shared.jsx';
@@ -78,7 +79,7 @@ export function BookingDialog({ booking, open, onOpenChange, onSaved }) {
 
   return (
     <>
-      <Dialog
+      <Sheet
         open={open}
         onOpenChange={onOpenChange}
         title={who}
@@ -315,7 +316,7 @@ export function BookingDialog({ booking, open, onOpenChange, onSaved }) {
             )}
           </div>
         </div>
-      </Dialog>
+      </Sheet>
 
       <RescheduleDecisionDialog
         target={decision}

@@ -13,6 +13,8 @@ export default defineConfig({
     port: 5173,
     // Listen on your LAN too, so you can open the dev site on your phone at http://<your-computer-ip>:5173
     host: true,
+    // Let a Cloudflare quick tunnel (cloudflared tunnel --url http://localhost:5173) reach the dev site.
+    allowedHosts: ['.trycloudflare.com'],
     proxy: {
       '/api': `http://localhost:${apiPort}`,
       '/media': `http://localhost:${apiPort}`,

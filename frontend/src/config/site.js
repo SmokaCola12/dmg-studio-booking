@@ -24,7 +24,7 @@ export const site = {
 
   // Where people find you. The owner can override the contact details below in /admin/content; these are the defaults.
   address: ['10-U-A Baltazar St. Grace Park West, Caloocan, 1405 Metro Manila'],
-  landmark: 'Near 5th Avenue LRT Station',
+  landmark: 'Near Global Oil Gas Station • 5th Avenue, C-3 Road',
   // Used for the embedded map and the "Get directions" link. A plain address or place name works.
   mapsQuery: '14.6465996,120.9777696',
   // Where "Open in Maps" and "Get directions" go: the studio's own Google Maps link.
@@ -73,6 +73,23 @@ export const site = {
     },
   ],
 
-  // Gallery photos are uploaded in /admin/content. These labels show on the placeholders until the first photo is added.
+  // Gallery photos are uploaded in /admin/content. Until the first one is uploaded, these photos of the room show instead
+  // (cut from the studio's poster, files in frontend/public/images).
+  defaultGallery: [
+    { key: 'room', src: '/images/studio-room.jpg', alt: 'The rehearsal room: drum kit, guitar amp, bass rig and mic' },
+    { key: 'kit', src: '/images/studio-kit.jpg', alt: 'Pearl drum kit in blue sparkle with cymbals' },
+    { key: 'bass', src: '/images/studio-bass-rig.jpg', alt: 'Hartke LH1000 bass head on a 4x10 cabinet' },
+  ],
   galleryPlaceholders: ['Drum kit and cymbals', 'Amp wall', 'Mixer and PA'],
+
+  // "Full backline" list under the studio photos (from the studio's promo reel and poster).
+  backlineTitle: 'Full backline. Just bring your band.',
+  backline: [
+    { what: 'Drums', gear: 'Pearl Export 5-piece kit + cymbals' },
+    { what: 'Guitar amp', gear: 'BOSS Katana-100 MkII' },
+    { what: 'Bass amp', gear: 'Hartke LH1000 head + HyDrive 4x10 cabinet' },
+    { what: 'Vocal mics', gear: 'Shure dynamic mics: 2 wired + 3 wireless' },
+    { what: 'Speakers', gear: '4 AD vocal speakers' },
+    { what: 'Mixer', gear: 'Soundcraft Ui16, 16-channel digital mixer' },
+  ],
 };

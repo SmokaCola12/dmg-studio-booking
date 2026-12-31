@@ -10,6 +10,7 @@ import { bookingEnd, bookingStart, clockText, dateLabel, peso, rangeLabel, sizeT
 import { ConfirmDialog, Field } from '../components/ui.jsx';
 import { PaymentNote, paymentStage } from '../components/PaymentNote.jsx';
 import { CodeCardStandalone } from '../components/CodeCard.jsx';
+import { MyBookingGuide } from '../components/MyBookingGuide.jsx';
 import { PolicyDialog } from '../components/PolicyDialog.jsx';
 import { policyAlreadyAccepted, rememberPolicyAccepted } from '../config/policy.js';
 
@@ -362,6 +363,7 @@ function PayView({ booking, phone, serverTime, holdMinutes, messenger, onBooking
                 Take a screenshot or tap Copy code. You’ll need it, together with your mobile number, to check your booking or cancel it later.
               </p>
               <CodeCardStandalone code={booking.code} color={booking.room?.color} />
+              <MyBookingGuide show />
             </>
           )}
           <PaymentNote booking={booking} serverTime={serverTime} />
@@ -636,7 +638,7 @@ function Uploader({ file, preview, inputRef, onPick, error, refValue, onRef, ocr
         </p>
       )}
       {file && <ReceiptRead ocr={ocr} amountDue={amountDue} />}
-      <Field label="GCash reference number" optional hint="Filled in from your screenshot when we can read it. Helps the studio find your payment faster.">
+      <Field label="GCash reference number" hint="Filled in from your screenshot when we can read it. Helps the studio find your payment faster.">
         {(p) => <input {...p} className="input tnum" inputMode="numeric" autoComplete="off" value={refValue} onChange={(e) => onRef(e.target.value)} maxLength={40} />}
       </Field>
     </div>

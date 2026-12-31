@@ -245,7 +245,7 @@ export function DayView({
             How to book
           </button>
         )}
-        {view === 'timeline' && <Legend isPublic={isPublic} />}
+        {view === 'timeline' && !isPublic && <Legend isPublic={isPublic} />}
       </div>
 
       {view === 'list' ? (

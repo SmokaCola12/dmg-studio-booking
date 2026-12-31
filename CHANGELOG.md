@@ -7,6 +7,12 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 ## [Unreleased]
 
 ### Added
+- Redesign of the customer site and admin in the studio's poster and promo-reel style: always dark, the warmer red-orange, wide uppercase headings, pill buttons and grouped lists. Red now means a signal: solid for booked or your picked hour, an outline for waiting, nothing for free. On phones the start time is picked on a spinning wheel with a Wheel | List switch (the list shows taken times greyed out and marked); dialogs open as sheets that slide up; pages fade between each other. Admin gets a translucent sidebar and tab bar, iOS-style settings lists and a Today timeline of the room's day. Animations are off for visitors who prefer reduced motion. No API changes.
+- The promo under the home heading is now a bubble that hops with a red dot until it is tapped; a tap opens the offer as a pop-up that grows out of the bubble and shrinks back into it on close. It never opens by itself.
+- After a booking is done (the confirmation page, or the GCash page once the receipt is sent), a short guide shows where to find it again: on phones it dims the page, rings "More", then opens the menu and rings "My booking"; on wider screens it rings the "My booking" link in the header. It shows once per device and closes with Got it, Skip, Escape or a tap on the page.
+- Guitar and bass repair and restoration promo: a "Repair & restoration" card (setup, restringing, fret work, electronics, restoration, refinishing and repainting) with "Message us for a quote" on Messenger, a call button and an email button (subject "Guitar / bass repair quote"). It opens from the new "More" menu in the header and from a "New at DMG: Guitar & bass repair" section on the home page, between "The studio" and the house rules. On phones the header shows only More and Book; "My booking" moves into the More menu. Price, timing and drop-off are agreed with each customer, so the card lists none.
+- "The studio" on the home page shows three photos of the room (from the studio poster) until photos are uploaded in Admin → Studio page.
+- When no start time fits the picked hours on a day (or the studio is closed), the booking card suggests what does: a shorter session that still fits that day with its start times, another studio that day, and the next day within two weeks that fits the picked hours. A tap picks it. If none fit, it says so and asks the customer to message the studio.
 - "Change date or time" on My booking is now a request the studio approves or declines: the booking keeps its time, the new time is held (new setting `reschedule_hold_hours`, 1 to 72, default 24), the customer can withdraw, and staff get a "Change requests" list with Approve and Decline plus emails to both sides. New `POST /api/bookings/reschedule/withdraw` and `GET /api/admin/reschedule-requests` with `.../:id/approve` and `/decline`; `POST /api/bookings/reschedule` now creates a pending request; see `docs/API.md`.
 - New studio setting `show_faq` (default on) lets the owner hide the FAQ section on the public site from the admin page; the saved FAQ text is kept. It is returned in `settings` from `GET /api/site` and saved with `PUT /api/admin/settings` (must be `true` or `false`, else `400` with a `show_faq` field error); see `docs/API.md`.
 - Before the GCash QR appears, customers now get a pop-up with the Schedule Cancellation Policy and the Rescheduling Policy and must tick "I have read and agree" to continue (or go Back). The number of hours in the text is the "Online cancellation and rescheduling close" setting, so it always matches the rule the server enforces (set it to 48 in Admin → Settings for the 48 hour policy). The server also refuses the QR unless the page sends `policyAccepted: true` (`409`, `code: "policy_required"`), and records one `policy_accepted` entry per booking in the GCash audit trail (shown to staff as "Agreed to the cancellation and rescheduling policy"). `POST /api/bookings/payment-qr` now needs `policyAccepted: true`; see `docs/API.md`.
@@ -14,9 +20,16 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 - Admin → Studio page can now edit the FAQ (add, delete, reorder), the house rules and the site-wide text (home, header and footer, booking pages, how-to-book steps), each with its own Save and "Reset to default". Nothing changes on the public site until something is saved; anything left blank keeps the built-in wording. New `PUT /api/admin/content/copy`; `copy` is added to `GET /api/admin/content` and to `content` in `GET /api/site`.
 
 ### Changed
+- The booking and GCash forms no longer mark fields "(optional)" (band name, notes, GCash reference). Admin forms still do.
+- "Confirmed" is green again everywhere it is a status (customer ticket, admin lists, the confirmed blocks on the admin Today timeline); red stays for waiting items.
+- The "Visit" link in the header is now "More", a small menu with Visit and Repair & restoration.
+- The default landmark is now "Near Global Oil Gas Station • 5th Avenue, C-3 Road", and the opening hours given to search engines are 8 AM to 11 PM. (A landmark or hours saved in the admin still win.)
 - Customer wording now says a change of date or time is a request the studio confirms (default FAQ answer, the house rule on Home, and the note on the review step); the booking keeps its current time until then.
 
 ### Removed
+- The "Today, Thu, Dec 31 / Right now: …" heading above the home page's day board. The Today / Tomorrow buttons already show which day is on the board.
+- The tagline under the logo in the footer, and its "Footer tagline" field in Admin → Studio page.
+- The "How to read the timeline" button on the public schedule board (staff still have it).
 - The sentence "Then, enter your booking details on the next page." under the home heading is gone.
 - The small "The studios, as they are" label above the home gallery is gone, and the gallery heading now reads "The studio" instead of "Inside the studio".
 - The small labels above the house rules ("Before you come"), the questions ("FAQ") and the Visit section ("Find the door") on the home page are gone, and the FAQ heading now reads "FAQs" instead of "Questions". The short line above those headings stays.
@@ -25,6 +38,7 @@ Categories: **Added**, **Changed**, **Fixed**, **Removed**, **Security**.
 - The "DMG Studio" title and description at the top of the booking card on the home page are hidden for now. Switch `SHOW_BOOKING_CARD_HEADER` in `frontend/src/config/site.js` to bring them back.
 
 ### Fixed
+- The map card on the Visit section no longer prints a maps URL as the address.
 - Payment page: after the receipt is sent, the big booking code card and the "Save your booking code" note now show there too (not on the QR page, where the customer is still paying).
 - Home booking card: the "pick a start time" hint is a calm neutral line instead of red, and the summary now shows the free promo hour (for example "2-5 PM (2 hours + 1 hour free)") exactly as the Book page does, only when it applies.
 - Book page on phones: the bottom bar now says what is still missing before "Review booking" (choose how to pay, choose 50% or 100%, or add name, mobile and email) without changing its height; the button stays tappable for the details so the missing fields get marked.

@@ -9,27 +9,10 @@ import { DayView } from '../components/DayView.jsx';
 import { BookingCard } from '../components/BookingCard.jsx';
 import { Gallery } from '../components/Gallery.jsx';
 import { HowToBook } from '../components/HowToBook.jsx';
-import { addDays, dateLabel, hourLabel, hoursSentence, relativeDay, rangeLabel } from '../lib/format.js';
+import { PromoPopup } from '../components/PromoPopup.jsx';
+import { RepairSection } from '../components/RepairPromo.jsx';
+import { addDays, dateLabel, hoursSentence, relativeDay, rangeLabel } from '../lib/format.js';
 import { bufferMinutes, promoText, withBufferClips } from '../lib/schedule.js';
-
-/** "Room A is open until 6 PM" style summary of the current hour, for today only. */
-function nowSummary(rooms, avail, settings) {
-  if (!avail || avail.date !== avail.now.date) return null;
-  const now = avail.now.hour + avail.now.minute / 60;
-  if (now < settings.open_hour) return `Opens at ${hourLabel(settings.open_hour)} today.`;
-  if (now >= settings.close_hour) return 'Closed for today. Book a slot for tomorrow.';
-  const parts = rooms.map((room) => {
-    const busy = avail.rooms.find((r) => r.id === room.id)?.busy || [];
-    const current = busy.find((b) => now >= b.start && now < b.end);
-    if (current) return `${room.name} is in use until ${hourLabel(current.end)}`;
-    // Right after a booking the room is being cleaned and can't be started yet.
-    const cleaning = busy.find((b) => b.kind !== 'block' && b.bufferEnd && now >= b.end && now < b.bufferEnd);
-    if (cleaning) return `${room.name} is being cleaned until ${hourLabel(cleaning.bufferEnd)}`;
-    const next = busy.filter((b) => b.start > now).sort((a, b) => a.start - b.start)[0];
-    return `${room.name} is open${next ? ` until ${hourLabel(next.start)}` : ' for the rest of the day'}`;
-  });
-  return `Right now: ${parts.join('. ')}.`;
-}
 
 export default function Home() {
   const { data: siteData, status } = useSite();
@@ -94,37 +77,24 @@ export default function Home() {
             </p>
           </div>
 
-          {/* The offer sits right under the heading so it is seen before the customer picks a time. */}
+          {/* The offer pops up once per visit, then lives as a small chip right under the heading. */}
           {promo && (
-            <aside className="promo promo--top" aria-label="Promo">
-              <div className="promo-inner">
-                <div className="promo-graphic" aria-hidden="true">
-                  {Array.from({ length: settings.promo_buy_hours }, (_, i) => (
-                    <span key={i} />
-                  ))}
-                  {Array.from({ length: settings.promo_free_hours }, (_, i) => (
-                    <span key={`f${i}`} className="free" />
-                  ))}
-                </div>
-                <p className="promo-text">{promo}</p>
-                <p className="promo-note">{t['home.promoNote']}</p>
-              </div>
-            </aside>
+            <PromoPopup
+              text={promo}
+              note={t['home.promoNote']}
+              buy={settings.promo_buy_hours}
+              free={settings.promo_free_hours}
+            />
           )}
 
           {settings && rooms.length > 0 && today && <BookingCard rooms={rooms} settings={settings} today={today} />}
 
           <div className="hero-board">
             <div className="board-bar">
-              <div>
-                <h2 className="board-title">
-                  {shownDate ? `${relativeDay(shownDate, today)}${shownDate !== today ? '' : `, ${dateLabel(shownDate)}`}` : 'Today'}
-                </h2>
-                <p className="board-status" aria-live="polite">
-                  {(avail && settings && nowSummary(rooms, avail, settings)) ||
-                    (avail && !avail.window.open ? avail.window.reason : t['home.boardHint'])}
-                </p>
-              </div>
+              {/* The day buttons say which day is shown; the heading stays for screen readers only. */}
+              <h2 className="sr-only">
+                {shownDate ? `${relativeDay(shownDate, today)}${shownDate !== today ? '' : `, ${dateLabel(shownDate)}`}` : 'Today'}
+              </h2>
               {today && (
                 <div className="day-switch" role="group" aria-label="Choose a day">
                   {[0, 1, 2].map((n) => {
@@ -217,13 +187,15 @@ export default function Home() {
             items={
               photos.length > 0
                 ? photos.map((g) => ({ key: g.id ?? g.src, src: g.src, alt: g.alt }))
-                : site.galleryPlaceholders.map((label) => ({ key: label, label }))
+                : site.defaultGallery
             }
           />
         </div>
       </section>
 
-      <section className="section" aria-labelledby="rules-title">
+      <RepairSection />
+
+      <section className="section section-alt" aria-labelledby="rules-title">
         <div className={showFaq ? 'wrap two-col' : 'wrap two-col two-col--one'}>
           <div>
             <h2 id="rules-title" className="section-title">{t['home.rulesTitle']}</h2>
@@ -254,7 +226,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section-alt" id="visit" aria-labelledby="visit-title">
+      <section className="section" id="visit" aria-labelledby="visit-title">
         <div className="wrap visit">
           <div className="visit-info">
             <h2 id="visit-title" className="section-title">{t['home.visitTitle']}</h2>
@@ -291,7 +263,7 @@ export default function Home() {
             {/* Covers Google's own info card so "Open in Maps" always goes to the studio's saved Google Maps link. */}
             <a className="map-card" href={site.mapsLink} target="_blank" rel="noreferrer">
               <strong>{site.name}</strong>
-              <span>{info.address[info.address.length - 1]}</span>
+              <span>{[...info.address].reverse().find((l) => !/^https?:\/\//i.test(l.trim())) || ''}</span>
               <span className="map-card-btn">Open in Maps</span>
             </a>
           </div>

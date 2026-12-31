@@ -1,0 +1,134 @@
+/* ---------------------------------------------------------------
+   "Where is my booking" guide (MyBookingGuide.jsx): dims the page, rings the target
+   (More, then My booking inside it), and points at it with a speech bubble.
+---------------------------------------------------------------- */
+.guide {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+}
+
+.guide-dim {
+  position: absolute;
+  inset: 0;
+}
+
+/* The ring is the hole: its huge shadow is the dimmed page around it. */
+.guide-ring {
+  position: fixed;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 2px var(--lit),
+    0 0 0 9999px rgb(0 0 0 / 0.62);
+  pointer-events: none;
+  transition:
+    left var(--dur-m) var(--spring),
+    top var(--dur-m) var(--spring),
+    width var(--dur-m) var(--spring),
+    height var(--dur-m) var(--spring),
+    border-radius var(--dur-m) ease;
+  animation: guide-in var(--dur-m) ease both;
+}
+
+.guide-ring--item {
+  border-radius: 14px;
+}
+
+.guide-ring::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--lit);
+  animation: guide-pulse 1.6s ease-out infinite;
+}
+
+@keyframes guide-in {
+  from { opacity: 0; }
+}
+
+@keyframes guide-pulse {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+
+.guide-bubble {
+  position: fixed;
+  padding: 16px 16px 12px;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--lift-2), inset 0 0 0 1px var(--material-edge);
+  animation: guide-pop var(--dur-m) var(--spring) both;
+  transform-origin: var(--arrow-x) 0;
+}
+
+/* Arrow pointing up at the ring */
+.guide-bubble::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: calc(var(--arrow-x) - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 3px 0 0 0;
+  background: var(--surface);
+  box-shadow: inset 1px 1px 0 var(--material-edge);
+  rotate: 45deg;
+}
+
+@keyframes guide-pop {
+  from { opacity: 0; scale: 0.9; translate: 0 -6px; }
+}
+
+.guide-title {
+  margin: 0 0 4px;
+  font-weight: 800;
+  font-stretch: 112%;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+
+.guide-body {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}
+
+.guide-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.guide-skip {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.guide-skip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-ring,
+  .guide-bubble {
+    animation: none;
+    transition: none;
+  }
+  .guide-ring::after {
+    animation: none;
+  }
+}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { CalendarPlus, MessageCircle, QrCode } from 'lucide-react';
 import { BookingTicket } from '../components/BookingTicket.jsx';
+import { MyBookingGuide } from '../components/MyBookingGuide.jsx';
 import { paymentStage } from '../components/PaymentNote.jsx';
 import { downloadIcs } from '../lib/ics.js';
 import { useCopy, useStudioInfo } from '../lib/site-data.jsx';
@@ -72,6 +73,9 @@ export default function BookingDone() {
       </p>
 
       <BookingTicket booking={booking} serverTime={serverTime} onPaymentExpire={refresh} />
+
+      {/* Once the booking is in (not while it still waits for payment): show where to find it again. */}
+      <MyBookingGuide show={!needsPayment} />
 
       <div className="done-actions">
         {needsPayment && (

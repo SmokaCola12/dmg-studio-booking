@@ -5,7 +5,6 @@ import { AlertTriangle, Plus } from 'lucide-react';
 import { adminApi } from '../../lib/api.js';
 import { bookingEnd, bookingStart, dateLabel, minutesText, peso, rangeLabel } from '../../lib/format.js';
 import { bufferMinutes, isDead, withBufferClips } from '../../lib/schedule.js';
-import { DayView } from '../../components/DayView.jsx';
 import { MonthCalendar } from '../../components/MonthCalendar.jsx';
 import { LoadError, PageHead, useAdmin, useLoader } from './admin-shared.jsx';
 import { BookingRow } from './BookingRow.jsx';
@@ -13,6 +12,7 @@ import { BookingDialog } from './BookingDialog.jsx';
 import { NewBookingDialog } from './EntryDialogs.jsx';
 import { gcashLink, needsPaymentCheck } from './payment-shared.jsx';
 import { RescheduleDecisionDialog, RescheduleRequestsSection } from './RescheduleRequests.jsx';
+import { TodayTimeline } from './TodayTimeline.jsx';
 
 export function boardItems(day) {
   const items = {};
@@ -141,6 +141,34 @@ export default function Overview() {
         <RescheduleRequestsSection requests={d.rescheduleRequests} onDecide={(request, mode) => setDecision({ request, mode })} />
       )}
 
+      <section className="a-section a-section--first" aria-labelledby="board-title">
+        <div className="a-section-head">
+          <h2 id="board-title" className="a-h2">
+            {date === today ? 'Today’s studios' : `Studios on ${date ? dateLabel(date, { long: true }) : ''}`}
+          </h2>
+          <Link to="/admin/schedule" className="a-link">
+            Open schedule
+          </Link>
+        </div>
+        <BufferConflicts day={day.data} />
+        {day.data && s ? (
+          <TodayTimeline
+            rooms={boardRooms(day.data)}
+            openHour={s.open_hour}
+            closeHour={s.close_hour}
+            items={items}
+            nowHour={date === today ? nowHour : null}
+            onSelectClip={(it) => openBooking(it.data)}
+            onSelectFree={(room, h) => {
+              setNewDefaults({ roomId: room.id, date, startHour: h });
+              setNewOpen(true);
+            }}
+          />
+        ) : (
+          <div className="skeleton" style={{ height: 160 }} />
+        )}
+      </section>
+
       <dl className="stats">
         <div>
           <dt>Bookings today</dt>
@@ -239,36 +267,6 @@ export default function Overview() {
           </div>
         </section>
       )}
-
-      <section className="a-section" aria-labelledby="board-title">
-        <div className="a-section-head">
-          <h2 id="board-title" className="a-h2">
-            {date === today ? 'Today’s studios' : `Studios on ${date ? dateLabel(date, { long: true }) : ''}`}
-          </h2>
-          <Link to="/admin/schedule" className="a-link">
-            Open schedule
-          </Link>
-        </div>
-        <BufferConflicts day={day.data} />
-        {day.data && s ? (
-          <DayView
-            timelineOnly
-            rooms={boardRooms(day.data)}
-            openHour={s.open_hour}
-            closeHour={s.close_hour}
-            items={items}
-            nowHour={date === today ? nowHour : null}
-            onSelectClip={(it) => openBooking(it.data)}
-            onSelectFree={(room, h) => {
-              setNewDefaults({ roomId: room.id, date, startHour: h });
-              setNewOpen(true);
-            }}
-            freeLabel="New booking in"
-          />
-        ) : (
-          <div className="skeleton" style={{ height: 160 }} />
-        )}
-      </section>
 
       <section className="a-section" aria-labelledby="upcoming-title">
         <div className="a-section-head">

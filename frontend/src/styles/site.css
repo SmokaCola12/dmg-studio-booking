@@ -490,7 +490,7 @@
 }
 
 .promo-graphic span.free {
-  background: repeating-linear-gradient(135deg, rgb(224 50 43 / 0.6) 0 4px, transparent 4px 8px); /* --marigold at 60% */
+  background: repeating-linear-gradient(135deg, rgb(214 61 25 / 0.6) 0 4px, transparent 4px 8px); /* --marigold at 60% */
   box-shadow: inset 0 0 0 1.5px var(--marigold);
 }
 
@@ -1976,3 +1976,1032 @@ html.splash-open {
   .splash-name { animation-duration: 1ms; animation-delay: 0s; }
   .splash-hint { animation-duration: 1ms; animation-delay: 0s; }
 }
+
+/* ===============================================================
+   Customer-site pass (poster / promo-reel language)
+   Wide heavy Archivo headings, mono tracked labels, red only as a signal,
+   materials only where something sits OVER content.
+   =============================================================== */
+
+/* Header: a bar floating over the page, so it earns a material */
+.site-header {
+  background: var(--material-dark);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-bottom: 1px solid var(--material-dark-edge);
+}
+
+.wordmark {
+  font-weight: 900;
+}
+
+.nav-link {
+  border-radius: var(--r-pill);
+  font-weight: 650;
+  transition: background-color var(--dur-s) ease, color var(--dur-s) ease;
+}
+
+.nav-link.active {
+  background: rgb(255 255 255 / 0.1);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+}
+
+/* Hero: a faint mixer behind the scene. Fader slots (thin verticals) with a few tiny caps,
+   faded out on the text side so it never sits behind small copy. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(28px, 5vw, 64px) clamp(32px, 5vw, 56px);
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(rgb(242 239 233 / 0.09), rgb(242 239 233 / 0.09)) 139px 22% / 9px 14px no-repeat,
+    linear-gradient(rgb(242 239 233 / 0.09), rgb(242 239 233 / 0.09)) 355px 61% / 9px 14px no-repeat,
+    linear-gradient(rgb(242 239 233 / 0.09), rgb(242 239 233 / 0.09)) 571px 38% / 9px 14px no-repeat,
+    linear-gradient(rgb(214 61 25 / 0.35), rgb(214 61 25 / 0.35)) 859px 47% / 9px 14px no-repeat,
+    repeating-linear-gradient(90deg, rgb(242 239 233 / 0.035) 0 1px, transparent 1px 72px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 18%, #000 70%);
+  mask-image: linear-gradient(90deg, transparent 0, transparent 18%, #000 70%);
+}
+
+@media (max-width: 640px) {
+  .hero::before {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 40%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 0, transparent 40%, #000 100%);
+  }
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 8.4vw, 5.75rem);
+  font-weight: 880;
+  font-stretch: var(--font-poster);
+  letter-spacing: -0.02em;
+  line-height: 0.94;
+  text-transform: uppercase;
+  color: var(--lit);
+}
+
+/* First line in Paper, whatever follows in red (a two-line stack like the reel) */
+.hero-title::first-line {
+  color: #f2efe9;
+}
+
+.hero-lead {
+  color: var(--plum-300);
+  font-size: var(--t-md);
+}
+
+.hero-lead strong {
+  color: var(--plum-100);
+}
+
+.hero .hero-kicker {
+  font-family: var(--mono);
+  letter-spacing: var(--track-label);
+  color: var(--plum-300);
+}
+
+/* Spec strip becomes an inset group */
+.hero-facts {
+  margin-top: 32px;
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--plum-900);
+  box-shadow: var(--sheen), inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  overflow: hidden;
+}
+
+.hero-facts > div {
+  padding: 14px 28px;
+  margin-right: 0;
+  border-right: 1px solid rgb(255 255 255 / 0.06);
+}
+
+.hero-facts dt {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--plum-300);
+}
+
+@media (max-width: 640px) {
+  .hero-facts > div {
+    padding: 13px 16px;
+    border-right: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  }
+  .hero-facts > div:last-child {
+    border-bottom: 0;
+  }
+}
+
+/* Day switch: a capsule track, paper pill for the selected day */
+.day-switch {
+  padding: 3px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--plum-900);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+.day-btn {
+  border-radius: var(--r-pill);
+  font-weight: 700;
+  transition:
+    background-color var(--dur-s) ease,
+    color var(--dur-s) ease,
+    transform var(--dur-s) var(--spring-firm),
+    box-shadow var(--dur-s) ease;
+}
+
+.day-btn[aria-pressed='true'] {
+  background: var(--plum-100);
+  color: var(--plum-950);
+  box-shadow: var(--lift-1);
+}
+
+.board-title {
+  font-weight: 850;
+  font-stretch: 118%;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+
+.board-status {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Legend in the same lit / armed / unlit language */
+.board-legend {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lg {
+  border-radius: 3px;
+}
+
+.lg-open {
+  border: 1px solid var(--plum-600);
+  background: transparent;
+}
+
+.lg-booked {
+  background: var(--lit);
+}
+
+.board-skeleton,
+.board-empty {
+  border-radius: var(--r-card);
+}
+
+/* Promo: a solid red block, Paper uppercase text, square corners (the poster banner) */
+.promo,
+.promo--top {
+  background: var(--lit);
+  color: var(--lit-ink);
+  border: 0;
+  border-radius: 0;
+}
+
+.promo-text {
+  font-weight: 880;
+  font-stretch: var(--font-poster);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  font-size: clamp(1.3125rem, 3.2vw, 1.75rem);
+  line-height: 1.1;
+}
+
+.promo-note {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lit-ink);
+  opacity: 0.92;
+}
+
+.promo-graphic span {
+  border-radius: 2px;
+  background: var(--lit-ink);
+}
+
+.promo-graphic span.free {
+  background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.85) 0 3px, transparent 3px 7px);
+  box-shadow: inset 0 0 0 1.5px var(--lit-ink);
+}
+
+.promo--top {
+  margin-top: clamp(20px, 3vw, 28px);
+}
+
+.promo--top .promo-graphic span {
+  border-radius: 2px;
+}
+
+/* Sections: one subject each, more air, big wide headings */
+.section {
+  padding-block: clamp(72px, 11vw, 144px);
+}
+
+.section-alt {
+  background: var(--surface);
+}
+
+.section-head {
+  max-width: 880px;
+  margin-bottom: clamp(32px, 6vw, 64px);
+}
+
+.section-kicker {
+  width: auto;
+  min-width: 0;
+  padding-top: 0;
+  border-top: 0;
+  margin-bottom: 16px;
+  color: var(--accent-text);
+  letter-spacing: var(--track-label);
+}
+
+.section-title {
+  font-size: clamp(2rem, 6.2vw, 4rem);
+  font-weight: 880;
+  font-stretch: var(--font-poster);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+}
+
+.section-title:first-child::before {
+  display: none;
+}
+
+.section-lead {
+  margin-top: 18px;
+  font-size: var(--t-md);
+  color: var(--ink-3);
+}
+
+/* Rooms: each one a product row, name and price large */
+.room-list {
+  border-bottom: 0;
+}
+
+.room {
+  padding-block: clamp(32px, 5vw, 56px);
+  border-top: 1px solid var(--line);
+  gap: 24px clamp(24px, 5vw, 64px);
+}
+
+.room-name {
+  font-size: clamp(1.75rem, 4.4vw, 3rem);
+  font-weight: 880;
+  font-stretch: var(--font-poster);
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+
+/* Channel LED in the room colour, not a bar */
+.room-name::before {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--surface-2);
+}
+
+.room-cap {
+  font-family: var(--mono);
+  letter-spacing: 0.12em;
+}
+
+/* Gear: an inset list */
+.room-gear {
+  margin-top: 0;
+  padding: 4px 16px;
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.section-alt .room-gear {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+.room-gear li {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.section-alt .room-gear li {
+  border-bottom-color: var(--line-strong);
+}
+
+.room-gear li:last-child {
+  border-bottom: 0;
+}
+
+.room-price {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 880;
+  font-stretch: var(--font-poster);
+  letter-spacing: -0.02em;
+}
+
+.room-per {
+  letter-spacing: var(--track-label);
+}
+
+/* Gallery: soft real shadows, continuous corners, springy hover */
+.gallery {
+  gap: 10px;
+}
+
+.gallery-item {
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  box-shadow: var(--lift-1);
+}
+
+.gallery-open img {
+  transition: transform var(--dur-l) var(--spring-firm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gallery-open:hover img {
+    transform: scale(1.05);
+  }
+}
+
+/* Empty tiles read as a camera on standby, not as a missing image */
+.gallery-placeholder {
+  border: 0;
+  --bracket: rgb(242 239 233 / 0.28);
+  background:
+    linear-gradient(var(--bracket), var(--bracket)) 14px 14px / 18px 2px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) 14px 14px / 2px 18px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) calc(100% - 14px) 14px / 18px 2px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) calc(100% - 14px) 14px / 2px 18px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) 14px calc(100% - 14px) / 18px 2px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) 14px calc(100% - 14px) / 2px 18px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) calc(100% - 14px) calc(100% - 14px) / 18px 2px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) calc(100% - 14px) calc(100% - 14px) / 2px 18px no-repeat,
+    repeating-linear-gradient(90deg, rgb(242 239 233 / 0.04) 0 1px, transparent 1px 36px),
+    var(--surface);
+}
+
+.section-alt .gallery-placeholder {
+  background-color: var(--surface-2);
+}
+
+.gallery-placeholder .gallery-open {
+  padding: 26px;
+  cursor: zoom-in;
+}
+
+/* "Photo to come" is replaced visually by a standby tag; the words stay for screen readers */
+.gallery-placeholder .label {
+  font-size: 0;
+  letter-spacing: 0;
+}
+
+.gallery-placeholder .label::before {
+  content: '\25CF  STANDBY';
+  font-size: 0.6875rem;
+  letter-spacing: var(--track-label);
+  color: var(--ink-3);
+}
+
+.gallery-cap {
+  font-weight: 800;
+  font-stretch: 112%;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.lb-card {
+  border-radius: var(--r-card);
+}
+
+.lb-btn {
+  background: var(--material-dark);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-color: var(--material-dark-edge);
+}
+
+.lb-placeholder {
+  border: 0;
+}
+
+/* Rules and FAQ: grouped inset lists, like iOS Settings */
+.rules,
+.faq {
+  margin-top: 24px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+
+.section-alt .rules,
+.section-alt .faq {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+.rules li {
+  padding: 15px 18px 15px 44px;
+  border-bottom: 1px solid var(--line);
+}
+
+.section-alt .rules li,
+.section-alt .faq details {
+  border-bottom-color: var(--line-strong);
+}
+
+.rules li:last-child,
+.faq details:last-child {
+  border-bottom: 0;
+}
+
+.rules li::before {
+  left: 18px;
+  top: 1.35em;
+  width: 10px;
+  height: 2px;
+  background: var(--accent-text);
+}
+
+.faq details {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq summary {
+  min-height: 52px;
+  padding: 12px 18px;
+  font-weight: 700;
+}
+
+.faq summary::after {
+  width: 12px;
+  height: 12px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat;
+  transition: transform var(--dur-m) var(--spring);
+}
+
+.faq details p {
+  padding: 0 18px 18px;
+}
+
+/* Visit: address large, contact as rows with hairlines and small red line icons */
+.visit-address {
+  font-size: clamp(1.3125rem, 3vw, 1.75rem);
+  font-weight: 750;
+  font-stretch: 112%;
+  line-height: 1.25;
+}
+
+.visit-map {
+  border-radius: var(--r-card);
+  box-shadow: var(--lift-2);
+}
+
+.map-card {
+  border-radius: var(--r-ctl);
+  box-shadow: var(--lift-2);
+}
+
+.visit-actions {
+  gap: 10px;
+}
+
+/* Footer */
+.site-footer {
+  background: var(--plum-950);
+  border-top: 1px solid var(--plum-800);
+}
+
+.footer-col h2 {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--plum-300);
+}
+
+/* Contact rows: hairline dividers, red-orange line icons (the poster's contact block) */
+.footer-col .footer-line {
+  align-items: center;
+  min-height: 44px;
+  padding-block: 8px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.footer-col .footer-line:last-child {
+  border-bottom: 0;
+}
+
+.footer-col p + p {
+  margin-top: 0;
+}
+
+.footer-line svg {
+  margin-top: 0;
+  color: var(--accent-text);
+}
+
+.footer-line:has(> span) {
+  align-items: flex-start;
+}
+
+/* Full-width red-orange band, like the poster's "BOOK YOUR SESSION" bar.
+   Markup: <section class="cta-band"><div class="wrap cta-band-inner"><p class="cta-band-text">Book your session</p><a class="btn ...">...</a></div></section> */
+.cta-band {
+  background: var(--lit);
+  color: var(--lit-ink);
+}
+
+.cta-band-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding-block: clamp(28px, 5vw, 48px);
+}
+
+.cta-band-text {
+  margin: 0;
+  font-size: clamp(1.75rem, 5vw, 3.25rem);
+  font-weight: 900;
+  font-stretch: var(--font-poster);
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+
+.cta-band .btn {
+  --btn-bg: var(--lit-ink);
+  --btn-fg: var(--plum-950);
+}
+
+.cta-band .btn:hover:not(:disabled) {
+  --btn-bg: var(--lit-ink);
+}
+
+/* Simple pages */
+.page-title {
+  font-size: clamp(2rem, 6vw, 3.75rem);
+  font-weight: 880;
+  font-stretch: var(--font-poster);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+}
+
+.page-lead {
+  font-size: var(--t-md);
+  color: var(--ink-3);
+}
+
+/* Date picker sheet */
+.cal-backdrop {
+  background: rgb(8 8 10 / 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.cal {
+  border: 0;
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--lift-2), inset 0 0 0 1px var(--material-edge);
+}
+
+.cal-day {
+  border-radius: 50%;
+}
+
+.cal-day--on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--page);
+}
+
+/* ---------------------------------------------------------------
+   Home booking card (.bk): a dark card, tokens re-pointed so it works on any page
+---------------------------------------------------------------- */
+.bk {
+  --surface: var(--plum-900);
+  --surface-2: var(--plum-850);
+  --line: var(--plum-800);
+  --line-strong: var(--plum-700);
+  --ink-2: var(--plum-100);
+  --ink-3: var(--plum-300);
+  --seg-thumb: var(--plum-700);
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--plum-900);
+  box-shadow: var(--lift-2), inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  overflow: hidden;
+}
+
+.bk-head,
+.bk-facts,
+.bk-options {
+  border-bottom-color: rgb(255 255 255 / 0.07);
+}
+
+.bk-title {
+  font-size: clamp(1.3125rem, 3vw, 1.75rem);
+  font-weight: 880;
+  font-stretch: var(--font-poster);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.bk-facts svg {
+  color: var(--accent-text);
+}
+
+.bk-opt .label {
+  color: var(--plum-300);
+}
+
+/* Chips and slots: neutral wells; red only when selected (lit). Uses tokens so the Book page works in both schemes. */
+.bk-chip,
+.bk-slot {
+  min-height: 46px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: var(--sheen);
+  transition:
+    background-color var(--dur-s) ease,
+    color var(--dur-s) ease,
+    transform var(--dur-s) var(--spring-firm),
+    box-shadow var(--dur-s) ease;
+}
+
+.bk-chip small {
+  color: var(--ink-3);
+}
+
+.bk-chip[aria-checked='true'],
+.bk-slot[aria-checked='true'] {
+  background: var(--lit);
+  color: var(--lit-ink);
+  box-shadow: var(--lift-1), inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+
+.bk-chip[aria-checked='true'] small {
+  color: var(--lit-ink);
+  opacity: 0.85;
+}
+
+.bk-slot:active,
+.bk-chip:active {
+  transform: scale(0.96);
+}
+
+.bk-slot[aria-checked='true'] {
+  animation: slot-lit var(--dur-m) var(--spring);
+}
+
+@keyframes slot-lit {
+  from {
+    transform: scale(0.94);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bk-chip:hover:not([aria-checked='true']),
+  .bk-slot:hover:not([aria-checked='true']) {
+    background: var(--line-strong);
+    transform: translateY(-1px);
+  }
+}
+
+.bk-day {
+  font-family: var(--mono);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.slot-group-title {
+  letter-spacing: var(--track-label);
+  color: var(--ink-3);
+}
+
+.slot-summary {
+  border-left: 0;
+  border-radius: var(--r-ctl);
+  background: var(--surface-2);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--armed);
+}
+
+.bk-left {
+  background: var(--line-strong);
+  color: var(--ink);
+}
+
+.bk-left.is-last {
+  background: transparent;
+  color: var(--meter-warn);
+  box-shadow: inset 0 0 0 1px var(--meter-warn);
+}
+
+.bk-slot[aria-checked='true'] .bk-left {
+  background: rgb(255 255 255 / 0.2);
+  color: var(--lit-ink);
+  box-shadow: none;
+}
+
+.bk-empty,
+.bk-note,
+.bk-hint {
+  color: var(--ink-3);
+}
+
+.bk-hint.is-ready {
+  color: var(--ink);
+}
+
+.bk-link {
+  color: var(--accent-text);
+}
+
+.bk-foot {
+  border-top-color: rgb(255 255 255 / 0.07);
+}
+
+/* ---------------------------------------------------------------
+   Month calendar: a thin meter bar under each day says how full it is.
+   open = empty meter (unlit), few = mostly lit in meter-warn, full = solid lit (day disabled).
+---------------------------------------------------------------- */
+.mc {
+  padding: 14px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.bk .mc {
+  background: var(--plum-950);
+  box-shadow: none;
+}
+
+.mc-title {
+  color: var(--ink);
+  font-weight: 800;
+  font-stretch: 112%;
+}
+
+.mc-nav button {
+  border-radius: 50%;
+  color: var(--ink);
+  transition: background-color var(--dur-s) ease, transform var(--dur-s) var(--spring-firm);
+}
+
+.mc-nav button:active:not(:disabled) {
+  background: var(--surface-2);
+  transform: scale(0.92);
+}
+
+.mc-wd {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.mc-grid {
+  gap: 3px;
+}
+
+.mc-day {
+  --meter: 0%;
+  --meter-fill: var(--meter-warn);
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--dur-s) ease,
+    color var(--dur-s) ease,
+    transform var(--dur-s) var(--spring-firm);
+}
+
+.mc-day:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mc-day:hover:not(:disabled):not(.is-on) {
+    background: var(--surface-2);
+  }
+}
+
+.mc-day.is-today {
+  box-shadow: inset 0 0 0 1.5px var(--ink-3);
+}
+
+.mc-day:disabled {
+  color: var(--ink-3);
+  opacity: 0.45;
+}
+
+/* The meter: four segments */
+.mc-day--open::after,
+.mc-day--few::after,
+.mc-day--full::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 22px;
+  height: 3px;
+  margin-left: -11px;
+  border-radius: 1px;
+  background:
+    linear-gradient(90deg, var(--meter-fill) var(--meter), var(--line-strong) var(--meter));
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
+  mask-image: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
+}
+
+.mc-day--open {
+  --meter: 0%;
+}
+
+.mc-day--few {
+  --meter: 75%;
+}
+
+.mc-day--full {
+  --meter: 100%;
+  --meter-fill: var(--lit);
+  opacity: 1;
+}
+
+.mc-day--full:disabled {
+  opacity: 0.7;
+}
+
+/* Selected day: neutral paper disc (red is saved for the selected hour) */
+.mc-day.is-on {
+  background: var(--ink);
+  color: var(--page);
+  box-shadow: var(--lift-1);
+}
+
+.mc-day.is-on::after {
+  --meter-fill: var(--page);
+  background: linear-gradient(90deg, var(--page) var(--meter), rgb(128 128 128 / 0.5) var(--meter));
+}
+
+/* Legend: the same meter, in miniature */
+.mc-legend {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.mc-dot {
+  width: 18px;
+  height: 3px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent 0, transparent 100%), var(--line-strong);
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
+  mask-image: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
+}
+
+.mc-dot--few {
+  background: linear-gradient(90deg, var(--meter-warn) 75%, var(--line-strong) 75%);
+}
+
+/* Staff-style marks share the language: pending = armed outline, count = neutral */
+.mc-count {
+  background: var(--line-strong);
+  color: var(--ink);
+}
+
+.mc-count--pending {
+  background: transparent;
+  color: var(--armed-text);
+  box-shadow: inset 0 0 0 1px var(--armed);
+}
+
+.mc-day.is-on .mc-count {
+  background: var(--page);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-slot[aria-checked='true'] {
+    animation: none;
+  }
+  .bk-slot,
+  .bk-chip,
+  .mc-day,
+  .day-btn,
+  .faq summary::after {
+    transition-duration: 1ms;
+  }
+  .bk-slot:active,
+  .bk-chip:active,
+  .mc-day:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* "Full backline" gear list under the studio photos. */
+.backline {
+  margin-top: clamp(28px, 5vw, 48px);
+}
+.backline-title {
+  margin: 0 0 14px;
+  font-size: var(--t-md);
+  font-weight: 850;
+  font-stretch: 118%;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.backline-list {
+  margin: 0;
+  border-radius: var(--r-card, 22px);
+  background: var(--surface);
+  box-shadow: var(--lift-1);
+  overflow: hidden;
+}
+.backline-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.35fr) 1fr;
+  gap: 4px 16px;
+  padding: 14px 18px;
+}
+.backline-row + .backline-row {
+  border-top: 1px solid var(--line);
+}
+.backline-row dt {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  align-self: center;
+}
+.backline-row dd {
+  margin: 0;
+  color: var(--ink);
+}
+@media (max-width: 480px) {
+  .backline-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* No time fits the picked hours: suggestions (shorter session, another studio, next open day). */
+.ntx { display: grid; gap: 14px; }
+.ntx .bk-empty { margin: 0; color: var(--ink-2); }
+.ntx-group { display: grid; gap: 8px; }
+.ntx-label { margin: 0; font-size: var(--t-sm); color: var(--ink-3); }
+.ntx-wait { animation: ntx-pulse 1.2s ease-in-out infinite alternate; }
+.ntx-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ntx-none { margin: 0; font-size: var(--t-sm); color: var(--ink-2); }
+@keyframes ntx-pulse { from { opacity: 0.5; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ntx-wait { animation: none; } }

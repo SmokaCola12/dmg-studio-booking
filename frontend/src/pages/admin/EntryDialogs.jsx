@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { adminApi } from '../../lib/api.js';
-import { ConfirmDialog, Dialog, Field } from '../../components/ui.jsx';
+import { ConfirmDialog, Field } from '../../components/ui.jsx';
+import { Sheet } from '../../components/Sheet.jsx';
 import { bookingEnd, bookingStart, hourLabel, hoursText, peso, splitStart } from '../../lib/format.js';
 import { bufferMinutes, conflictReason } from '../../lib/schedule.js';
 import { useAdmin } from './admin-shared.jsx';
@@ -128,7 +129,7 @@ export function NewBookingDialog({ open, onOpenChange, defaults, onCreated }) {
   };
 
   return (
-    <Dialog
+    <Sheet
       open={open}
       onOpenChange={onOpenChange}
       title="New booking"
@@ -233,7 +234,7 @@ export function NewBookingDialog({ open, onOpenChange, defaults, onCreated }) {
           save(true);
         }}
       />
-    </Dialog>
+    </Sheet>
   );
 }
 
@@ -294,7 +295,7 @@ export function BlockDialog({ open, onOpenChange, defaults, onCreated }) {
   };
 
   return (
-    <Dialog
+    <Sheet
       open={open}
       onOpenChange={onOpenChange}
       title="Block time"
@@ -357,6 +358,6 @@ export function BlockDialog({ open, onOpenChange, defaults, onCreated }) {
           </button>
         </div>
       </form>
-    </Dialog>
+    </Sheet>
   );
 }

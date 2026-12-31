@@ -1,0 +1,541 @@
+/* ---------------------------------------------------------------
+   Promo pop-up (PromoPopup.jsx). A dark card, red only on the free hour.
+   On close it shrinks back into .promo-chip, which sits where the old banner was.
+---------------------------------------------------------------- */
+
+.promo-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  margin: 22px 0 0; /* matches the 24px the booking card keeps below it */
+  padding: 10px 16px 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--lift-1);
+  transition:
+    border-color var(--dur-s) ease,
+    translate var(--dur-s) var(--spring-firm);
+}
+
+.promo-chip-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--accent-text);
+}
+
+.promo-chip-text {
+  flex: 1;
+  min-width: 0;
+  font-weight: 800;
+  font-stretch: 112%;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+/* Notification dot: glows until the chip is tapped. */
+.promo-chip-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--lit);
+  box-shadow: 0 0 0 2px var(--page);
+}
+
+.promo-chip-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--lit);
+  animation: promo-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes promo-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  75%,
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* Waiting to be tapped: a bouncy hop with a little jiggle every couple of seconds,
+   and the gift shakes hard on each hop. Stops for good once tapped. */
+.promo-chip.is-calling {
+  animation: promo-hop 2.2s ease-in-out infinite;
+}
+
+.promo-chip.is-calling .promo-chip-icon {
+  animation: promo-shake 2.2s ease-in-out infinite;
+}
+
+.promo-chip.is-calling .promo-blocks--chip .is-free {
+  animation: promo-free 2.2s ease-in-out infinite;
+}
+
+@keyframes promo-hop {
+  0%, 52%, 100% { translate: 0 0; rotate: 0deg; scale: 1; }
+  58% { translate: 0 -8px; scale: 1.025; }
+  64% { translate: 0 0; rotate: -1.2deg; scale: 0.99; }
+  70% { rotate: 1.2deg; }
+  76% { rotate: -0.8deg; }
+  82% { rotate: 0.4deg; }
+}
+
+@keyframes promo-shake {
+  0%, 52%, 100% { rotate: 0deg; scale: 1; }
+  58% { rotate: -22deg; scale: 1.2; }
+  64% { rotate: 18deg; }
+  70% { rotate: -12deg; }
+  76% { rotate: 7deg; scale: 1.05; }
+  82% { rotate: 0deg; scale: 1; }
+}
+
+/* The free hour pops on each hop. */
+@keyframes promo-free {
+  0%, 54%, 100% { scale: 1; }
+  60% { scale: 1.45; }
+  70% { scale: 1; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .promo-chip:hover {
+    border-color: var(--ink-3);
+    translate: 0 -1px;
+  }
+}
+
+.promo-chip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* The chip gives a little when the card lands back in it. */
+.promo-chip.is-landed {
+  animation: promo-land var(--dur-m) var(--spring);
+}
+
+@keyframes promo-land {
+  0% { scale: 1.06; }
+  100% { scale: 1; }
+}
+
+/* Hour blocks: bought hours in paper, the free one hatched in red. */
+.promo-blocks {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.promo-blocks i {
+  width: 30px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--ink-2);
+}
+
+.promo-blocks i.is-free {
+  background: repeating-linear-gradient(135deg, var(--lit) 0 3px, transparent 3px 7px);
+  box-shadow: inset 0 0 0 1.5px var(--lit);
+}
+
+.promo-blocks--chip {
+  flex: none;
+  gap: 3px;
+}
+
+.promo-blocks--chip i {
+  width: 12px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+/* Modal */
+.promo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000; /* above the sticky header and the booking bar */
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.promo-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: promo-fade var(--dur-m) ease both;
+  transition: opacity var(--dur-m) ease;
+}
+
+.promo-modal.is-closing .promo-backdrop {
+  opacity: 0;
+}
+
+@keyframes promo-fade {
+  from { opacity: 0; }
+}
+
+.promo-card {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 30px 24px 22px;
+  border-radius: var(--r-card, 22px);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--lift-2), inset 0 0 0 1px var(--material-edge);
+  transform-origin: 0 0;
+  overflow: hidden;
+  transition: transform var(--dur-l) var(--spring);
+  will-change: transform;
+}
+
+.promo-modal.is-closing .promo-card {
+  transition-duration: var(--dur-m);
+  transition-timing-function: var(--spring-firm);
+}
+
+/* The words only show once the card has landed, so they are never stretched by the move. */
+.promo-card-body {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.promo-modal.is-open .promo-card-body {
+  opacity: 1;
+}
+
+.promo-modal.is-closing .promo-card-body {
+  opacity: 0;
+  transition-duration: 90ms;
+}
+
+.promo-card-title {
+  margin: 4px 0 0;
+  padding-right: 36px;
+  font-size: var(--t-lg);
+  font-weight: 850;
+  font-stretch: 118%;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.promo-card-note {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+
+.promo-card-ok {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.promo-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.promo-modal.is-open .promo-close {
+  opacity: 1;
+}
+
+.promo-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.promo-close:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-card,
+  .promo-card-body,
+  .promo-close,
+  .promo-backdrop,
+  .promo-chip {
+    transition: none;
+    animation: none;
+  }
+  .promo-chip.is-landed,
+  .promo-chip.is-calling,
+  .promo-chip.is-calling .promo-chip-icon,
+  .promo-chip.is-calling .promo-blocks--chip .is-free,
+  .promo-chip-dot::after {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Repair & restoration promo (RepairPromo.jsx): calm bubble on Home, card from the More menu too.
+---------------------------------------------------------------- */
+/* Home section: a card between "The studio" and the house rules, inside the normal page margins. */
+/* Dark band between the lighter "The studio" and "House rules" bands, so each edge shows. */
+.section.repair-band {
+  padding-block: clamp(36px, 6vw, 64px);
+}
+
+.repair-band-inner {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 22px;
+  align-items: end;
+  padding: clamp(22px, 4vw, 40px);
+  border-radius: var(--r-card, 22px);
+  background: var(--surface);
+  box-shadow: var(--lift-1), inset 0 0 0 1px var(--material-edge);
+}
+
+
+@media (min-width: 860px) {
+  .repair-band-inner {
+    grid-template-columns: 1fr auto;
+    gap: 40px;
+  }
+}
+
+.repair-band .repair-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.repair-band .repair-kicker svg {
+  width: 16px;
+  height: 16px;
+}
+
+.repair-band-title {
+  margin: 10px 0 0;
+  font-size: var(--t-xl);
+  font-weight: 850;
+  font-stretch: 118%;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.repair-band-title span {
+  display: block;
+  color: var(--accent-text);
+}
+
+
+.repair-band-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.repair-band-actions .btn {
+  justify-content: center;
+}
+
+.repair-band-actions svg {
+  width: 18px;
+  height: 18px;
+}
+
+.repair-kicker {
+  margin: 0;
+  color: var(--accent-text);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.repair-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.repair-services li {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.repair-actions {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.repair-actions .btn {
+  justify-content: center;
+}
+
+.repair-actions svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* More menu in the header */
+.more-menu {
+  position: relative;
+}
+
+.more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.more-chev {
+  width: 16px;
+  height: 16px;
+  transition: rotate var(--dur-s) var(--spring-firm);
+}
+
+.more-btn[aria-expanded='true'] .more-chev {
+  rotate: 180deg;
+}
+
+.more-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: -60px;
+  z-index: 50;
+  display: grid;
+  min-width: 240px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--surface);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  box-shadow: var(--lift-2), inset 0 0 0 1px var(--material-edge);
+  transform-origin: top right;
+  animation: more-in var(--dur-m) var(--spring);
+}
+
+@keyframes more-in {
+  from { opacity: 0; scale: 0.92; translate: 0 -6px; }
+}
+
+.more-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 650;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.more-item svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--accent-text);
+}
+
+.more-item small {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-weight: 500;
+}
+
+.more-item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .more-item:hover {
+    background: var(--surface-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more-pop,
+  .more-chev {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Phones: the header row is logo, More and Book; "My booking" moves into More. */
+.more-only-sm {
+  display: none;
+}
+@media (max-width: 640px) {
+  .more-only-sm {
+    display: flex;
+  }
+  .site-nav .nav-hide-sm {
+    display: none;
+  }
+  .site-nav {
+    gap: 10px;
+  }
+  /* Pinned to the screen edge, not the button: on booking pages there is no Book button to its right. */
+  .more-pop {
+    position: fixed;
+    top: 62px;
+    right: 12px;
+    left: auto;
+    width: min(280px, calc(100vw - 24px));
+  }
+}
+
+/* A long address must not push the card wider on small phones. */
+.repair-email {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-transform: none;
+}

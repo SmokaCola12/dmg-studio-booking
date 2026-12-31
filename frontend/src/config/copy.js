@@ -94,7 +94,6 @@ export const COPY_FIELDS = [
   e('chrome', 'nav.visit', 'Header: Visit link', 'Visit', S),
   e('chrome', 'nav.myBooking', 'Header: My booking link', 'My booking', S),
   e('chrome', 'nav.book', 'Header: Book button', 'Book', S),
-  e('chrome', 'footer.tagline', 'Footer tagline', site.tagline, L),
   e('chrome', 'footer.findUs', 'Footer heading: address', 'Find us', S),
   e('chrome', 'footer.talkToUs', 'Footer heading: contact', 'Talk to us', S),
   e('chrome', 'footer.follow', 'Footer heading: social', 'Follow', S),

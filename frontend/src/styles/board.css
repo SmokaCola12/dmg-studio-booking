@@ -180,7 +180,7 @@
 }
 
 .lane-cell:active:not(.lane-cell--off) {
-  background: rgb(224 50 43 / 0.22); /* --marigold at 22% */
+  background: rgb(214 61 25 / 0.22); /* --marigold at 22% */
 }
 
 .lane-cell:focus-visible {
@@ -194,7 +194,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .lane-cell:not(.lane-cell--off):hover {
-    background: rgb(224 50 43 / 0.14); /* --marigold at 14% */
+    background: rgb(214 61 25 / 0.14); /* --marigold at 14% */
   }
   .lane-cell:not(.lane-cell--off):hover .lane-cell-hint {
     opacity: 1;
@@ -412,8 +412,8 @@ button.clip:active {
 
 .clip--free-bonus {
   /* --marigold at 55% / 80%, written out so old browsers keep the stripes and edge */
-  background: repeating-linear-gradient(135deg, rgb(224 50 43 / 0.55) 0 5px, transparent 5px 10px);
-  box-shadow: inset 0 0 0 1.5px rgb(224 50 43 / 0.8);
+  background: repeating-linear-gradient(135deg, rgb(214 61 25 / 0.55) 0 5px, transparent 5px 10px);
+  box-shadow: inset 0 0 0 1.5px rgb(214 61 25 / 0.8);
   color: var(--track-fg);
   z-index: 4;
 }
@@ -1020,7 +1020,7 @@ button.clip:active {
 @keyframes tour-press {
   0%, 52% { transform: scale(1); box-shadow: none; }
   58% { transform: scale(0.92); }
-  70%, 100% { transform: scale(1); box-shadow: 0 0 0 6px rgb(224 50 43 / 0); }
+  70%, 100% { transform: scale(1); box-shadow: 0 0 0 6px rgb(214 61 25 / 0); }
 }
 @keyframes tour-cur-list {
   0% { left: calc(20px + (100% - 40px) * 0.80); top: 160px; }
@@ -1399,9 +1399,9 @@ button.clip:active {
     justify-content: center;
     margin-top: 20px;
     padding: 12px 14px;
-    border: 1px solid rgb(224 50 43 / 0.45);
+    border: 1px solid rgb(214 61 25 / 0.45);
     border-radius: var(--radius-m);
-    background: rgb(224 50 43 / 0.1);
+    background: rgb(214 61 25 / 0.1);
     font-size: var(--t-sm);
     text-align: center;
   }
@@ -1440,3 +1440,255 @@ button.clip:active {
   }
 }
 
+
+/* ===============================================================
+   Customer-site pass: the timeline speaks lit / armed / unlit.
+   lit (solid red) = taken or your selected hour, armed (red outline) = waiting for approval,
+   unlit = free. Closed and cleaning stay neutral.
+   =============================================================== */
+.board {
+  border: 0;
+  border-radius: var(--r-card);
+  box-shadow: var(--lift-2), inset 0 0 0 1px var(--material-edge);
+}
+
+.board-lane {
+  border-radius: 10px;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.22);
+}
+
+.board-track {
+  border-radius: 0 10px 10px 0;
+}
+
+.track-name {
+  font-weight: 850;
+  font-stretch: 118%;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+
+.track-meta,
+.ruler-label {
+  font-family: var(--mono);
+  font-stretch: 100%;
+  letter-spacing: 0.06em;
+}
+
+.clip {
+  border-radius: 8px;
+  transition: transform var(--dur-s) var(--spring-firm), filter var(--dur-s) ease;
+}
+
+/* Taken: lit */
+.clip--booking:not(.clip--pending) {
+  background: var(--lit);
+  color: var(--lit-ink);
+  box-shadow: var(--lift-1), inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+
+.clip--booking:not(.clip--pending) .waveform {
+  opacity: 0.4;
+}
+
+/* Waiting: armed (outline, no fill) */
+.clip--pending {
+  background: transparent;
+  color: var(--armed-text);
+  box-shadow: inset 0 0 0 2px var(--armed);
+}
+
+.clip--pending .waveform {
+  opacity: 0.5;
+}
+
+/* Cleaning tail: unlit, dashed */
+.clip--buffer {
+  background-color: transparent;
+  color: var(--track-meta);
+  border-radius: 0 8px 8px 0;
+}
+
+/* Your pick: lit, lifted off the lane with a page-coloured gap */
+.clip--selection {
+  background: var(--lit);
+  color: var(--lit-ink);
+  box-shadow: 0 0 0 2px var(--board-bg), 0 0 0 4px var(--lit), var(--lift-2);
+  animation: slot-lit var(--dur-m) var(--spring);
+}
+
+.clip--selection .waveform {
+  opacity: 0.45;
+}
+
+@media (prefers-color-scheme: dark) {
+  .board--light .clip--selection {
+    background: var(--lit);
+    color: var(--lit-ink);
+  }
+}
+
+.clip--free-bonus {
+  color: var(--accent-text);
+}
+
+/* Free cells: a hover that is neutral until pressed */
+@media (hover: hover) and (pointer: fine) {
+  .lane-cell:not(.lane-cell--off):hover {
+    background: rgb(255 255 255 / 0.06);
+  }
+}
+
+.lane-cell:active:not(.lane-cell--off) {
+  background: rgb(214 61 25 / 0.28);
+}
+
+.lane-cell-hint {
+  font-family: var(--mono);
+  font-stretch: 100%;
+  letter-spacing: 0.04em;
+}
+
+.board-playhead {
+  width: 2px;
+  border-radius: 1px;
+}
+
+/* Legend keys */
+.key--booking {
+  background: var(--lit);
+}
+
+.key--pending {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--armed);
+}
+
+.key--open {
+  background: transparent;
+}
+
+/* Day view bar + list view */
+.day-view-hours {
+  letter-spacing: var(--track-label);
+}
+
+.day-view-help {
+  min-height: 44px;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.simple-room {
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--lift-1), inset 0 0 0 1px var(--material-edge);
+  overflow: hidden;
+}
+
+.simple-room-name {
+  font-weight: 850;
+  font-stretch: 118%;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+
+.simple-time {
+  font-family: var(--mono);
+  font-size: var(--t-sm);
+  letter-spacing: 0.02em;
+}
+
+.simple-act {
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  transition: transform var(--dur-s) var(--spring-firm), background-color var(--dur-s) ease;
+}
+
+.simple-act:active {
+  transform: scale(0.95);
+}
+
+/* "Book" on an open row: neutral capsule (red is for the picked hour) */
+.simple-act--primary {
+  border: 0;
+  background: var(--ink);
+  color: var(--page);
+}
+
+.info-btn {
+  border-width: 0;
+  background: var(--surface-2);
+}
+
+.info-pop {
+  border-radius: var(--r-card);
+  box-shadow: var(--lift-2), inset 0 0 0 1px var(--material-edge);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clip--selection {
+    animation: none;
+  }
+  .clip,
+  .simple-act {
+    transition-duration: 1ms;
+  }
+  .simple-act:active {
+    transform: none;
+  }
+}
+
+/* Room column on the timeline: hour labels and cells slide under it with a soft fade instead of
+   being sliced at its edge, and on phones the room name wraps to two lines instead of "DMG ...". */
+.board-corner::after,
+.board-track::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: calc(var(--col-gap) + 18px);
+  background: linear-gradient(to right, var(--track-bg) calc(var(--col-gap) + 2px), transparent);
+  pointer-events: none;
+}
+
+.board-track {
+  overflow: visible;
+}
+
+@media (max-width: 760px) {
+  .board-track {
+    padding: 0 4px 0 12px;
+  }
+  .track-name {
+    font-size: 12px;
+    font-stretch: 100%;
+    line-height: 1.1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+
+/* Phones: show more of the day at once (about 4-5 hours on a 375px screen instead of 2-3).
+   Half-hour cells stay ~28px wide and the full lane tall, so they are still easy to tap. */
+@media (max-width: 760px) {
+  .board {
+    --track-w: 74px;
+    --min-hour: 56px;
+    --col-gap: 6px;
+  }
+  .ruler-label {
+    left: 4px;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  .lane-cell-hint {
+    display: none;
+  }
+}

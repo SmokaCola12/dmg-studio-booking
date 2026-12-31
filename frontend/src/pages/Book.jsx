@@ -293,6 +293,9 @@ function BookingFlow({ siteData }) {
             </li>
           ))}
         </ol>
+        <p className="sr-only" aria-live="polite">
+          Step {step + 1} of {STEPS.length}: {STEPS[step]}
+        </p>
 
         <div className="book-layout">
           <div className="book-main" key={step}>
@@ -615,8 +618,11 @@ function TimePicker({ options, loading, window: win, value, onChange, paidHours 
     );
   }
   return (
+    // Past times are left out; taken ones stay, dimmed and marked, so it is clear what is left.
     <SlotGrid
-      slots={available.map((o) => ({ hour: o.hour, end: o.hour + paidHours + o.freeHours }))}
+      slots={options
+        .filter((o) => !o.past)
+        .map((o) => ({ hour: o.hour, end: o.hour + paidHours + o.freeHours, disabled: !o.ok, reason: o.reason }))}
       value={value}
       onChange={onChange}
     />
@@ -650,7 +656,7 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
               />
             )}
           </Field>
-          <Field label="Band name" optional>
+          <Field label="Band name">
             {(p) => (
               <input
                 {...p}
@@ -716,7 +722,7 @@ function DetailsStep({ details, setDetails, errors, setErrors, room, payment, se
               <span className="field-hint">{room?.name} fits up to {room?.capacity} band members.</span>
             )}
           </div>
-          <Field label="Anything we should prepare?" optional className="span-2">
+          <Field label="Anything we should prepare?" className="span-2">
             {(p) => (
               <textarea
                 {...p}

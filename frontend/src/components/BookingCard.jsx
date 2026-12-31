@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
+import NumberFlow from '@number-flow/react';
 import { Clock, MapPin } from 'lucide-react';
 import { site, SHOW_BOOKING_CARD_HEADER } from '../config/site.js';
 import { useCopy, useStudioInfo } from '../lib/site-data.jsx';
@@ -10,6 +11,7 @@ import { startOptions } from '../lib/schedule.js';
 import { addDays, dateLabel, hoursSentence, hoursText, peso, rangeLabel } from '../lib/format.js';
 import { MonthCalendar } from './MonthCalendar.jsx';
 import { SlotGrid, glideTo } from './SlotGrid.jsx';
+import { NoTimesHelp } from './NoTimesHelp.jsx';
 
 /**
  * The plain booking card at the top of Home: room, hours, date, start time, then /book.
@@ -38,8 +40,9 @@ export function BookingCard({ rooms, settings, today }) {
 
   const dayMap = useMemo(() => Object.fromEntries((monthData?.days || []).map((d) => [d.date, d])), [monthData]);
 
-  // Chips: start hours that fit the chosen hours in the chosen room, plus how many rooms fit each one.
-  const chips = useMemo(() => {
+  // Start rows for the chosen room (past ones dropped): whether the chosen hours fit, plus how many rooms fit each one.
+  // The desktop grid shows only the ones that fit; the phone wheel shows the rest dimmed.
+  const startRows = useMemo(() => {
     if (!avail || avail.date !== shownDate || !room) return null;
     const perRoom = rooms.map((r) => ({
       id: r.id,
@@ -52,13 +55,16 @@ export function BookingCard({ rooms, settings, today }) {
     }));
     const mine = perRoom.find((p) => p.id === room.id)?.opts || [];
     return mine
-      .filter((o) => o.ok)
+      .filter((o) => !o.past)
       .map((o) => ({
         hour: o.hour,
+        ok: o.ok,
+        reason: o.reason,
         free: o.freeHours,
         left: perRoom.filter((p) => p.opts.find((x) => x.hour === o.hour)?.ok).length,
       }));
   }, [avail, shownDate, room, rooms, settings, hours]);
+  const chips = startRows ? startRows.filter((c) => c.ok) : null;
 
   // A picked start only counts while it is still offered (room, hours or date changed, or it got taken).
   const chosen = chips?.find((c) => c.hour === start) || null;
@@ -172,28 +178,61 @@ export function BookingCard({ rooms, settings, today }) {
                 <div key={i} className="skeleton bk-slot-skel" />
               ))}
             </div>
-          ) : closedReason ? (
-            <p className="bk-empty">{closedReason} Pick another day.</p>
-          ) : chips.length === 0 ? (
-            <p className="bk-empty">
-              Nothing open for {hoursText(hours)} in {room.name} on this day. Try fewer hours, another studio or another day.
-            </p>
+          ) : closedReason || chips.length === 0 ? (
+            <NoTimesHelp
+              avail={avail}
+              rooms={rooms}
+              room={room}
+              settings={settings}
+              hours={hours}
+              date={shownDate}
+              maxDate={maxDate}
+              closedReason={closedReason}
+              onPickHours={(h, s) => {
+                setHours(h);
+                setStart(s);
+              }}
+              onPickRoom={(id, s) => {
+                setRoomId(id);
+                setStart(s);
+              }}
+              onPickDate={(d, s) => {
+                setDate(d);
+                setMonth(d.slice(0, 7));
+                setStart(s);
+              }}
+            />
           ) : (
             <SlotGrid
-              slots={chips.map((c) => ({ hour: c.hour, end: c.hour + hours }))}
+              slots={startRows.map((c) => ({
+                hour: c.hour,
+                end: c.hour + hours,
+                disabled: !c.ok,
+                reason: c.reason,
+                few: rooms.length > 1 && c.ok && c.left === 1,
+              }))}
               value={start}
               onChange={(h) => {
                 setStart(h);
-                glideTo(footRef.current, 'end');
+                // Bring "Book now" into view only when it is off screen: the phone wheel picks as it spins.
+                const r = footRef.current?.getBoundingClientRect();
+                if (r && (r.bottom > window.innerHeight || r.top < 0)) glideTo(footRef.current, 'end');
               }}
             />
           )}
           <p id="bk-hint" className={clsx('bk-hint', chosen && 'is-ready')} aria-live="polite">
             {chosen
-              ? `${room.name}, ${dateLabel(shownDate)}, ${rangeLabel(chosen.hour, chosen.hour + hours + chosen.free)}${
+              ? // The date is in the heading above; the studio only needs naming when there is more than one.
+                `${rooms.length > 1 ? `${room.name}, ` : ''}${rangeLabel(chosen.hour, chosen.hour + hours + chosen.free)}${
                   chosen.free > 0 ? ` (${hoursText(hours)} + ${hoursText(chosen.free)} free)` : ''
-                } · ${peso(total)}`
+                } · `
               : 'Select a preferred time to continue'}
+            {chosen && (
+              <span className="price-amount">
+                <span className="peso-sign">₱</span>
+                <NumberFlow className="tnum" value={total} locales="en-PH" format={{ maximumFractionDigits: 0 }} />
+              </span>
+            )}
           </p>
         </div>
       </div>
