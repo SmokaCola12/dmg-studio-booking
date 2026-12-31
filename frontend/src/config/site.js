@@ -76,9 +76,15 @@ export const site = {
   // Gallery photos are uploaded in /admin/content. Until the first one is uploaded, these photos of the room show instead
   // (cut from the studio's poster, files in frontend/public/images).
   defaultGallery: [
-    { key: 'room', src: '/images/studio-room.jpg', alt: 'The rehearsal room: drum kit, guitar amp, bass rig and mic' },
-    { key: 'kit', src: '/images/studio-kit.jpg', alt: 'Pearl drum kit in blue sparkle with cymbals' },
-    { key: 'bass', src: '/images/studio-bass-rig.jpg', alt: 'Hartke LH1000 bass head on a 4x10 cabinet' },
+    { key: 'drums-cove', src: '/images/studio/drums-cove.jpg', thumb: '/images/studio/drums-cove-thumb.jpg', alt: 'The Pearl drum kit under the warm ceiling light, with a PA speaker in the corner' },
+    { key: 'bass', src: '/images/studio/bass-hartke.jpg', thumb: '/images/studio/bass-hartke-thumb.jpg', alt: 'Bass guitar in front of the Hartke head and 4x10 cabinet' },
+    { key: 'drums', src: '/images/studio/drums-pearl.jpg', thumb: '/images/studio/drums-pearl-thumb.jpg', alt: 'Pearl drum kit in blue sparkle with cymbals' },
+    { key: 'keys', src: '/images/studio/keys-laney.jpg', thumb: '/images/studio/keys-laney-thumb.jpg', alt: 'Laney keyboard amp' },
+    { key: 'cymbal', src: '/images/studio/cymbal-zildjian.jpg', thumb: '/images/studio/cymbal-zildjian-thumb.jpg', alt: 'Close-up of a Zildjian cymbal' },
+    { key: 'bass-head', src: '/images/studio/bass-head.jpg', thumb: '/images/studio/bass-head-thumb.jpg', alt: 'Hartke bass head on its cabinet' },
+    { key: 'room-full', src: '/images/studio/room-full.jpg', thumb: '/images/studio/room-full-thumb.jpg', alt: 'The whole rehearsal room with blue curtains' },
+    { key: 'lounge', src: '/images/studio/lounge.jpg', thumb: '/images/studio/lounge-thumb.jpg', alt: 'The waiting lounge with a sofa and a window into the room' },
+    { key: 'guitar', src: '/images/studio/guitar-boss.jpg', thumb: '/images/studio/guitar-boss-thumb.jpg', alt: 'Electric guitar on a stand next to the BOSS Katana amp' },
   ],
   galleryPlaceholders: ['Drum kit and cymbals', 'Amp wall', 'Mixer and PA'],
 

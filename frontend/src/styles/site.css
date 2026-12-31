@@ -3005,3 +3005,57 @@ html.splash-open {
 .ntx-none { margin: 0; font-size: var(--t-sm); color: var(--ink-2); }
 @keyframes ntx-pulse { from { opacity: 0.5; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ntx-wait { animation: none; } }
+
+/* Photo viewer: zoom (pinch, double-tap, wheel, drag) and full screen */
+.lb {
+  touch-action: none; /* our pinch and swipe, not the browser's page zoom or scroll */
+}
+.lb-card img {
+  transform-origin: center;
+  transition: transform 0.18s ease-out;
+  cursor: zoom-in;
+}
+.lb.is-zoomed .lb-card img {
+  cursor: grab;
+}
+.lb.is-zoomed .lb-card img:active {
+  cursor: grabbing;
+}
+.lb-tools {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: calc(max(14px, env(safe-area-inset-right, 0px)) + 58px);
+  display: flex;
+  gap: 10px;
+}
+.lb-tools .lb-btn {
+  position: static;
+}
+.lb.is-full .lb-backdrop {
+  background: #000;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.lb.is-full .lb-card {
+  border-radius: 0;
+  box-shadow: none;
+  background: #000;
+}
+.lb.is-full .lb-caption {
+  display: none;
+}
+.lb.is-zoomed .lb-prev,
+.lb.is-zoomed .lb-next {
+  opacity: 0.35;
+}
+@media (max-width: 640px) {
+  .lb-tools { right: calc(max(14px, env(safe-area-inset-right, 0px)) + 54px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-card img { transition: none; }
+}
+/* The lead photo is portrait (the kit under the cove light): give it two rows on phones so the kit shows. */
+@media (max-width: 720px) {
+  .gallery-item:first-child { grid-row: span 2; }
+  .gallery-item:first-child img { object-position: 50% 45%; }
+}
