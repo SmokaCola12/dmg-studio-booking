@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 const SHOW_MS = 3000;
@@ -36,7 +36,8 @@ export default function Splash() {
     timers.current = [];
   };
 
-  useEffect(() => {
+  // Layout effect: the splash covers the screen in the same frame the address changes, before the next page can paint.
+  useLayoutEffect(() => {
     if (pathname.startsWith('/admin')) {
       clearTimers();
       setSkippable(false);
